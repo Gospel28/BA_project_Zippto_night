@@ -1,0 +1,5 @@
+parameter_name,original_value,current_dtype,expected_dtype,unit,description,validation_requirement,field_origin
+gross_margin_on_goods,0.22,float,Decimal,Proportion,Gross margin proportion on goods,"Numeric, finite, between 0 and 1",Source
+packaging_cost_per_order,7.0,float,Decimal,INR per order,Packaging cost applicable per order,"Numeric, finite and non-negative",Source
+night_store_cost_per_store_per_night_inr,2300.0,float,Decimal,INR per store per night,Night operating cost per eligible store,"Numeric, finite and non-negative",Source
+notes,"Net revenue = 22% of (GMV - discount) + delivery fee. Night store cost applies to night-enabled stores for every night (00:00-04:00 IST) since launch, spread over that store-night's orders.",str,String,Not applicable,Official calculation instructions and business rules,"Non-empty text, preserve original instructions",Source

@@ -1,0 +1,9 @@
+assumption_id,category,assumption,verification,status,evidence,final_decision
+A001,Time Classification,Night interval is 00:00 inclusive to 04:00 exclusive,Review boundary timestamps and official definitions,Pending,,
+A002,Customer Assignment,Each customer has one experiment assignment,Check uniqueness and customer coverage,Pending,,
+A003,Primary Keys,"Customer, rider and store master IDs are unique",Check missing and duplicate identifiers,Pending,,
+A004,Refund Linkage,Each refund can be linked to an original order,Investigate unmatched and multiple refunds,Pending,,
+A005,Geographical Consistency,Order city corresponds to fulfilling store city,Compare standardized order and store cities,Pending,,
+A006,Hourly Cost Coverage,Each hour has exactly one rider cost,Check hourly uniqueness and coverage from 0 to 23,Pending,,
+A007,Timezone,Source system reliably identifies timestamp timezone,Inspect source categories and timestamp consistency,Pending,,
+A008,Data Types,Proposed analytical data types are compatible with source values,Investigate parsing and conversion failures,Pending,,

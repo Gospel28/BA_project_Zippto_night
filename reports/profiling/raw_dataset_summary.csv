@@ -1,0 +1,7 @@
+dataset,rows,columns,total_cells,memory_mib
+cost_rider_by_hour,24,2,48,0.001
+customers,42000,3,126000,1.959
+experiment_assignment,42000,3,126000,2.043
+orders,340249,15,5103735,69.283
+riders,240,2,480,0.007
+stores,28,3,84,0.001
