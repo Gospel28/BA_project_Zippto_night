@@ -1,0 +1,5 @@
+promo_code,is_test,total_rows,min_gmv,max_gmv,min_discount,max_discount,median_pct,max_pct,rule_matches,rule_exceptions,match_pct
+NIGHT15,False,5614,72.99,1920.62,10.95,75.0,14.999125478936953,15.003977724741446,5614,0,100.0
+NIGHT15,True,10,1.0,1.0,23.12,75.0,5176.5,7500.0,0,10,0.0
+SAVE15,False,53565,92.96,3028.66,13.94,75.0,14.440294196927105,15.003837298541825,53565,0,100.0
+SAVE15,True,161,1.0,1.0,17.13,75.0,7500.0,7500.0,0,161,0.0

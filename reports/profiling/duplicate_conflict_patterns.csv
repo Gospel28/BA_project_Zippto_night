@@ -1,0 +1,5 @@
+city,created_at,source_system,order_ids,percentage
+False,False,False,1133,30.6051
+True,False,False,1022,27.6067
+False,True,True,775,20.9346
+True,True,True,772,20.8536

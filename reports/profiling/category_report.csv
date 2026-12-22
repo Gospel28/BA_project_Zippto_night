@@ -1,0 +1,15 @@
+dataset,column,value,count,percentage
+orders,status,'DELIVERED',321328,94.4391
+orders,status,'REFUNDED',10128,2.9766
+orders,status,'CANCELLED',8793,2.5843
+orders,source_system,'app',238025,69.9561
+orders,source_system,'legacy_pos',102224,30.0439
+orders,promo_code,'',280899,82.5569
+orders,promo_code,'SAVE15',53726,15.7902
+orders,promo_code,'NIGHT15',5624,1.6529
+orders,is_test,'False',339332,99.7305
+orders,is_test,'True',917,0.2695
+experiment_assignment,experiment_group,'free_delivery',21098,50.2333
+experiment_assignment,experiment_group,'control',20902,49.7667
+stores,night_enabled,'True',16,57.1429
+stores,night_enabled,'False',12,42.8571

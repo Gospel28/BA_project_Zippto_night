@@ -1,0 +1,7 @@
+total_rows,missing,distinct,duplicate_rows,excess_occurrences,key_valid,dataset,candidate_key
+42000,0,42000,0,0,True,customers,customer_id
+42000,0,42000,0,0,True,experiment_assignment,customer_id
+240,0,240,0,0,True,riders,rider_id
+28,0,28,0,0,True,stores,store_id
+24,0,24,0,0,True,cost_rider_by_hour,hour
+340249,0,336547,7404,3702,False,orders,order_id

@@ -1,0 +1,13 @@
+rule,applicable_rows,flagged_rows,flagged_pct
+Delivered GMV <= 0,321328,0,0.0
+Cancelled GMV <= 0,8793,0,0.0
+Refund GMV >= 0,10128,0,0.0
+Negative discount,340249,0,0.0
+Discount exceeds GMV,330121,171,0.0518
+Negative delivery fee,340249,0,0.0
+Promised minutes <= 0,340249,0,0.0
+Delivered minutes <= 0,321328,0,0.0
+Refund with non-zero discount,10128,0,0.0
+Refund with non-zero delivery fee,10128,0,0.0
+Cancelled with non-zero discount,8793,1610,18.31
+Cancelled with non-zero delivery fee,8793,8090,92.005

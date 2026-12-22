@@ -1,0 +1,9 @@
+rule,tested,exceptions,exception_pct
+Missing original transaction,10005,0,0.0
+Customer mismatch,10005,0,0.0
+Store mismatch,10005,0,0.0
+Rider mismatch,10005,0,0.0
+City mismatch,10005,0,0.0
+Refund exceeds original GMV,10005,0,0.0
+Incorrect refund sign,10005,0,0.0
+Incorrect refund chronology,10005,0,0.0

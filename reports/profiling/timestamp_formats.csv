@@ -1,0 +1,3 @@
+source_system,total_rows,expected_format,unexpected_format
+app,238025,238025,0
+legacy_pos,102224,102224,0

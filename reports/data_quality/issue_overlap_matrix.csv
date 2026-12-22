@@ -1,0 +1,8 @@
+,test_transaction,repeated_id,excess_occurrence,noncanonical_city,utc_timestamp,discount_exception,boundary_refund
+test_transaction,917,34,17,275,254,171,0
+repeated_id,34,7404,3702,2301,2167,6,0
+excess_occurrence,17,3702,3702,1121,1087,3,0
+noncanonical_city,275,2301,1121,102359,30520,47,8
+utc_timestamp,254,2167,1087,30520,102224,36,13
+discount_exception,171,6,3,47,36,171,0
+boundary_refund,0,0,0,8,13,0,36

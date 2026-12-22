@@ -1,0 +1,7 @@
+relationship,child_rows,parent_keys,missing_keys,matched_rows,unmatched_rows,distinct_unmatched,unused_parent_keys,match_pct
+orders → customers,340249,42000,0,339332,917,1,1598,99.7305
+orders → experiment_assignment,340249,42000,0,339332,917,1,1598,99.7305
+orders → riders,340249,240,0,340249,0,0,0,100.0
+orders → stores,340249,28,0,340249,0,0,0,100.0
+customers → experiment_assignment,42000,42000,0,42000,0,0,0,100.0
+experiment_assignment → customers,42000,42000,0,42000,0,0,0,100.0

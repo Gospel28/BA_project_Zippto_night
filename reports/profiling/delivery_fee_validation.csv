@@ -1,0 +1,5 @@
+experiment_group,period,0.0,15.0,25.0
+control,Day,0,72289,0
+control,Night,0,0,13744
+free_delivery,Day,0,73666,0
+free_delivery,Night,15929,0,0

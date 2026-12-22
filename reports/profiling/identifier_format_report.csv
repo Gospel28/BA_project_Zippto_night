@@ -1,0 +1,4 @@
+status,total_rows,valid_format,invalid_format,valid_pct
+CANCELLED,8793,8762,31,99.6474
+DELIVERED,321328,320442,886,99.7243
+REFUNDED,10128,10128,0,100.0

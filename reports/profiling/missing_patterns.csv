@@ -1,0 +1,5 @@
+Pattern,Rows,Percentage
+Neither missing,57740,16.9699
+Only promo_code missing,263588,77.4691
+Only delivered_minutes missing,1610,0.4732
+Both missing,17311,5.0877

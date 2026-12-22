@@ -1,0 +1,4 @@
+parameter,present,value,finite_numeric,reference_match
+gross_margin_on_goods,True,0.22,True,True
+packaging_cost_per_order,True,7.0,True,True
+night_store_cost_per_store_per_night_inr,True,2300.0,True,True

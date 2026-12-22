@@ -1,0 +1,4 @@
+relationship,comparable_rows,mismatches
+Order vs Rider,340249,0
+Order vs Customer,339332,0
+Order vs Store,340249,0
