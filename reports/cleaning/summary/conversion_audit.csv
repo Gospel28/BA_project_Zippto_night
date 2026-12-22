@@ -1,0 +1,29 @@
+﻿dataset,column,expected_type,original_dtype,converted_dtype,total_rows,missing_before,missing_after,conversion_failures,missing_pattern_preserved,action
+cost_rider_by_hour,hour,Integer,string,Int64,24,0,0,0,True,Converted
+cost_rider_by_hour,rider_cost_per_order,Decimal,string,"decimal128(3, 1)[pyarrow]",24,0,0,0,True,Converted
+customers,customer_id,String,string,string,42000,0,0,0,True,Preserved
+customers,city,String,string,string,42000,0,0,0,True,Preserved
+customers,signup_date,Date,string,datetime64[us],42000,0,0,0,True,Converted
+experiment_assignment,customer_id,String,string,string,42000,0,0,0,True,Preserved
+experiment_assignment,experiment_group,String,string,string,42000,0,0,0,True,Preserved
+experiment_assignment,assigned_at,Date,string,datetime64[us],42000,0,0,0,True,Converted
+orders,order_id,String,string,string,340249,0,0,0,True,Preserved
+orders,customer_id,String,string,string,340249,0,0,0,True,Preserved
+orders,store_id,String,string,string,340249,0,0,0,True,Preserved
+orders,rider_id,String,string,string,340249,0,0,0,True,Preserved
+orders,city,String,string,string,340249,0,0,0,True,Preserved
+orders,created_at,Timestamp,string,string,340249,0,0,0,True,Deferred
+orders,source_system,String,string,string,340249,0,0,0,True,Preserved
+orders,status,String,string,string,340249,0,0,0,True,Preserved
+orders,gmv,Decimal,string,"decimal128(6, 2)[pyarrow]",340249,0,0,0,True,Converted
+orders,discount,Decimal,string,"decimal128(4, 2)[pyarrow]",340249,0,0,0,True,Converted
+orders,delivery_fee,Decimal,string,"decimal128(3, 1)[pyarrow]",340249,0,0,0,True,Converted
+orders,promo_code,String,string,string,340249,280899,280899,0,True,Preserved
+orders,promised_minutes,Integer,string,Int64,340249,0,0,0,True,Converted
+orders,delivered_minutes,Integer,string,Int64,340249,18921,18921,0,True,Converted
+orders,is_test,Boolean,string,boolean,340249,0,0,0,True,Converted
+riders,rider_id,String,string,string,240,0,0,0,True,Preserved
+riders,city,String,string,string,240,0,0,0,True,Preserved
+stores,store_id,String,string,string,28,0,0,0,True,Preserved
+stores,city,String,string,string,28,0,0,0,True,Preserved
+stores,night_enabled,Boolean,string,boolean,28,0,0,0,True,Converted

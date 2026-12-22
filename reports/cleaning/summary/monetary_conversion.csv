@@ -1,0 +1,5 @@
+﻿dataset,column,values_checked,mismatches
+cost_rider_by_hour,rider_cost_per_order,24,0
+orders,gmv,340249,0
+orders,discount,340249,0
+orders,delivery_fee,340249,0

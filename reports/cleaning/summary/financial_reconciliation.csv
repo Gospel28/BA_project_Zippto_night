@@ -1,0 +1,4 @@
+﻿column,original_total,retained_total,test_total,duplicate_total,quarantine_total,reconstructed_total,difference
+gmv,183089049.26,181101264.32,917.00,1986867.94,0,183089049.26,0.00
+discount,3860825.79,3810105.79,10858.45,39861.55,0,3860825.79,0.00
+delivery_fee,4845055.0,4779315.0,13395.0,52345.0,0,4845055.0,0.0

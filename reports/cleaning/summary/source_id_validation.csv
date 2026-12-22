@@ -1,0 +1,7 @@
+﻿dataset,total_rows,unique_source_ids,missing_source_ids,first_id,last_id,is_unique,raw_preserved
+orders,340249,340249,0,1,340249,True,True
+customers,42000,42000,0,1,42000,True,True
+experiment_assignment,42000,42000,0,1,42000,True,True
+riders,240,240,0,1,240,True,True
+stores,28,28,0,1,28,True,True
+cost_rider_by_hour,24,24,0,1,24,True,True

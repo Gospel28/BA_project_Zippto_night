@@ -1,0 +1,10 @@
+﻿population,rows,unique_transaction_ids,duplicate_occurrences,unique_source_rows
+Raw transactions,340249,336547,3702,340249
+Excluded test transactions,917,900,17,917
+Non-test transactions,339332,335647,3685,339332
+Excluded duplicate occurrences,3685,3685,0,3685
+Quarantined transactions,0,0,0,0
+Clean transaction ledger,335647,335647,0,335647
+Delivered orders,316981,316981,0,316981
+Cancelled orders,8661,8661,0,8661
+Refund events,10005,10005,0,10005

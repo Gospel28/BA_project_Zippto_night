@@ -1,0 +1,6 @@
+﻿dataset,primary_key,total_rows,unique_keys,missing_keys,duplicate_keys,valid_key
+customers,customer_id,42000,42000,0,0,True
+experiment_assignment,customer_id,42000,42000,0,0,True
+riders,rider_id,240,240,0,0,True
+stores,store_id,28,28,0,0,True
+cost_rider_by_hour,hour,24,24,0,0,True

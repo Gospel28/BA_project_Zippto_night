@@ -1,0 +1,21 @@
+﻿step,dataset,operation,rows_before,rows_after,rows_removed,rows_added,affected_rows,description
+1,orders,Source row identification,340249,340249,0,0,340249,Assigned stable source row identifiers
+2,customers,Source row identification,42000,42000,0,0,42000,Assigned stable source row identifiers
+3,experiment_assignment,Source row identification,42000,42000,0,0,42000,Assigned stable source row identifiers
+4,riders,Source row identification,240,240,0,0,240,Assigned stable source row identifiers
+5,stores,Source row identification,28,28,0,0,28,Assigned stable source row identifiers
+6,cost_rider_by_hour,Source row identification,24,24,0,0,24,Assigned stable source row identifiers
+7,orders,Data type conversion,340249,340249,0,0,340249,"Converted columns: gmv, discount, delivery_fee, promised_minutes, delivered_minutes, is_test"
+8,customers,Data type conversion,42000,42000,0,0,42000,Converted columns: signup_date
+9,experiment_assignment,Data type conversion,42000,42000,0,0,42000,Converted columns: assigned_at
+10,riders,Data type conversion,240,240,0,0,0,No conversion required
+11,stores,Data type conversion,28,28,0,0,28,Converted columns: night_enabled
+12,cost_rider_by_hour,Data type conversion,24,24,0,0,24,"Converted columns: hour, rider_cost_per_order"
+13,orders,City standardisation,340249,340249,0,0,102359,Applied verified geographical mappings
+14,customers,City standardisation,42000,42000,0,0,0,Applied verified geographical mappings
+15,riders,City standardisation,240,240,0,0,0,Applied verified geographical mappings
+16,stores,City standardisation,28,28,0,0,0,Applied verified geographical mappings
+17,orders,Timestamp normalisation,340249,340249,0,0,340249,Localised app timestamps and converted legacy UTC timestamps to IST
+18,orders,Test transaction exclusion,340249,339332,917,0,917,Excluded verified test transactions using is_test
+19,orders,Duplicate resolution,339332,335647,3685,0,3685,Resolved equivalent duplicate transactions using lowest source row identifier
+20,refund_events,Refund reconciliation,10005,10005,0,0,10005,Linked refunds to original delivered orders and preserved event and cohort timestamps

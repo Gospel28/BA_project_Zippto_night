@@ -1,0 +1,4 @@
+﻿population,rows,unique_transaction_ids,excess_occurrences
+Original transactions,340249,336547,3702
+Excluded test transactions,917,900,17
+Retained non-test transactions,339332,335647,3685

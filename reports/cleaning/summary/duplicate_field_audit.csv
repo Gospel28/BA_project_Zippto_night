@@ -1,0 +1,14 @@
+﻿column,conflicting_groups
+customer_id,0
+store_id,0
+rider_id,0
+city_standardised,0
+created_at_ist,0
+status,0
+gmv,0
+discount,0
+delivery_fee,0
+promo_code,0
+promised_minutes,0
+delivered_minutes,0
+is_test,0

@@ -1,0 +1,7 @@
+﻿dataset,rows,columns,total_cells,shape_match
+orders,340249,15,5103735,True
+customers,42000,3,126000,True
+experiment_assignment,42000,3,126000,True
+riders,240,2,480,True
+stores,28,3,84,True
+cost_rider_by_hour,24,2,48,True
