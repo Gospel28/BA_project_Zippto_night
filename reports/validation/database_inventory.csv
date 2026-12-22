@@ -1,0 +1,12 @@
+table_schema,table_name,table_type,actual_rows
+core,cancelled_orders,BASE TABLE,8661
+core,cost_rider_by_hour,BASE TABLE,24
+core,customers,BASE TABLE,42000
+core,delivered_orders,BASE TABLE,316981
+core,experiment_assignment,BASE TABLE,42000
+core,refund_events,BASE TABLE,10005
+core,refund_reconciliation,BASE TABLE,10005
+core,riders,BASE TABLE,240
+core,store_night_grid,BASE TABLE,896
+core,stores,BASE TABLE,28
+core,transaction_ledger,BASE TABLE,335647

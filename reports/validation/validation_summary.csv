@@ -1,0 +1,12 @@
+category,total_checks,passed,failed
+Structural,22,22,0
+Financial,3,3,0
+Transactions,15,15,0
+Refunds,13,13,0
+Experiment,8,8,0
+Store-night Grid,11,11,0
+Audit Evidence,12,12,0
+Key Integrity,42,42,0
+Foreign Keys,8,8,0
+Persistence,23,23,0
+Reproducibility,23,23,0

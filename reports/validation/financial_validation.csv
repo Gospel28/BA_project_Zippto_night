@@ -1,0 +1,4 @@
+check_name,expected,actual,difference,status
+delivery_fee,4779315.0,4779315.0,0.0,PASS
+discount,3810105.79,3810105.79,0.0,PASS
+gmv,181101264.32,181101264.32,0.0,PASS

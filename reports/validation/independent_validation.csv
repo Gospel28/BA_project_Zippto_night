@@ -1,0 +1,181 @@
+validation_id,category,dataset,check_name,expected,actual,difference,status
+DB-001,Structural,cancelled_orders,Column Count,18.0,18.0,0.0,PASS
+DB-002,Structural,cancelled_orders,Row Count,8661.0,8661.0,0.0,PASS
+DB-003,Structural,cost_rider_by_hour,Column Count,3.0,3.0,0.0,PASS
+DB-004,Structural,cost_rider_by_hour,Row Count,24.0,24.0,0.0,PASS
+DB-005,Structural,customers,Column Count,5.0,5.0,0.0,PASS
+DB-006,Structural,customers,Row Count,42000.0,42000.0,0.0,PASS
+DB-007,Structural,delivered_orders,Column Count,18.0,18.0,0.0,PASS
+DB-008,Structural,delivered_orders,Row Count,316981.0,316981.0,0.0,PASS
+DB-009,Structural,experiment_assignment,Column Count,4.0,4.0,0.0,PASS
+DB-010,Structural,experiment_assignment,Row Count,42000.0,42000.0,0.0,PASS
+DB-011,Structural,refund_events,Column Count,19.0,19.0,0.0,PASS
+DB-012,Structural,refund_events,Row Count,10005.0,10005.0,0.0,PASS
+DB-013,Structural,refund_reconciliation,Column Count,24.0,24.0,0.0,PASS
+DB-014,Structural,refund_reconciliation,Row Count,10005.0,10005.0,0.0,PASS
+DB-015,Structural,riders,Column Count,4.0,4.0,0.0,PASS
+DB-016,Structural,riders,Row Count,240.0,240.0,0.0,PASS
+DB-017,Structural,store_night_grid,Column Count,2.0,2.0,0.0,PASS
+DB-018,Structural,store_night_grid,Row Count,896.0,896.0,0.0,PASS
+DB-019,Structural,stores,Column Count,5.0,5.0,0.0,PASS
+DB-020,Structural,stores,Row Count,28.0,28.0,0.0,PASS
+DB-021,Structural,transaction_ledger,Column Count,18.0,18.0,0.0,PASS
+DB-022,Structural,transaction_ledger,Row Count,335647.0,335647.0,0.0,PASS
+DB-023,Financial,,delivery_fee,4779315.0,4779315.0,0.0,PASS
+DB-024,Financial,,discount,3810105.79,3810105.79,0.0,PASS
+DB-025,Financial,,gmv,181101264.32,181101264.32,0.0,PASS
+DB-026,Transactions,,Clean transaction population,335647.0,335647.0,0.0,PASS
+DB-027,Transactions,,Test transactions remaining,0.0,0.0,0.0,PASS
+DB-028,Transactions,,Invalid transaction statuses,0.0,0.0,0.0,PASS
+DB-029,Transactions,,DELIVERED - Ledger count,316981.0,316981.0,0.0,PASS
+DB-030,Transactions,,DELIVERED - Incorrect status,0.0,0.0,0.0,PASS
+DB-031,Transactions,,DELIVERED - Missing records,0.0,0.0,0.0,PASS
+DB-032,Transactions,,DELIVERED - Unexpected records,0.0,0.0,0.0,PASS
+DB-033,Transactions,,CANCELLED - Ledger count,8661.0,8661.0,0.0,PASS
+DB-034,Transactions,,CANCELLED - Incorrect status,0.0,0.0,0.0,PASS
+DB-035,Transactions,,CANCELLED - Missing records,0.0,0.0,0.0,PASS
+DB-036,Transactions,,CANCELLED - Unexpected records,0.0,0.0,0.0,PASS
+DB-037,Transactions,,REFUNDED - Ledger count,10005.0,10005.0,0.0,PASS
+DB-038,Transactions,,REFUNDED - Incorrect status,0.0,0.0,0.0,PASS
+DB-039,Transactions,,REFUNDED - Missing records,0.0,0.0,0.0,PASS
+DB-040,Transactions,,REFUNDED - Unexpected records,0.0,0.0,0.0,PASS
+DB-041,Refunds,,Reconstructed refund population,10005.0,10005.0,0.0,PASS
+DB-042,Refunds,,Unmatched refunds,0.0,0.0,0.0,PASS
+DB-043,Refunds,,Refund customer mismatch,0.0,0.0,0.0,PASS
+DB-044,Refunds,,Refund store mismatch,0.0,0.0,0.0,PASS
+DB-045,Refunds,,Refund before original order,0.0,0.0,0.0,PASS
+DB-046,Refunds,,Missing refund or original timestamps,0.0,0.0,0.0,PASS
+DB-047,Refunds,,Missing refund or original GMV,0.0,0.0,0.0,PASS
+DB-048,Refunds,,Refund exceeding original GMV,0.0,0.0,0.0,PASS
+DB-049,Refunds,,Independent partial refunds,9939.0,9939.0,0.0,PASS
+DB-050,Refunds,,Independent full refunds,66.0,66.0,0.0,PASS
+DB-051,Refunds,,Recorded boundary refunds,36.0,36.0,0.0,PASS
+DB-052,Refunds,,Refund amount reconciliation,0.0,0.0,0.0,PASS
+DB-053,Refunds,,Original delivery mapping mismatch,0.0,0.0,0.0,PASS
+DB-054,Experiment,,Total assigned customers,42000.0,42000.0,0.0,PASS
+DB-055,Experiment,,Unique assigned customers,42000.0,42000.0,0.0,PASS
+DB-056,Experiment,,Control population,20902.0,20902.0,0.0,PASS
+DB-057,Experiment,,Free delivery population,21098.0,21098.0,0.0,PASS
+DB-058,Experiment,,Invalid experiment groups,0.0,0.0,0.0,PASS
+DB-059,Experiment,,Customers in multiple groups,0.0,0.0,0.0,PASS
+DB-060,Experiment,,Missing assignment timestamps,0.0,0.0,0.0,PASS
+DB-061,Experiment,,Ledger customers without assignment,0.0,0.0,0.0,PASS
+DB-062,Store-night Grid,,Total stores,28.0,28.0,0.0,PASS
+DB-063,Store-night Grid,,Night-enabled stores,16.0,16.0,0.0,PASS
+DB-064,Store-night Grid,,Distinct grid stores,16.0,16.0,0.0,PASS
+DB-065,Store-night Grid,,Distinct experiment nights,56.0,56.0,0.0,PASS
+DB-066,Store-night Grid,,Experiment calendar span,56.0,56.0,0.0,PASS
+DB-067,Store-night Grid,,Expected grid combinations,896.0,896.0,0.0,PASS
+DB-068,Store-night Grid,,Actual grid combinations,896.0,896.0,0.0,PASS
+DB-069,Store-night Grid,,Missing store-night combinations,0.0,0.0,0.0,PASS
+DB-070,Store-night Grid,,Unexpected store-night combinations,0.0,0.0,0.0,PASS
+DB-071,Store-night Grid,,Stores without 56 nights,0.0,0.0,0.0,PASS
+DB-072,Store-night Grid,,Nights without 16 stores,0.0,0.0,0.0,PASS
+DB-073,Audit Evidence,,Customers without cleaned transactions,1598.0,1598.0,0.0,PASS
+DB-074,Audit Evidence,,Customers with cleaned transactions,40402.0,40402.0,0.0,PASS
+DB-075,Audit Evidence,,Customer audit population,1598.0,1598.0,0.0,PASS
+DB-076,Audit Evidence,,Missing inactive customer IDs,0.0,0.0,0.0,PASS
+DB-077,Audit Evidence,,Unexpected inactive customer IDs,0.0,0.0,0.0,PASS
+DB-078,Audit Evidence,,Independently reconstructed boundary refunds,36.0,36.0,0.0,PASS
+DB-079,Audit Evidence,,Boundary refund audit population,36.0,36.0,0.0,PASS
+DB-080,Audit Evidence,,Missing boundary refund records,0.0,0.0,0.0,PASS
+DB-081,Audit Evidence,,Unexpected boundary refund records,0.0,0.0,0.0,PASS
+DB-082,Audit Evidence,,Boundary flag mismatch,0.0,0.0,0.0,PASS
+DB-083,Audit Evidence,,Experiment start date mismatch,0.0,0.0,0.0,PASS
+DB-084,Audit Evidence,,Experiment end date mismatch,0.0,0.0,0.0,PASS
+DB-085,Key Integrity,,transaction_ledger.source_row_id - NULL,0.0,0.0,0.0,PASS
+DB-086,Key Integrity,,transaction_ledger.source_row_id - Duplicates,0.0,0.0,0.0,PASS
+DB-087,Key Integrity,,transaction_ledger.order_id - NULL,0.0,0.0,0.0,PASS
+DB-088,Key Integrity,,transaction_ledger.order_id - Duplicates,0.0,0.0,0.0,PASS
+DB-089,Key Integrity,,delivered_orders.source_row_id - NULL,0.0,0.0,0.0,PASS
+DB-090,Key Integrity,,delivered_orders.source_row_id - Duplicates,0.0,0.0,0.0,PASS
+DB-091,Key Integrity,,delivered_orders.order_id - NULL,0.0,0.0,0.0,PASS
+DB-092,Key Integrity,,delivered_orders.order_id - Duplicates,0.0,0.0,0.0,PASS
+DB-093,Key Integrity,,cancelled_orders.source_row_id - NULL,0.0,0.0,0.0,PASS
+DB-094,Key Integrity,,cancelled_orders.source_row_id - Duplicates,0.0,0.0,0.0,PASS
+DB-095,Key Integrity,,cancelled_orders.order_id - NULL,0.0,0.0,0.0,PASS
+DB-096,Key Integrity,,cancelled_orders.order_id - Duplicates,0.0,0.0,0.0,PASS
+DB-097,Key Integrity,,refund_events.source_row_id - NULL,0.0,0.0,0.0,PASS
+DB-098,Key Integrity,,refund_events.source_row_id - Duplicates,0.0,0.0,0.0,PASS
+DB-099,Key Integrity,,refund_events.order_id - NULL,0.0,0.0,0.0,PASS
+DB-100,Key Integrity,,refund_events.order_id - Duplicates,0.0,0.0,0.0,PASS
+DB-101,Key Integrity,,refund_reconciliation.source_row_id_refund - NULL,0.0,0.0,0.0,PASS
+DB-102,Key Integrity,,refund_reconciliation.source_row_id_refund - Duplicates,0.0,0.0,0.0,PASS
+DB-103,Key Integrity,,refund_reconciliation.order_id_refund - NULL,0.0,0.0,0.0,PASS
+DB-104,Key Integrity,,refund_reconciliation.order_id_refund - Duplicates,0.0,0.0,0.0,PASS
+DB-105,Key Integrity,,customers.source_row_id - NULL,0.0,0.0,0.0,PASS
+DB-106,Key Integrity,,customers.source_row_id - Duplicates,0.0,0.0,0.0,PASS
+DB-107,Key Integrity,,customers.customer_id - NULL,0.0,0.0,0.0,PASS
+DB-108,Key Integrity,,customers.customer_id - Duplicates,0.0,0.0,0.0,PASS
+DB-109,Key Integrity,,experiment_assignment.source_row_id - NULL,0.0,0.0,0.0,PASS
+DB-110,Key Integrity,,experiment_assignment.source_row_id - Duplicates,0.0,0.0,0.0,PASS
+DB-111,Key Integrity,,experiment_assignment.customer_id - NULL,0.0,0.0,0.0,PASS
+DB-112,Key Integrity,,experiment_assignment.customer_id - Duplicates,0.0,0.0,0.0,PASS
+DB-113,Key Integrity,,stores.source_row_id - NULL,0.0,0.0,0.0,PASS
+DB-114,Key Integrity,,stores.source_row_id - Duplicates,0.0,0.0,0.0,PASS
+DB-115,Key Integrity,,stores.store_id - NULL,0.0,0.0,0.0,PASS
+DB-116,Key Integrity,,stores.store_id - Duplicates,0.0,0.0,0.0,PASS
+DB-117,Key Integrity,,riders.source_row_id - NULL,0.0,0.0,0.0,PASS
+DB-118,Key Integrity,,riders.source_row_id - Duplicates,0.0,0.0,0.0,PASS
+DB-119,Key Integrity,,riders.rider_id - NULL,0.0,0.0,0.0,PASS
+DB-120,Key Integrity,,riders.rider_id - Duplicates,0.0,0.0,0.0,PASS
+DB-121,Key Integrity,,cost_rider_by_hour.source_row_id - NULL,0.0,0.0,0.0,PASS
+DB-122,Key Integrity,,cost_rider_by_hour.source_row_id - Duplicates,0.0,0.0,0.0,PASS
+DB-123,Key Integrity,,cost_rider_by_hour.hour - NULL,0.0,0.0,0.0,PASS
+DB-124,Key Integrity,,cost_rider_by_hour.hour - Duplicates,0.0,0.0,0.0,PASS
+DB-125,Key Integrity,,Store-night composite key - NULL,0.0,0.0,0.0,PASS
+DB-126,Key Integrity,,Store-night composite key - Duplicates,0.0,0.0,0.0,PASS
+DB-127,Foreign Keys,,Ledger to Customers,0.0,0.0,0.0,PASS
+DB-128,Foreign Keys,,Ledger to Stores,0.0,0.0,0.0,PASS
+DB-129,Foreign Keys,,Ledger to Riders - Non-null IDs,0.0,0.0,0.0,PASS
+DB-130,Foreign Keys,,Assignment to Customers,0.0,0.0,0.0,PASS
+DB-131,Foreign Keys,,Customers to Assignment,0.0,0.0,0.0,PASS
+DB-132,Foreign Keys,,Store-night grid to Stores,0.0,0.0,0.0,PASS
+DB-133,Foreign Keys,,Refunds to Original Delivered Orders,0.0,0.0,0.0,PASS
+DB-134,Foreign Keys,,Refund Reconciliation to Refund Events,0.0,0.0,0.0,PASS
+DB-135,Persistence,,Persistent physical table count,11.0,11.0,0.0,PASS
+DB-136,Persistence,,cancelled_orders - Record differences,0.0,0.0,0.0,PASS
+DB-137,Persistence,,cancelled_orders - Schema differences,0.0,0.0,0.0,PASS
+DB-138,Persistence,,cost_rider_by_hour - Record differences,0.0,0.0,0.0,PASS
+DB-139,Persistence,,cost_rider_by_hour - Schema differences,0.0,0.0,0.0,PASS
+DB-140,Persistence,,customers - Record differences,0.0,0.0,0.0,PASS
+DB-141,Persistence,,customers - Schema differences,0.0,0.0,0.0,PASS
+DB-142,Persistence,,delivered_orders - Record differences,0.0,0.0,0.0,PASS
+DB-143,Persistence,,delivered_orders - Schema differences,0.0,0.0,0.0,PASS
+DB-144,Persistence,,experiment_assignment - Record differences,0.0,0.0,0.0,PASS
+DB-145,Persistence,,experiment_assignment - Schema differences,0.0,0.0,0.0,PASS
+DB-146,Persistence,,refund_events - Record differences,0.0,0.0,0.0,PASS
+DB-147,Persistence,,refund_events - Schema differences,0.0,0.0,0.0,PASS
+DB-148,Persistence,,refund_reconciliation - Record differences,0.0,0.0,0.0,PASS
+DB-149,Persistence,,refund_reconciliation - Schema differences,0.0,0.0,0.0,PASS
+DB-150,Persistence,,riders - Record differences,0.0,0.0,0.0,PASS
+DB-151,Persistence,,riders - Schema differences,0.0,0.0,0.0,PASS
+DB-152,Persistence,,store_night_grid - Record differences,0.0,0.0,0.0,PASS
+DB-153,Persistence,,store_night_grid - Schema differences,0.0,0.0,0.0,PASS
+DB-154,Persistence,,stores - Record differences,0.0,0.0,0.0,PASS
+DB-155,Persistence,,stores - Schema differences,0.0,0.0,0.0,PASS
+DB-156,Persistence,,transaction_ledger - Record differences,0.0,0.0,0.0,PASS
+DB-157,Persistence,,transaction_ledger - Schema differences,0.0,0.0,0.0,PASS
+DB-158,Reproducibility,,Persistent physical table count,11.0,11.0,0.0,PASS
+DB-159,Reproducibility,,cancelled_orders - Record differences,0.0,0.0,0.0,PASS
+DB-160,Reproducibility,,cancelled_orders - Schema differences,0.0,0.0,0.0,PASS
+DB-161,Reproducibility,,cost_rider_by_hour - Record differences,0.0,0.0,0.0,PASS
+DB-162,Reproducibility,,cost_rider_by_hour - Schema differences,0.0,0.0,0.0,PASS
+DB-163,Reproducibility,,customers - Record differences,0.0,0.0,0.0,PASS
+DB-164,Reproducibility,,customers - Schema differences,0.0,0.0,0.0,PASS
+DB-165,Reproducibility,,delivered_orders - Record differences,0.0,0.0,0.0,PASS
+DB-166,Reproducibility,,delivered_orders - Schema differences,0.0,0.0,0.0,PASS
+DB-167,Reproducibility,,experiment_assignment - Record differences,0.0,0.0,0.0,PASS
+DB-168,Reproducibility,,experiment_assignment - Schema differences,0.0,0.0,0.0,PASS
+DB-169,Reproducibility,,refund_events - Record differences,0.0,0.0,0.0,PASS
+DB-170,Reproducibility,,refund_events - Schema differences,0.0,0.0,0.0,PASS
+DB-171,Reproducibility,,refund_reconciliation - Record differences,0.0,0.0,0.0,PASS
+DB-172,Reproducibility,,refund_reconciliation - Schema differences,0.0,0.0,0.0,PASS
+DB-173,Reproducibility,,riders - Record differences,0.0,0.0,0.0,PASS
+DB-174,Reproducibility,,riders - Schema differences,0.0,0.0,0.0,PASS
+DB-175,Reproducibility,,store_night_grid - Record differences,0.0,0.0,0.0,PASS
+DB-176,Reproducibility,,store_night_grid - Schema differences,0.0,0.0,0.0,PASS
+DB-177,Reproducibility,,stores - Record differences,0.0,0.0,0.0,PASS
+DB-178,Reproducibility,,stores - Schema differences,0.0,0.0,0.0,PASS
+DB-179,Reproducibility,,transaction_ledger - Record differences,0.0,0.0,0.0,PASS
+DB-180,Reproducibility,,transaction_ledger - Schema differences,0.0,0.0,0.0,PASS
