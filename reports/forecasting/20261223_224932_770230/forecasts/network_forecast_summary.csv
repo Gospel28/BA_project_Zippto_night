@@ -1,0 +1,2 @@
+model,policy,forecast_origin,forecast_start,forecast_end,forecast_days,forecast_orders,daily_average,weekly_average,previous_28_day_orders,change_orders,change_pct
+WMA 7,Observed policy,2026-11-22,2026-11-23,2026-12-20,28,14109.999999999996,503.92857142857144,3527.499999999999,14280,-170.00000000000364,-1.1904761904762196

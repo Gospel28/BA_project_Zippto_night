@@ -1,0 +1,3 @@
+sql_file,rows,passed
+01_daily_night_demand.sql,56,True
+02_city_daily_demand.sql,224,True

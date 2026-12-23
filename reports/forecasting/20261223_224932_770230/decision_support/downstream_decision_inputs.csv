@@ -1,0 +1,12 @@
+parameter,value,unit,source
+forecast_orders_28_days,14109.999999999996,orders,Stage 7 WMA 7
+forecast_daily_orders,503.92857142857144,orders/day,Stage 7 WMA 7
+forecast_lower_28_days,13207.999999999996,orders,Stage 7 empirical range
+forecast_upper_28_days,15011.999999999996,orders,Stage 7 empirical range
+break_even_orders_28_days,21154.0,orders,Stage 3 time-adjusted
+night_enabled_stores,16.0,stores,Stage 3
+forecast_store_nights,448.0,store-nights,Unchanged operating configuration
+observed_variable_contribution,48.71,INR/order,Stage 3 rounded reference
+observed_final_contribution,-21.52,INR/order,Stage 3 rounded historical reference
+historical_experimental_lift,14.855,percent,Stage 5 historical evidence only
+week_8_experimental_lift,-0.03,percent,Stage 5 historical evidence only

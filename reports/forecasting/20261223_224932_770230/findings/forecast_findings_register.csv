@@ -1,0 +1,29 @@
+finding_id,stage,category,finding,business_implication
+FC-001,Stage 7,Historical demand,"56 post-launch nights contained 29,343 delivered orders.",Establishes the forecasting population.
+FC-002,Stage 7,Data continuity,All 56 historical dates were represented with no zero-demand nights.,A continuous daily forecasting series is available.
+FC-003,Stage 7,Demand moderation,Average daily demand declined from 537.96 to 510 across successive four-week periods.,Recent observations warrant greater consideration.
+FC-004,Stage 7,Demand stability,Recent 28-day demand CV was 4.092%.,Recent demand exhibits relatively low variability.
+FC-005,Stage 7,Trend,Recent linear trend R-squared was approximately 0.005.,Strong linear extrapolation lacks support.
+FC-006,Stage 7,Seasonality,Full-history lag-seven autocorrelation was approximately 0.210.,Weekly recurrence is comparatively weak.
+FC-007,Stage 7,Forecast evaluation,Eleven forecasting candidates were evaluated.,Model selection incorporates multiple benchmarks.
+FC-008,Stage 7,Model selection,WMA 7 achieved the lowest four-week holdout WAPE.,Selected for the official forecasting horizon.
+FC-009,Stage 7,Holdout accuracy,WMA 7 achieved approximately 2.949% WAPE.,Historical four-week forecast performance was competitive.
+FC-010,Stage 7,Holdout bias,WMA 7 underestimated holdout volume by 15 orders.,Aggregate holdout bias was small.
+FC-011,Stage 7,Rolling validation,WMA 7 achieved approximately 3.988% mean rolling WAPE.,Short-horizon evaluation supports continued consideration.
+FC-012,Stage 7,Alternative model,MA 14 achieved the lowest average rolling WAPE.,Retain as a future monitoring benchmark.
+FC-013,Stage 7,Forecast,"Projected four-week demand is 14,110 orders.",Use as the observed-policy planning reference.
+FC-014,Stage 7,Daily demand,Expected daily demand is 503.93 orders.,Supports network-level workload planning.
+FC-015,Stage 7,Forecast change,Expected demand is approximately 1.19% below the previous four weeks.,Organic near-term growth is not evident in the forecast.
+FC-016,Stage 7,Forecast uncertainty,"Empirical four-week range is 13,208 to 15,012.",Use sensitivity analysis without guaranteed coverage claims.
+FC-017,Stage 7,Model sensitivity,The five leading holdout models differ by fewer than 65 forecast orders.,The central estimate is relatively stable across leading models.
+FC-018,Stage 7,City concentration,Bengaluru and Mumbai represent approximately 66.01% of forecast demand.,Prioritise detailed operational assessment in these cities.
+FC-019,Stage 7,City forecast accuracy,Hyderabad exhibited the highest city-level holdout WAPE.,Apply additional caution to local demand decisions.
+FC-020,Stage 7,Forecast reconciliation,City-level forecasts reconcile with the network forecast.,Supports consistent geographical planning.
+FC-021,Stage 7,Break-even,"Equivalent 28-day break-even volume is 21,154 orders.",Provides a time-aligned economic benchmark.
+FC-022,Stage 7,Demand shortfall,"Expected volume falls short by 7,044 orders.",Existing operating economics require further intervention.
+FC-023,Stage 7,Required growth,Approximately 49.92% additional demand is required for break-even.,Assess cost restructuring alongside demand generation.
+FC-024,Stage 7,Upper demand range,The upper planning range remains below break-even.,Evaluate structural operating changes.
+FC-025,Stage 7,Candidate economics,All eleven candidate forecasts remain below break-even.,The broad economic conclusion is robust across tested models.
+FC-026,Stage 7,Experimental decay,Historical experimental lift was not mechanically extrapolated.,Preserves separation between demand forecasting and pricing scenarios.
+FC-027,Stage 7,Policy reference,The forecast represents observed delivery-policy conditions.,Universal paid delivery requires separate retention assumptions.
+FC-028,Stage 7,Limitations,Only eight post-launch weekly cycles are available.,Re-estimate models as additional observations become available.

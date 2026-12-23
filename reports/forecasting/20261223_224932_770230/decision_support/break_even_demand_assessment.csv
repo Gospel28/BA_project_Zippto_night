@@ -1,0 +1,4 @@
+demand_case,forecast_orders,forecast_days,daily_orders,break_even_orders,break_even_daily,orders_shortfall,break_even_coverage_pct,required_growth_pct,break_even_achieved,economic_reference
+Lower planning range,13207.999999999996,28,471.7142857142856,21154.0,755.5,7946.000000000004,62.43736409189749,60.16050878255608,False,Observed unit economics
+Point forecast,14109.999999999996,28,503.9285714285713,21154.0,755.5,7044.000000000004,66.70133308121395,49.9220411055989,False,Observed unit economics
+Upper planning range,15011.999999999996,28,536.142857142857,21154.0,755.5,6142.000000000004,70.96530207053038,40.91393551825211,False,Observed unit economics

@@ -1,0 +1,124 @@
+stage,check,passed
+7A,56 historical observations,True
+7A,Correct launch date,True
+7A,Correct historical end,True
+7A,Complete calendar,True
+7A,Unique historical dates,True
+7A,Chronological order,True
+7A,No missing demand,True
+7A,Non-negative demand,True
+7A,Integer demand,True
+7A,Historical total reconciles,True
+7A,Daily source activity present,True
+7A,Night orders within daily total,True
+7A,Eight complete weeks,True
+7A,Seven observations per week,True
+7A,Weekly total reconciles,True
+7A,Seven weekdays,True
+7A,Eight observations per weekday,True
+7A,Seasonal indices average one,True
+7A,Four cities,True
+7A,Complete city calendar,True
+7A,Unique city-date keys,True
+7A,No missing city names,True
+7A,No missing city demand,True
+7A,Non-negative city demand,True
+7A,City dates match network,True
+7A,Daily city-network reconciliation,True
+7A,City shares sum to 100,True
+7A,Forecast horizon 28 days,True
+7A,No history-forecast overlap,True
+7A,Forecast begins immediately after history,True
+7A,Four interactive charts saved,True
+7B-7C,Eleven candidate models,True
+7B-7C,Forecasting module exists,True
+7B-7C,All holdout models evaluated,True
+7B-7C,Correct holdout prediction count,True
+7B-7C,No duplicate holdout predictions,True
+7B-7C,Holdout training size correct,True
+7B-7C,Holdout horizon correct,True
+7B-7C,Holdout chronology preserved,True
+7B-7C,Holdout actuals reconcile,True
+7B-7C,Holdout predictions finite,True
+7B-7C,Holdout forecasts nonnegative,True
+7B-7C,All rolling models evaluated,True
+7B-7C,Five rolling origins,True
+7B-7C,All models evaluated across five folds,True
+7B-7C,Correct rolling metric count,True
+7B-7C,Correct rolling prediction count,True
+7B-7C,Rolling training windows correct,True
+7B-7C,Rolling chronology preserved,True
+7B-7C,Rolling forecasts finite,True
+7B-7C,Rolling forecasts nonnegative,True
+7B-7C,No duplicate rolling predictions,True
+7B-7C,Rolling actuals match verified series,True
+7B-7C,Holdout RMSE at least MAE,True
+7B-7C,Rolling RMSE at least MAE,True
+7B-7C,Holdout WAPE at least absolute bias,True
+7B-7C,Rolling WAPE at least absolute bias,True
+7B-7C,Model comparison complete,True
+7B-7C,No missing comparison metrics,True
+7B-7C,No model execution errors,True
+7B-7C,All additional charts saved,True
+7D-7E,Correct selected model,True
+7D-7E,Selected model ranked first on holdout,True
+7D-7E,Correct forecast length,True
+7D-7E,Correct forecast start,True
+7D-7E,Correct forecast end,True
+7D-7E,Unique forecast dates,True
+7D-7E,Continuous forecast calendar,True
+7D-7E,No historical overlap,True
+7D-7E,Finite forecasts,True
+7D-7E,Nonnegative forecasts,True
+7D-7E,Weights sum to 28,True
+7D-7E,Weight percentages sum to 100,True
+7D-7E,Independent WMA calculation reconciles,True
+7D-7E,Four forecast weeks,True
+7D-7E,Seven days in each forecast week,True
+7D-7E,Weekly and network forecasts reconcile,True
+7D-7E,Four forecast cities,True
+7D-7E,112 city-date forecasts,True
+7D-7E,Unique city-date forecasts,True
+7D-7E,City forecasts nonnegative,True
+7D-7E,City forecasts finite,True
+7D-7E,Daily city forecasts reconcile,True
+7D-7E,City totals reconcile,True
+7D-7E,City shares sum to 100,True
+7D-7E,Sixteen city-week combinations,True
+7D-7E,Four city holdout evaluations,True
+7D-7E,City holdout actuals reconcile,True
+7D-7E,City holdout forecasts reconcile,True
+7D-7E,Eight extended forecast origins,True
+7D-7E,Extended forecasts chronological,True
+7D-7E,Extended forecast predictions complete,True
+7D-7E,All uncertainty lower bounds nonnegative,True
+7D-7E,Lower bounds below point forecasts,True
+7D-7E,Upper bounds above point forecasts,True
+7D-7E,All candidate future models evaluated,True
+7D-7E,Candidate forecast records complete,True
+7D-7E,Selected sensitivity forecast reconciles,True
+7D-7E,Break-even duration aligned,True
+7D-7E,Daily break-even calculation reconciles,True
+7D-7E,Decision cases complete,True
+7D-7E,No additional experimental uplift applied,True
+7D-7E,Observed policy explicitly identified,True
+7D-7E,All forecast charts saved,True
+7F,Independent SQL replay,True
+7F,Independent Stage 2 reconciliation,True
+7F,Stage 7A passed,True
+7F,Stage 7B-7C passed,True
+7F,Stage 7D-7E passed,True
+7F,Expected forecast independently reproduced,True
+7F,Selected model lowest holdout MAE,True
+7F,Selected model lowest holdout RMSE,True
+7F,All candidates below break-even,True
+7F,Upper planning range below break-even,True
+7F,All city holdout metrics finite,True
+7F,Findings register complete,True
+7F,Unique finding identifiers,True
+7F,No incomplete findings,True
+7F,Eleven interactive charts,True
+7F,Two reusable SQL queries,True
+7F,Documentation exists,True
+7F,Forecasting module exists,True
+7F,Forecast dates independently verified,True

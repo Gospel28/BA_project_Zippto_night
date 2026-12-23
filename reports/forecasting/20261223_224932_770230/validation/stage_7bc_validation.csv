@@ -1,0 +1,31 @@
+stage,check,passed
+7B-7C,Eleven candidate models,True
+7B-7C,Forecasting module exists,True
+7B-7C,All holdout models evaluated,True
+7B-7C,Correct holdout prediction count,True
+7B-7C,No duplicate holdout predictions,True
+7B-7C,Holdout training size correct,True
+7B-7C,Holdout horizon correct,True
+7B-7C,Holdout chronology preserved,True
+7B-7C,Holdout actuals reconcile,True
+7B-7C,Holdout predictions finite,True
+7B-7C,Holdout forecasts nonnegative,True
+7B-7C,All rolling models evaluated,True
+7B-7C,Five rolling origins,True
+7B-7C,All models evaluated across five folds,True
+7B-7C,Correct rolling metric count,True
+7B-7C,Correct rolling prediction count,True
+7B-7C,Rolling training windows correct,True
+7B-7C,Rolling chronology preserved,True
+7B-7C,Rolling forecasts finite,True
+7B-7C,Rolling forecasts nonnegative,True
+7B-7C,No duplicate rolling predictions,True
+7B-7C,Rolling actuals match verified series,True
+7B-7C,Holdout RMSE at least MAE,True
+7B-7C,Rolling RMSE at least MAE,True
+7B-7C,Holdout WAPE at least absolute bias,True
+7B-7C,Rolling WAPE at least absolute bias,True
+7B-7C,Model comparison complete,True
+7B-7C,No missing comparison metrics,True
+7B-7C,No model execution errors,True
+7B-7C,All additional charts saved,True

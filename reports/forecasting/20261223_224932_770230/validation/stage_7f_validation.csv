@@ -1,0 +1,20 @@
+stage,check,passed
+7F,Independent SQL replay,True
+7F,Independent Stage 2 reconciliation,True
+7F,Stage 7A passed,True
+7F,Stage 7B-7C passed,True
+7F,Stage 7D-7E passed,True
+7F,Expected forecast independently reproduced,True
+7F,Selected model lowest holdout MAE,True
+7F,Selected model lowest holdout RMSE,True
+7F,All candidates below break-even,True
+7F,Upper planning range below break-even,True
+7F,All city holdout metrics finite,True
+7F,Findings register complete,True
+7F,Unique finding identifiers,True
+7F,No incomplete findings,True
+7F,Eleven interactive charts,True
+7F,Two reusable SQL queries,True
+7F,Documentation exists,True
+7F,Forecasting module exists,True
+7F,Forecast dates independently verified,True

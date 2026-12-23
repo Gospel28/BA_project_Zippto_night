@@ -1,0 +1,4 @@
+horizon,point_forecast,lower,upper,error_measure,observations,range_type
+Daily,503.92857142857144,458.54285714285714,549.3142857142857,90th percentile absolute daily error,35,Empirical planning range; coverage uncalibrated
+Weekly,3527.499999999999,3286.499999999999,3768.499999999999,Maximum observed 7-day volume error,5,Empirical planning range; coverage uncalibrated
+Four weeks,14109.999999999996,13207.999999999996,15011.999999999996,Maximum observed 28-day volume error,8,Empirical planning range; coverage uncalibrated

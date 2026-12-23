@@ -1,0 +1,32 @@
+stage,check,passed
+7A,56 historical observations,True
+7A,Correct launch date,True
+7A,Correct historical end,True
+7A,Complete calendar,True
+7A,Unique historical dates,True
+7A,Chronological order,True
+7A,No missing demand,True
+7A,Non-negative demand,True
+7A,Integer demand,True
+7A,Historical total reconciles,True
+7A,Daily source activity present,True
+7A,Night orders within daily total,True
+7A,Eight complete weeks,True
+7A,Seven observations per week,True
+7A,Weekly total reconciles,True
+7A,Seven weekdays,True
+7A,Eight observations per weekday,True
+7A,Seasonal indices average one,True
+7A,Four cities,True
+7A,Complete city calendar,True
+7A,Unique city-date keys,True
+7A,No missing city names,True
+7A,No missing city demand,True
+7A,Non-negative city demand,True
+7A,City dates match network,True
+7A,Daily city-network reconciliation,True
+7A,City shares sum to 100,True
+7A,Forecast horizon 28 days,True
+7A,No history-forecast overlap,True
+7A,Forecast begins immediately after history,True
+7A,Four interactive charts saved,True

@@ -1,0 +1,44 @@
+stage,check,passed
+7D-7E,Correct selected model,True
+7D-7E,Selected model ranked first on holdout,True
+7D-7E,Correct forecast length,True
+7D-7E,Correct forecast start,True
+7D-7E,Correct forecast end,True
+7D-7E,Unique forecast dates,True
+7D-7E,Continuous forecast calendar,True
+7D-7E,No historical overlap,True
+7D-7E,Finite forecasts,True
+7D-7E,Nonnegative forecasts,True
+7D-7E,Weights sum to 28,True
+7D-7E,Weight percentages sum to 100,True
+7D-7E,Independent WMA calculation reconciles,True
+7D-7E,Four forecast weeks,True
+7D-7E,Seven days in each forecast week,True
+7D-7E,Weekly and network forecasts reconcile,True
+7D-7E,Four forecast cities,True
+7D-7E,112 city-date forecasts,True
+7D-7E,Unique city-date forecasts,True
+7D-7E,City forecasts nonnegative,True
+7D-7E,City forecasts finite,True
+7D-7E,Daily city forecasts reconcile,True
+7D-7E,City totals reconcile,True
+7D-7E,City shares sum to 100,True
+7D-7E,Sixteen city-week combinations,True
+7D-7E,Four city holdout evaluations,True
+7D-7E,City holdout actuals reconcile,True
+7D-7E,City holdout forecasts reconcile,True
+7D-7E,Eight extended forecast origins,True
+7D-7E,Extended forecasts chronological,True
+7D-7E,Extended forecast predictions complete,True
+7D-7E,All uncertainty lower bounds nonnegative,True
+7D-7E,Lower bounds below point forecasts,True
+7D-7E,Upper bounds above point forecasts,True
+7D-7E,All candidate future models evaluated,True
+7D-7E,Candidate forecast records complete,True
+7D-7E,Selected sensitivity forecast reconciles,True
+7D-7E,Break-even duration aligned,True
+7D-7E,Daily break-even calculation reconciles,True
+7D-7E,Decision cases complete,True
+7D-7E,No additional experimental uplift applied,True
+7D-7E,Observed policy explicitly identified,True
+7D-7E,All forecast charts saved,True

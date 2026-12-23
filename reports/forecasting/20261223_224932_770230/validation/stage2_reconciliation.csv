@@ -1,0 +1,4 @@
+source,date_column,demand_column,matched_days,total_orders,maximum_difference,passed
+daily_demand,order_date,nighttime_orders,56,29343,0,True
+post_launch_daily,order_date,nighttime_orders,56,29343,0,True
+daily_trend,order_date,nighttime_orders,56,29343,0,True
