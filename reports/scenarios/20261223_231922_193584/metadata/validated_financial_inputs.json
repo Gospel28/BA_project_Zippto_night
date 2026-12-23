@@ -1,0 +1,20 @@
+{
+    "network_cm": 48.70962650035784,
+    "city_cm": {
+        "Mumbai": 48.00829370333222,
+        "Gurugram": 47.68468184768086,
+        "Bengaluru": 49.39267896722939,
+        "Hyderabad": 49.65497443193045
+    },
+    "forecast_mix_cm": 48.70355161399604,
+    "city_demand": {
+        "Bengaluru": 4877.0,
+        "Gurugram": 2456.0,
+        "Hyderabad": 2339.9999999999995,
+        "Mumbai": 4436.999999999999
+    },
+    "forecast_verified": true,
+    "forecast_columns": [
+        "forecast_orders"
+    ]
+}

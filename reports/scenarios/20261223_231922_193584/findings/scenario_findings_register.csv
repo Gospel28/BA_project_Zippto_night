@@ -1,0 +1,31 @@
+finding_id,category,finding,value
+S8-001,Baseline,Observed-policy forecast orders,14110.0
+S8-002,Baseline,Forecast-weighted variable CM,48.70355161399604
+S8-003,Baseline,Four-week contribution,-343192.88672651583
+S8-004,Baseline,Fixed operating expenditure,1030400
+S8-005,Baseline,Break-even demand,21157
+S8-006,Consolidation,City scenarios,640
+S8-007,Consolidation,Network scenarios,5625
+S8-008,Consolidation,Profitable screened scenarios,2
+S8-009,Pricing,Paid demand planning estimate,13620.101578555634
+S8-010,Pricing,Free demand planning estimate,14595.347274861606
+S8-011,Pricing,Free contribution,-488493.5321700579
+S8-012,Pricing,Paid contribution,-184200.61078505815
+S8-013,Pricing,Paid improvement,158992.2759414577
+S8-014,Pricing,Hypothetical ₹35 contribution,-47999.59499950195
+S8-015,Pricing,Hypothetical ₹45 contribution,88201.4207860544
+S8-016,Operations,Operating comparisons,10640
+S8-017,Operations,Best full-cost operating window,00-04
+S8-018,Operations,Lowest tested rider rate,45
+S8-019,Combined,City simulations,575424
+S8-020,Combined,Network comparisons,46656
+S8-021,Combined,Profitable network comparisons,34754
+S8-022,Combined,Profitable within P95,864
+S8-023,Decision,Initial pilot candidates,16
+S8-024,Decision,Network stress tests,84
+S8-025,Decision,City stress tests,336
+S8-026,Decision,Fixed configurations,6
+S8-027,Limitation,Geographical feasibility,Unverified
+S8-028,Limitation,Maximum physical capacity,Unverified
+S8-029,Limitation,Higher fee elasticity,Hypothetical
+S8-030,Limitation,Fixed cost avoidability,Requires confirmation

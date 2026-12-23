@@ -1,0 +1,4 @@
+model,cm,orders,net_contribution,break_even_orders,difference_vs_preliminary
+Reported rounded CM,48.71,14110.0,-343101.9,21154,0.0
+Historical network CM,48.70962650035784,14110.0,-343107.1700799508,21154,-5.270079950802028
+Forecast city mix CM,48.70355161399604,14110.0,-343192.88672651583,21157,-90.98672651581

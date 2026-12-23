@@ -1,0 +1,89 @@
+check,passed,section
+Source directories,True,8A
+Source reading errors,True,8A
+Forecast cases,True,8A
+Cities,True,8A
+Network stores,True,8A
+Forecast reconciliation,True,8A
+Store nights,True,8A
+Fixed cost,True,8A
+Variable contribution,True,8A
+Net contribution,True,8A
+Break-even demand,True,8A
+Break-even gap,True,8A
+City fixed cost reconciliation,True,8A
+City contribution reconciliation,True,8A
+Forecast contribution ordering,True,8A
+Zero fixed cost,True,8A
+Zero variable contribution,True,8A
+Negative variable contribution,True,8A
+Exact break-even,True,8A
+Fractional break-even rounding,True,8A
+Full shutdown with avoidable costs,True,8A
+Shutdown with residual costs,True,8A
+Zero demand with active stores,True,8A
+Negative demand rejected,True,8A
+Negative stores rejected,True,8A
+Closed stores with demand rejected,True,8A
+Fractional stores rejected,True,8A
+Missing CM rejected,True,8A
+Historical night orders,True,8B
+Store hours,True,8B
+City scenarios,True,8B
+Network scenarios,True,8B
+Unique configurations,True,8B
+Financial identity,True,8B
+Fixed cost reconciliation,True,8B
+Incremental reconciliation,True,8B
+No negative demand,True,8B
+No artificial demand,True,8B
+Closure removes demand,True,8B
+Original network preserved,True,8B
+Candidate combinations,True,8B
+Hourly share reconciliation,True,8B
+Forecast source matched,True,8B
+Paid fee reconciliation,True,8CD
+Paid factor positive,True,8CD
+Free factor,True,8CD
+Policy sensitivity,True,8CD
+Basket combinations,True,8CD
+Eligibility bounds,True,8CD
+Unrestricted eligibility,True,8CD
+Operating comparisons,True,8CD
+Operating scenarios,True,8CD
+Hours retention bounds,True,8CD
+Full hours retention,True,8CD
+Pricing identity,True,8CD
+Operating identity,True,8CD
+Rider expenditure,True,8CD
+No automatic fixed savings,True,8CD
+Pricing demand nonnegative,True,8CD
+Operating demand nonnegative,True,8CD
+Historical CM reconstruction,True,8CD
+All cities,True,8E
+Scenario files,True,8E
+Network scenarios generated,True,8E
+Financial identity,True,8E
+Incremental identity,True,8E
+Valid operating stores,True,8E
+Observed peak screening,True,8E
+Positive demand,True,8E
+Nonnegative fixed costs,True,8E
+No excess fixed costs,True,8E
+Candidate generation,True,8E
+No operational claims,True,8E
+Stress completeness,True,8F
+City completeness,True,8F
+Financial reconciliation,True,8F
+Incremental reconciliation,True,8F
+No savings preserves costs,True,8F
+Full network paid reconciliation,True,8F
+Positive stress demand,True,8F
+Decision completeness,True,8F
+Findings registered,True,8F
+Charts exported,True,8F
+No operational feasibility claims,True,8F
+Stage 8A preliminary,True,8F
+Stage 8B,True,8F
+Stage 8CD,True,8F
+Stage 8E,True,8F

@@ -1,0 +1,25 @@
+{
+    "forecast_days": 28,
+    "night_hours": 4,
+    "network_stores": 16,
+    "stores_per_city": 4,
+    "fixed_cost_per_store_night": 2300,
+    "rider_cost_per_order": 58,
+    "packaging_cost_per_order": 7,
+    "merchandise_margin": 0.22,
+    "reported_variable_cm": 48.71,
+    "reported_break_even_orders": 21154,
+    "forecast": {
+        "lower": 13208,
+        "base": 14110,
+        "upper": 15012
+    },
+    "city_forecast": {
+        "Bengaluru": 4877,
+        "Mumbai": 4437,
+        "Gurugram": 2456,
+        "Hyderabad": 2340
+    },
+    "forecast_policy": "observed_policy",
+    "economic_reference": "universal_paid_delivery"
+}

@@ -1,0 +1,8 @@
+stress_case,demand,retention,avoidable,service,extra,transfer,response35
+Optimistic,15012,1.0,1.0,1.0,0,0.25,1.0
+Planning,14110,0.95,0.75,1.0,0,0.5,0.95
+Conservative,13208,0.85,0.75,0.95,5,0.75,0.9
+Severe,13208,0.7,0.5,0.9,10,1.0,0.8
+No fixed savings,14110,0.95,0.0,1.0,0,0.5,0.95
+Service stress,14110,0.95,0.75,0.85,5,0.5,0.95
+Demand stress,13208,0.8,0.75,1.0,0,0.75,0.9

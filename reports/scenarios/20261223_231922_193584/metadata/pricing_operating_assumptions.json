@@ -1,0 +1,23 @@
+{
+    "policy_transfer_weights": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1.0
+    ],
+    "central_transfer_weight": 0.5,
+    "paid_factor": 0.9652800551775785,
+    "free_factor": 1.0343973972261946,
+    "experimental_paid_fee": 25.000000000000004,
+    "alternative_fees": "Hypothetical",
+    "price_response": "Incremental sensitivity assumption",
+    "basket_change": "Hypothetical conditional basket change",
+    "minimum_basket": "Historical eligibility without basket top-up",
+    "service_retention": "Additional independent demand stress",
+    "short_hours_fixed_savings": "Explicit sensitivity only",
+    "rider_cost": "Per delivered order",
+    "rider_workload": "Observed active rider proxy, not staffing capacity",
+    "commercial_mix": "Historical city basket and discount proxy",
+    "forecast_policy": "Observed experimental policy mix"
+}

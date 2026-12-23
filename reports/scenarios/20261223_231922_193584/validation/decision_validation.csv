@@ -1,0 +1,16 @@
+check,passed
+Stress completeness,True
+City completeness,True
+Financial reconciliation,True
+Incremental reconciliation,True
+No savings preserves costs,True
+Full network paid reconciliation,True
+Positive stress demand,True
+Decision completeness,True
+Findings registered,True
+Charts exported,True
+No operational feasibility claims,True
+Stage 8A preliminary,True
+Stage 8B,True
+Stage 8CD,True
+Stage 8E,True

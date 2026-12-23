@@ -1,0 +1,29 @@
+stage,check,actual,expected,passed
+8A_preliminary,Source directories,5,5,True
+8A_preliminary,Source reading errors,0,0,True
+8A_preliminary,Forecast cases,3,3,True
+8A_preliminary,Cities,4,4,True
+8A_preliminary,Network stores,16,16,True
+8A_preliminary,Forecast reconciliation,14110,14110,True
+8A_preliminary,Store nights,448,448,True
+8A_preliminary,Fixed cost,1030400,1030400,True
+8A_preliminary,Variable contribution,687298.1,687298.1,True
+8A_preliminary,Net contribution,-343101.9,-343101.9,True
+8A_preliminary,Break-even demand,21154,21154,True
+8A_preliminary,Break-even gap,7044,7044,True
+8A_preliminary,City fixed cost reconciliation,1030400,1030400,True
+8A_preliminary,City contribution reconciliation,-343101.89999999997,-343101.9,True
+8A_preliminary,Forecast contribution ordering,True,True,True
+8A_preliminary,Zero fixed cost,0,0,True
+8A_preliminary,Zero variable contribution,,,True
+8A_preliminary,Negative variable contribution,,,True
+8A_preliminary,Exact break-even,20,20,True
+8A_preliminary,Fractional break-even rounding,21,21,True
+8A_preliminary,Full shutdown with avoidable costs,0.0,0,True
+8A_preliminary,Shutdown with residual costs,-10000.0,-10000,True
+8A_preliminary,Zero demand with active stores,-1030400.0,-1030400,True
+8A_preliminary,Negative demand rejected,True,True,True
+8A_preliminary,Negative stores rejected,True,True,True
+8A_preliminary,Closed stores with demand rejected,True,True,True
+8A_preliminary,Fractional stores rejected,True,True,True
+8A_preliminary,Missing CM rejected,True,True,True

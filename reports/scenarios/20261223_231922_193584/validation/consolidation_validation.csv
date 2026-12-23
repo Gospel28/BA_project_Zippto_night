@@ -1,0 +1,16 @@
+check,passed
+Historical night orders,True
+Store hours,True
+City scenarios,True
+Network scenarios,True
+Unique configurations,True
+Financial identity,True
+Fixed cost reconciliation,True
+Incremental reconciliation,True
+No negative demand,True
+No artificial demand,True
+Closure removes demand,True
+Original network preserved,True
+Candidate combinations,True
+Hourly share reconciliation,True
+Forecast source matched,True

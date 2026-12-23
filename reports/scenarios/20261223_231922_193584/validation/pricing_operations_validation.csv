@@ -1,0 +1,19 @@
+check,passed
+Paid fee reconciliation,True
+Paid factor positive,True
+Free factor,True
+Policy sensitivity,True
+Basket combinations,True
+Eligibility bounds,True
+Unrestricted eligibility,True
+Operating comparisons,True
+Operating scenarios,True
+Hours retention bounds,True
+Full hours retention,True
+Pricing identity,True
+Operating identity,True
+Rider expenditure,True
+No automatic fixed savings,True
+Pricing demand nonnegative,True
+Operating demand nonnegative,True
+Historical CM reconstruction,True
