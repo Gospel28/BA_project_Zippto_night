@@ -1,0 +1,2 @@
+﻿order_difference,duplicate_orders,missing_rider_cost,unmatched_night_orders,night_order_difference,gmv_difference,discount_difference,fee_difference,revenue_difference,rider_difference,packaging_difference,variable_cm_difference,grid_difference,duplicate_store_nights,fixed_cost_difference,final_cm_difference
+0,0,0,0,0,0.00,0.00,0.0,0.0000,0.0,0.00,0.0000,0,0,0.00,0.0000

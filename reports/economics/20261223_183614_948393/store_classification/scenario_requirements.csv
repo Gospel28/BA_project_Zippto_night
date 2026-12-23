@@ -1,0 +1,11 @@
+﻿component,existing_evidence,availability,additional_requirement
+Demand,Store-hour orders,Available,Demand retention after reassignment
+Store network,Store and city identifiers,Partial,"Coordinates, catchments and reachable stores"
+Capacity,Observed throughput and P95,Partial,Validated picking and processing capacity
+Riders,Active riders and workload,Partial,"Shift schedules, idle time and availability"
+Delivery,Delivery duration and service attainment,Partial,Travel distance and reassignment time
+Fixed expenses,Configured store-night cost,Partial,Avoidable share of operating expenditure
+Rider expenses,Hourly cost per delivered order,Partial,Staffing contracts and marginal cost behaviour
+Pricing,Delivery fees and discounts,Partial,Demand response to pricing changes
+Inventory,Unavailable,Missing,Stock availability and substitution
+Refunds,Linked refund amounts,Partial,Actual financial liability and cost recovery

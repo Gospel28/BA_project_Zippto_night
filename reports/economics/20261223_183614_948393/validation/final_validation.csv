@@ -1,0 +1,21 @@
+﻿validation,passed
+Financial reconciliation,True
+Aggregation reconciliation,True
+Break-even validation,True
+Export integrity,True
+Night delivered orders,True
+Day delivered orders,True
+Eligible store-nights,True
+Store count,True
+City count,True
+Fixed operating expenses,True
+Night contribution,True
+Store to network contribution,True
+City to network contribution,True
+Night refund amount,True
+Official Q7,True
+Break-even total orders,True
+Additional orders,True
+Cost recovering stores,True
+Interactive visualisations,True
+Findings register,True
