@@ -1,0 +1,8 @@
+﻿purchasing_segment,daytime_behaviour,customers,customer_share_pct,pre_orders,post_day_orders,night_orders,daytime_change,total_change
+Day only,Decreased,10209,39.70056387322575,58174.0,32812.0,0.0,-25362.0,-25362.0
+Day only,Increased,10478,40.74664592650204,33499.0,59832.0,0.0,26333.0,26333.0
+Day only,Unchanged,5028,19.552790200272213,15060.0,15060.0,0.0,0.0,0.0
+Mixed,Decreased,2829,40.23037542662116,16142.0,9037.0,9323.0,-7105.0,2218.0
+Mixed,Increased,2815,40.03128555176337,9120.0,16140.0,9218.0,7020.0,16238.0
+Mixed,Unchanged,1388,19.738339021615474,4219.0,4219.0,4416.0,0.0,4416.0
+Night only,Decreased,743,100.0,1494.0,0.0,2417.0,-1494.0,923.0

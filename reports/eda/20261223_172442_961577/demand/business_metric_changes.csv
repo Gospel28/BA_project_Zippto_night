@@ -1,0 +1,11 @@
+﻿Metric,Pre-launch,Post-launch,absolute_change,percentage_change
+delivered_orders,143255.0,173726.0,30471.0,21.27
+purchasing_customers,36244.0,37580.0,1336.0,3.69
+orders_per_customer,3.95,4.62,0.67,16.96
+delivered_gmv,82627400.76,97003805.44,14376404.68,17.4
+average_order_value,576.79,558.37,-18.42,-3.19
+median_order_value,520.6,503.67,-16.93,-3.25
+total_discount,1696175.05,2011185.76,315010.71,18.57
+average_discount,11.84,11.58,-0.26,-2.2
+total_delivery_fee,2148825.0,2505470.0,356645.0,16.6
+average_delivery_fee,15.0,14.42,-0.58,-3.87

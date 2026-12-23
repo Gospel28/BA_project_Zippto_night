@@ -1,0 +1,2 @@
+﻿first_order_date,last_order_date,calendar_days,active_days,delivered_orders,purchasing_customers,active_cities,active_stores,active_riders,delivered_gmv,average_order_value,median_order_value,total_discount,total_delivery_fee,orders_per_purchasing_customer,average_daily_orders,daytime_orders,nighttime_orders,nighttime_order_share_pct
+2026-08-03,2026-11-22,112,112,316981,40334,4,28,240,179631206.2,566.69,511.17,3707360.81,4654295.0,7.86,2830.19,287638,29343,9.26

@@ -1,0 +1,3 @@
+﻿launch_period,calendar_days,avg_daily_orders,avg_daily_daytime_orders,avg_daily_nighttime_orders,avg_daily_customers,avg_daily_active_stores,avg_daily_gmv,avg_daily_discount,avg_daily_delivery_fee,daily_order_std,minimum_daily_orders,maximum_daily_orders,median_daily_orders
+Pre-launch,56,2558.13,2558.13,0.0,2445.16,28.0,1475489.3,30288.84,38371.88,49.67,2463,2664,2562.0
+Post-launch,56,3102.25,2578.27,523.98,2941.98,28.0,1732210.81,35914.03,44740.54,65.29,2919,3277,3097.0

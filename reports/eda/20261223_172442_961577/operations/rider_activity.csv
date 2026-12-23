@@ -1,0 +1,4 @@
+﻿launch_period,time_period,delivered_orders,distinct_active_riders,calendar_days,orders_without_rider_id,orders_per_active_rider,avg_delivery_minutes,on_time_pct
+Pre-launch,Day,143255,240,56,0,596.8958333333334,9.120240131234512,66.51355973613487
+Post-launch,Day,144383,240,56,0,601.5958333333333,9.121946489545168,66.58401612378188
+Post-launch,Night,29343,240,56,0,122.2625,12.51439866407661,80.31216985311659

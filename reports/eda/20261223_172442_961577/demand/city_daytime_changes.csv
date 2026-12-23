@@ -1,0 +1,5 @@
+﻿city_standardised,pre_day_orders,post_day_orders,post_night_orders,pre_evening_orders,post_evening_orders,daytime_change,daytime_change_pct,evening_change,evening_change_pct,total_order_change,total_growth_pct
+Gurugram,25763,25770,5239,7069,6963,7,0.03,-106,-1.5,5246,20.36
+Bengaluru,48386,48679,10070,13303,13361,293,0.61,58,0.44,10363,21.42
+Hyderabad,25402,25581,5061,6897,6874,179,0.7,-23,-0.33,5240,20.63
+Mumbai,43704,44353,8973,11904,12179,649,1.48,275,2.31,9622,22.02

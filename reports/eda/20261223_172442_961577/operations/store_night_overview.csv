@@ -1,0 +1,2 @@
+﻿eligible_store_nights,active_store_nights,zero_order_store_nights,active_store_night_pct,total_orders,avg_orders_per_eligible_store_night,avg_orders_per_active_store_night,median_orders,minimum_orders,maximum_orders,order_std,p10_orders,p25_orders,p75_orders,p90_orders,avg_gmv_per_store_night
+896,896,0,100.0,29343.0,32.74888392857143,32.74888392857143,31.0,10,66,11.552866044267615,19.0,23.0,42.0,49.0,15558.207879464286

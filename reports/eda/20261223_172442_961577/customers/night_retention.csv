@@ -1,0 +1,5 @@
+﻿night_transition,customers,first_half_orders,final_half_orders,net_order_change,avg_first_half_orders,avg_final_half_orders,nighttime_gmv
+No nighttime purchases,33032,0.0,0.0,0.0,0.0,0.0,0.0
+Active in both halves,5865,11742.0,11427.0,-315.0,2.0020460358056265,1.9483375959079283,11024737.56
+First half only,1631,3321.0,0.0,-3321.0,2.036174126302882,0.0,1568750.92
+Final half only,1472,0.0,2853.0,2853.0,0.0,1.938179347826087,1346665.78

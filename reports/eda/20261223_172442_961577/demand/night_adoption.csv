@@ -1,0 +1,4 @@
+﻿adoption_period,start_date,end_date,calendar_days,total_night_orders,avg_daily_night_orders,avg_daily_day_orders,avg_daily_total_orders,night_order_std,night_share_pct
+First 7 Days,2026-09-28,2026-10-04,7,3946.0,563.71,2572.57,3136.29,40.31,17.97
+Middle Period,2026-10-05,2026-11-15,42,21859.0,520.45,2581.88,3102.33,23.12,16.78
+Final 7 Days,2026-11-16,2026-11-22,7,3538.0,505.43,2562.29,3067.71,30.98,16.48

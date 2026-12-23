@@ -1,0 +1,4 @@
+﻿launch_period,time_period,attempted_orders,delivered_orders,cancelled_orders,cancellation_rate_pct,affected_customers,fulfilment_rate_pct
+Pre-launch,Day,146979,143255,3724.0,2.533695289803305,3502,97.4663047101967
+Post-launch,Day,148067,144383,3684.0,2.4880628364186483,3459,97.51193716358135
+Post-launch,Night,30596,29343,1253.0,4.09530657602301,1180,95.904693423977

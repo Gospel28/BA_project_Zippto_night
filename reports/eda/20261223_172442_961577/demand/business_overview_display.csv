@@ -1,0 +1,20 @@
+﻿Business Metric,Value
+first_order_date,2026-08-03 00:00:00
+last_order_date,2026-11-22 00:00:00
+calendar_days,112
+active_days,112
+delivered_orders,316981
+purchasing_customers,40334
+active_cities,4
+active_stores,28
+active_riders,240
+delivered_gmv,179631206.2
+average_order_value,566.69
+median_order_value,511.17
+total_discount,3707360.81
+total_delivery_fee,4654295.0
+orders_per_purchasing_customer,7.86
+average_daily_orders,2830.19
+daytime_orders,287638
+nighttime_orders,29343
+nighttime_order_share_pct,9.26

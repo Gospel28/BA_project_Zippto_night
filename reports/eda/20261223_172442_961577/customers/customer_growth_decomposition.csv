@@ -1,0 +1,5 @@
+﻿activity_transition,customers,pre_orders,post_orders,post_night_orders,order_change,gmv_change,order_growth_contribution_pct,gmv_growth_contribution_pct
+Active in both,33490,137708.0,162474.0,25374.0,24766.0,11480578.48,81.27728003675627,79.85709038902765
+Newly active,4090,0.0,11252.0,3969.0,11252.0,6086238.99,36.92691411506022,42.334917007914946
+Became inactive,2754,5547.0,0.0,0.0,-5547.0,-3190412.79,-18.20419415181648,-22.192007396942586
+Inactive in both,1666,0.0,0.0,0.0,0.0,0.0,0.0,0.0

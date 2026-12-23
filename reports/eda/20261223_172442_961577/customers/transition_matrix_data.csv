@@ -1,0 +1,9 @@
+﻿activity_transition,purchasing_segment,customers,pre_orders,post_orders,nighttime_orders,order_change
+Active in both,Day only,25715,106733.0,107704.0,0.0,971.0
+Active in both,Mixed,7032,29481.0,52353.0,22957.0,22872.0
+Active in both,Night only,743,1494.0,2417.0,2417.0,923.0
+Became inactive,Inactive,2754,5547.0,0.0,0.0,-5547.0
+Inactive in both,Inactive,1666,0.0,0.0,0.0,0.0
+Newly active,Day only,2897,0.0,5837.0,0.0,5837.0
+Newly active,Mixed,708,0.0,3819.0,2373.0,3819.0
+Newly active,Night only,485,0.0,1596.0,1596.0,1596.0

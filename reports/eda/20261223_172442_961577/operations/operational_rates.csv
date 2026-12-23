@@ -1,0 +1,4 @@
+﻿launch_period,time_period,cancellation_rate_pct,refund_rate_pct,segment
+Pre-launch,Day,2.533695289803305,3.0211859969983594,Pre-launch Day
+Post-launch,Day,2.4880628364186483,2.992041999404362,Post-launch Day
+Post-launch,Night,4.09530657602301,4.624612343659476,Post-launch Night

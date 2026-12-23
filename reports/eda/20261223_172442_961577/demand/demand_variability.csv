@@ -1,0 +1,3 @@
+﻿launch_period,avg_daily_orders,median_daily_orders,daily_order_std,minimum_daily_orders,maximum_daily_orders,coefficient_of_variation_pct,daily_order_range
+Pre-launch,2558.13,2562.0,49.67,2463,2664,1.94,201
+Post-launch,3102.25,3097.0,65.29,2919,3277,2.1,358

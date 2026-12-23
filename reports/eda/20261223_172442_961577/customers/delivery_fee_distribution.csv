@@ -1,0 +1,5 @@
+﻿launch_period,time_period,delivery_fee,delivered_orders,purchasing_customers,average_order_value,total_delivery_fee,order_share_pct
+Pre-launch,Day,15.0,143255,36244,576.7854578199714,2148825.0,100.0
+Post-launch,Day,15.0,144383,36352,575.3007707278558,2165745.0,100.0
+Post-launch,Night,0.0,15754,4542,475.5359407134696,0.0,53.68912517465835
+Post-launch,Night,25.0,13589,4426,474.54272205460296,339725.0,46.31087482534165

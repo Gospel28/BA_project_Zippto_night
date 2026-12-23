@@ -1,0 +1,4 @@
+﻿launch_period,time_period,delivered_orders,refunded_orders,refund_events,refund_rate_pct,full_refunds,partial_refunds,boundary_refunded_orders,delivered_gmv,total_refund_amount,refund_value_ratio_pct,avg_refund_when_refunded,avg_refunded_order_pct,median_refund_delay_minutes,refund_delay_p95_minutes
+Pre-launch,Day,143255,4328.0,4328.0,3.0211859969983594,30,4298,0,82627400.76,1491772.42,1.8054209696526824,344.6793946395564,59.919364200057245,360.0,360.0
+Post-launch,Day,144383,4320.0,4320.0,2.992041999404362,21,4299,36,83063651.18,1503782.75,1.8103980846462953,348.0978587962963,60.332405765707975,360.0,360.0
+Post-launch,Night,29343,1357.0,1357.0,4.624612343659476,15,1342,0,13940154.26,378998.28,2.718752410706824,279.29128960943257,59.249830532992206,360.0,360.0

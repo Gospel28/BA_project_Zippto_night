@@ -1,0 +1,2 @@
+﻿active_riders,active_rider_nights,delivered_orders,avg_orders_per_active_rider_night,median_orders,minimum_orders,maximum_orders,workload_std,workload_p90,workload_p95,workload_p99,avg_stores_served,avg_observed_active_hours,multiple_store_nights_pct,single_order_nights_pct
+240,11576,29343.0,2.534813407049067,2.0,1,10,1.4691050212466783,5.0,5.0,7.0,1.9164651002073254,1.826796821008984,62.38769868693849,28.671389080856944

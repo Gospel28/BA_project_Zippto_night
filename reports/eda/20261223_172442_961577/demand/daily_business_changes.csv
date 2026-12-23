@@ -1,0 +1,11 @@
+﻿Metric,Pre-launch,Post-launch,absolute_change,percentage_change
+avg_daily_orders,2558.13,3102.25,544.12,21.27
+avg_daily_daytime_orders,2558.13,2578.27,20.14,0.79
+avg_daily_nighttime_orders,0.0,523.98,523.98,__ZIP_PTO_MISSING__
+avg_daily_customers,2445.16,2941.98,496.82,20.32
+avg_daily_active_stores,28.0,28.0,0.0,0.0
+avg_daily_gmv,1475489.3,1732210.81,256721.51,17.4
+avg_daily_discount,30288.84,35914.03,5625.19,18.57
+avg_daily_delivery_fee,38371.88,44740.54,6368.66,16.6
+daily_order_std,49.67,65.29,15.62,31.45
+median_daily_orders,2562.0,3097.0,535.0,20.88

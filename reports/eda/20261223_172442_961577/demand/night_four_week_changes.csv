@@ -1,0 +1,11 @@
+﻿Metric,First 4 Weeks,Final 4 Weeks,absolute_change,percentage_change
+total_orders,87488.0,86238.0,-1250.0,-1.43
+daytime_orders,72425.0,71958.0,-467.0,-0.64
+nighttime_orders,15063.0,14280.0,-783.0,-5.2
+nighttime_customers,7496.0,7337.0,-159.0,-2.12
+avg_daily_night_orders,537.96,510.0,-27.96,-5.2
+night_orders_per_customer,2.01,1.95,-0.06,-3.14
+nighttime_aov,474.28,475.92,1.64,0.34
+nighttime_gmv,7144075.62,6796078.64,-347996.98,-4.87
+night_average_discount,10.81,10.87,0.06,0.6
+night_average_delivery_fee,11.18,11.99,0.81,7.22
