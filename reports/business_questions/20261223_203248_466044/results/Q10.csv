@@ -1,0 +1,2 @@
+﻿raw_rows,raw_duplicate_occurrences,test_rows_removed,non_test_rows,duplicate_rows_removed,expected_clean_ledger_rows
+340249,3702,917,339332,3685,335647

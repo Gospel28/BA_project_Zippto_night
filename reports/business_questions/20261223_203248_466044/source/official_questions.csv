@@ -1,0 +1,13 @@
+﻿question_id,question
+Q1,How many **delivered orders** are there after cleaning (all 16 weeks)?
+Q2,What is the **net GMV** (GMV minus refunds) by city since launch? Rank the cities.
+Q3,What **share of orders** since launch are night orders (%)?
+Q4,What is the **average order value** (GMV) of night orders and of day orders since launch?
+Q5,What is the **on-time %** (delivered within the promised minutes) for night and for day orders since launch?
+Q6,"What is the **contribution margin per order** for night and for day orders since launch (net revenue after discounts, minus rider cost, packaging and night store cost, including store-nights with no orders)?"
+Q7,Which **city** has the most negative contribution margin per night order?
+Q8,"What is the **night repeat rate**: of customers with at least one night order since launch, what % placed 2 or more?"
+Q9,What is the **refund rate** (refunded GMV as % of GMV) for night and for day orders since launch?
+Q10,How many **duplicate order rows** did you remove?
+Q11,How many **raw rows** have timestamps stamped in UTC?
+Q12,"Experiment: how many **night orders per assigned user** did the free-delivery group and the control group place since launch, and what is the % lift?"

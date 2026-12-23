@@ -1,0 +1,13 @@
+﻿question_id,rows,columns,columns_match,row_count_match,data_match,status,error
+Q1,1,1,True,True,True,PASS,
+Q2,4,6,True,True,True,PASS,
+Q3,1,4,True,True,True,PASS,
+Q4,2,4,True,True,True,PASS,
+Q5,2,6,True,True,True,PASS,
+Q6,2,14,True,True,True,PASS,
+Q7,1,4,True,True,True,PASS,
+Q8,1,6,True,True,True,PASS,
+Q9,2,6,True,True,True,PASS,
+Q10,1,6,True,True,True,PASS,
+Q11,1,4,True,True,True,PASS,
+Q12,2,7,True,True,True,PASS,
