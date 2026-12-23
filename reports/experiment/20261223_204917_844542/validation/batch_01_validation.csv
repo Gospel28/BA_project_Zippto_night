@@ -1,0 +1,22 @@
+﻿check,actual,expected,status
+Customer count,42000.0,42000.0,PASS
+Unique customer count,42000.0,42000.0,PASS
+Duplicate customer IDs,0.0,0.0,PASS
+Missing customer IDs,0.0,0.0,PASS
+Experimental groups,2.0,2.0,PASS
+Assigned customers - control,20902.0,20902.0,PASS
+Assigned customers - free_delivery,21098.0,21098.0,PASS
+Night orders,29343.0,29343.0,PASS
+Daytime orders,144383.0,144383.0,PASS
+Total post-launch orders,173726.0,173726.0,PASS
+Customer order reconciliation failures,0.0,0.0,PASS
+Stage 3 night order reconciliation,29343.0,29343.0,PASS
+Stage 3 daytime order reconciliation,144383.0,144383.0,PASS
+Customer GMV reconciliation failures,0.0,0.0,PASS
+Zero-order customer reconciliation,4420.0,4420.0,PASS
+Night buyer flag inconsistencies,0.0,0.0,PASS
+Repeat buyer flag inconsistencies,0.0,0.0,PASS
+Missing night delivery fees,0.0,0.0,PASS
+Night delivery fee classification failures,0.0,0.0,PASS
+Stage 4 Q12 - control,0.6501291742416994,0.650129,PASS
+Stage 4 Q12 - free_delivery,0.74670584889563,0.746706,PASS

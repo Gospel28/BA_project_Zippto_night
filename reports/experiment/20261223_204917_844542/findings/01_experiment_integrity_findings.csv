@@ -1,0 +1,9 @@
+﻿finding_id,category,finding,value,implication
+EXP-001,Assignment,Assigned customers,42000.0,Complete ITT population
+EXP-002,Sample ratio,SRM p-value,0.33887923920748797,No detectable allocation mismatch
+EXP-003,Geography,City independence p-value,0.49248947810412347,No detectable geographical imbalance
+EXP-004,Geography,Cramers V,0.007568980037007346,Very weak geographical association
+EXP-005,Baseline behaviour,Maximum absolute behavioural SMD,0.03058358672423253,Very small standardised imbalance
+EXP-006,Baseline behaviour,Pre-launch buyer Holm-adjusted p-value,0.006911449979811106,Baseline-adjusted sensitivity included
+EXP-007,Compliance,Treatment positive-fee night orders,0.0,No observed treatment fee crossover
+EXP-008,Compliance,Control zero-fee night orders,0.0,No observed control fee crossover

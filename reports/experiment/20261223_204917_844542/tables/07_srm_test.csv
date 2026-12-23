@@ -1,0 +1,2 @@
+﻿test,assumed_allocation,chi_square,degrees_of_freedom,p_value,alpha,srm_detected,interpretation
+Chi-square goodness-of-fit,50:50,0.9146666666666666,1,0.33887923920748797,0.05,False,No statistically detectable mismatch

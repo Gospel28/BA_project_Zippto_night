@@ -1,0 +1,27 @@
+﻿finding_id,category,finding,value,implication,unit
+EXP-001,Assignment,Assigned customers,42000.0,Complete ITT population,
+EXP-002,Sample ratio,SRM p-value,0.33887923920748797,No detectable allocation mismatch,
+EXP-003,Geography,City independence p-value,0.49248947810412347,No detectable geographical imbalance,
+EXP-004,Geography,Cramers V,0.007568980037007346,Very weak geographical association,
+EXP-005,Baseline behaviour,Maximum absolute behavioural SMD,0.03058358672423253,Very small standardised imbalance,
+EXP-006,Baseline behaviour,Pre-launch buyer Holm-adjusted p-value,0.006911449979811106,Baseline-adjusted sensitivity included,
+EXP-007,Compliance,Treatment positive-fee night orders,0.0,No observed treatment fee crossover,
+EXP-008,Compliance,Control zero-fee night orders,0.0,No observed control fee crossover,
+EXP-009,Primary outcome,Night order lift,14.85499781894516,Statistically significant demand increase,%
+EXP-010,Conversion,Night conversion difference,0.3530997532200236,Insufficient evidence of conversion improvement,percentage points
+EXP-011,Demand mechanism,Frequency component of observed order growth,88.04658289148189,Descriptive frequency decomposition,%
+EXP-012,Customer behaviour,Night repeat purchasing lift,7.593527806464449,Significant increase per assigned customer,%
+EXP-013,Revenue,Night GMV lift,15.095389508873424,Significant GMV increase,%
+EXP-014,Economics,Night contribution difference per customer,-12.47738668190679,Significant deterioration,INR
+EXP-015,Incrementality,Incremental night orders,2037.574681848628,Estimated treatment population effect,orders
+EXP-016,Incrementality,Delivery fees sacrificed,342910.63295378437,Estimated counterfactual revenue loss,INR
+EXP-017,Incrementality,Incremental night contribution,-263247.9042148694,Estimated treatment population contribution change,INR
+EXP-018,Incrementality,Net cost per incremental order,129.19668984894963,Includes lost fees and incremental fulfilment costs,INR/order
+EXP-019,Persistence,Week 1 order lift,36.573466879297065,Strong initial promotional response,%
+EXP-020,Persistence,Week 8 order lift,-0.028863976438563074,No detectable final-week demand improvement,%
+EXP-021,Persistence,Late minus early weekly order effect,-0.01192104532816175,Significant treatment-effect decay,orders/customer/week
+EXP-022,Policy,Universal paid night contribution,-368265.52538513066,Static eight-week projection,INR
+EXP-023,Policy,Universal free night contribution,-892315.7660252159,Static eight-week projection,INR
+EXP-024,Policy,Universal free minus paid night contribution,-524050.2406400852,Universal free policy worsens night economics,INR
+EXP-025,Cannibalisation,Randomised daytime order difference,0.03262988520956345,No statistically detectable displacement,orders/customer
+EXP-026,Overall economics,Overall contribution difference,-7.46502986405352,Inference sensitive to adjustment specification,INR/customer

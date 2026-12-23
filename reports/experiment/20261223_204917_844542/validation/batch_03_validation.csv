@@ -1,0 +1,41 @@
+﻿check,actual,expected,status
+Assigned customers,42000.0,42000.0,PASS
+Unique customer IDs,42000.0,42000.0,PASS
+Control population,20902.0,20902.0,PASS
+Treatment population,21098.0,21098.0,PASS
+Missing financial values,0.0,0.0,PASS
+night contribution identity failures,0.0,0.0,PASS
+night variable cost identity failures,0.0,0.0,PASS
+day contribution identity failures,0.0,0.0,PASS
+day variable cost identity failures,0.0,0.0,PASS
+total contribution identity failures,0.0,0.0,PASS
+total variable cost identity failures,0.0,0.0,PASS
+merchandise_margin customer reconciliation failures,0.0,0.0,PASS
+net_revenue customer reconciliation failures,0.0,0.0,PASS
+rider_cost customer reconciliation failures,0.0,0.0,PASS
+packaging_cost customer reconciliation failures,0.0,0.0,PASS
+variable_cost customer reconciliation failures,0.0,0.0,PASS
+variable_contribution customer reconciliation failures,0.0,0.0,PASS
+Stage 3 night orders,29343.0,29343.0,PASS
+Stage 3 daytime orders,144383.0,144383.0,PASS
+Stage 3 fixed costs,2060800.0,2060800.0,PASS
+Stage 3 night final contribution,-631513.4296,-631513.43,PASS
+Stage 3 daytime contribution,14030313.7592,14030313.76,PASS
+Allocated fixed cost reconciliation,2060800.0000000002,2060800.0,PASS
+night merchandise_margin source reconciliation,2996856.5703999996,2996856.5704,PASS
+night net_revenue source reconciliation,3336581.5703999996,3336581.5704,PASS
+night rider_cost source reconciliation,1701894.0,1701894.0,PASS
+night packaging_cost source reconciliation,205401.0,205401.0,PASS
+night variable_cost source reconciliation,1907295.0,1907295.0,PASS
+night variable_contribution source reconciliation,1429286.5704,1429286.5704,PASS
+day merchandise_margin source reconciliation,17901519.7592,17901519.7592,PASS
+day net_revenue source reconciliation,20067264.7592,20067264.7592,PASS
+day rider_cost source reconciliation,5026270.0,5026270.0,PASS
+day packaging_cost source reconciliation,1010681.0,1010681.0,PASS
+day variable_cost source reconciliation,6036951.0,6036951.0,PASS
+day variable_contribution source reconciliation,14030313.7592,14030313.7592,PASS
+Control conversion-frequency identity,0.6501291742416994,0.6501291742416994,PASS
+Treatment conversion-frequency identity,0.7467058488956299,0.74670584889563,PASS
+Demand decomposition identity,0.09657667465393054,0.0965766746539306,PASS
+Comparable fixed cost effect identity,-12.47738668190679,-12.477386681906788,PASS
+Zero-order variable contribution,0.0,0.0,PASS

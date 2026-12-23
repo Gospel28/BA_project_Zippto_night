@@ -1,0 +1,35 @@
+﻿check,actual,expected,status
+Incremental contribution reconstruction,-263247.9042148693,-263247.9042148694,PASS
+Weekly incremental orders reconciliation,2037.5746818486268,2037.574681848628,PASS
+Weekly incremental contribution reconciliation,-263247.9042148694,-263247.9042148694,PASS
+Night plus day order identity,2725.9999999999977,2726.0,PASS
+Night plus day contribution identity,-157497.20007180196,-157497.20007180117,PASS
+Incremental rider cost identity,118179.33154722043,118179.3315472203,PASS
+Incremental packaging cost identity,14263.022772940396,14263.022772940374,PASS
+Fee revenue counterfactual,342910.6329537843,342910.63295378437,PASS
+Universal paid delivery - assigned population,42000,42000,PASS
+Universal paid delivery - fixed cost,2060800.0,2060800.0,PASS
+Universal paid delivery - night final contribution,-368265.52538513066,-368265.52538513066,PASS
+Universal paid delivery - total order identity,171000.0,171000.0,PASS
+Universal free delivery - assigned population,42000,42000,PASS
+Universal free delivery - fixed cost,2060800.0,2060800.0,PASS
+Universal free delivery - night final contribution,-892315.7660252159,-892315.7660252159,PASS
+Universal free delivery - total order identity,176426.67551426677,176426.67551426674,PASS
+night_orders - policy scaling,4056.2203354650846,4056.220335465085,PASS
+night_gmv - policy scaling,1955998.8108807728,1955998.8108807732,PASS
+night_net_revenue - policy scaling,-260395.91883485438,-260395.91883485444,PASS
+night_variable_contribution - policy scaling,-524050.2406400852,-524050.2406400851,PASS
+day_orders - policy scaling,1370.4551788016688,1370.455178801665,PASS
+day_variable_contribution - policy scaling,210518.986349836,210518.9863498357,PASS
+total_orders - policy scaling,5426.675514266739,5426.675514266755,PASS
+total_gmv - policy scaling,3106600.604084283,3106600.6040842924,PASS
+total_variable_contribution - policy scaling,-313531.25429024734,-313531.25429024786,PASS
+Observational segment population,42000,42000,PASS
+Randomised population,42000,42000,PASS
+Joint segment population,42000,42000,PASS
+Pre-launch daytime orders,143255,143255,PASS
+Post-launch daytime orders,144383,144383,PASS
+Daytime order change identity,1128,1128,PASS
+Night buyer population,8968,8968,PASS
+Randomised change reconstruction,0.039178757988189705,0.03917875798818984,PASS
+Bootstrap incremental order cost finite,True,True,PASS

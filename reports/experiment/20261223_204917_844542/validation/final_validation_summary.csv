@@ -1,0 +1,9 @@
+﻿batch,checks,passed,failed
+Batch 1,21,21,0
+Batch 2,29,29,0
+Batch 3,40,40,0
+Batch 4,41,41,0
+Batch 5,39,39,0
+Batch 6 and 7,34,34,0
+Module validation,99,99,0
+SQL replay,11,11,0

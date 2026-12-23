@@ -1,0 +1,3 @@
+﻿analysis_period,financial_rows,unique_orders,unique_customers,gmv,discount,delivery_fee,merchandise_margin,net_revenue,rider_cost,packaging_cost,variable_cost,variable_contribution,missing_financial_values
+day,144383,144383,36352,83063651.18,1693106.82,2165745.0,17901519.7592,20067264.7592,5026270.0,1010681.0,6036951.0,14030313.7592,0
+night,29343,29343,8968,13940154.26,318078.94,339725.0,2996856.5704,3336581.5704,1701894.0,205401.0,1907295.0,1429286.5704,0

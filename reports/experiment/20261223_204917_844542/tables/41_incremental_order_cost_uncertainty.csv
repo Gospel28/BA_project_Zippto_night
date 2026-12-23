@@ -1,0 +1,2 @@
+﻿metric,point_estimate,bootstrap_ci_lower,bootstrap_ci_upper,bootstrap_replications,positive_denominator_share,denominator_stability_check
+Net economic cost per incremental order,129.19668984894963,86.76613738858924,213.59773525037076,5000,1.0,True

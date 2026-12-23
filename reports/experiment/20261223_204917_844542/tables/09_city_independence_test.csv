@@ -1,0 +1,2 @@
+﻿test,chi_square,degrees_of_freedom,p_value,cramers_v,minimum_expected_count,maximum_absolute_smd,significant_at_5pct
+Chi-square independence,2.4061572696258606,3,0.49248947810412347,0.007568980037007346,3711.598,0.012928443968978484,False

@@ -1,0 +1,5 @@
+﻿experiment_group,delivery_fee,promotion_status,delivered_orders,distinct_customers,delivery_fee_collected,gross_gmv,total_discount
+control,25.0,No promo code,11109,4243,277725.0,5268636.84,0.0
+control,25.0,Promo code present,2480,1919,62000.0,1179924.21,149115.64
+free_delivery,0.0,No promo code,12917,4405,0.0,6160138.22,0.0
+free_delivery,0.0,Promo code present,2837,2137,0.0,1331454.99,168963.3

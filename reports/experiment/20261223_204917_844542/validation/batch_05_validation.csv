@@ -1,0 +1,40 @@
+﻿check,actual,expected,status
+Customer-week observations,336000.0,336000.0,PASS
+Unique assigned customers,42000.0,42000.0,PASS
+Distinct weeks,8.0,8.0,PASS
+Customers without eight observations,0.0,0.0,PASS
+Weekly night orders,29343.0,29343.0,PASS
+Weekly statistical tests,40.0,40.0,PASS
+Week 1 - control customers,20902.0,20902.0,PASS
+Week 1 - free_delivery customers,21098.0,21098.0,PASS
+Week 2 - control customers,20902.0,20902.0,PASS
+Week 2 - free_delivery customers,21098.0,21098.0,PASS
+Week 3 - control customers,20902.0,20902.0,PASS
+Week 3 - free_delivery customers,21098.0,21098.0,PASS
+Week 4 - control customers,20902.0,20902.0,PASS
+Week 4 - free_delivery customers,21098.0,21098.0,PASS
+Week 5 - control customers,20902.0,20902.0,PASS
+Week 5 - free_delivery customers,21098.0,21098.0,PASS
+Week 6 - control customers,20902.0,20902.0,PASS
+Week 6 - free_delivery customers,21098.0,21098.0,PASS
+Week 7 - control customers,20902.0,20902.0,PASS
+Week 7 - free_delivery customers,21098.0,21098.0,PASS
+Week 8 - control customers,20902.0,20902.0,PASS
+Week 8 - free_delivery customers,21098.0,21098.0,PASS
+night_orders customer reconciliation failures,0.0,0.0,PASS
+night_gmv customer reconciliation failures,0.0,0.0,PASS
+night_delivery_fee customer reconciliation failures,0.0,0.0,PASS
+night_net_revenue customer reconciliation failures,0.0,0.0,PASS
+night_rider_cost customer reconciliation failures,0.0,0.0,PASS
+night_packaging_cost customer reconciliation failures,0.0,0.0,PASS
+night_variable_contribution customer reconciliation failures,0.0,0.0,PASS
+night_orders weekly treatment effect identity,0.09657667465393055,0.0965766746539306,PASS
+night_gmv weekly treatment effect identity,46.571400259065946,46.571400259066024,PASS
+night_net_revenue weekly treatment effect identity,-6.1999028294013065,-6.199902829401296,PASS
+night_variable_contribution weekly treatment effect identity,-12.47738668190679,-12.47738668190679,PASS
+night_orders decay reconstruction,-0.011921045328161739,-0.01192104532816175,PASS
+night_orders slope reconstruction,-0.003374659660388615,-0.003374659660388613,PASS
+night_buyer decay reconstruction,-0.008304403073666936,-0.008304403073666937,PASS
+night_buyer slope reconstruction,-0.0024188538866350587,-0.0024188538866350582,PASS
+night_variable_contribution decay reconstruction,-0.5198920922087389,-0.5198920922087382,PASS
+night_variable_contribution slope reconstruction,-0.15302054473766816,-0.15302054473766816,PASS

@@ -1,0 +1,10 @@
+﻿metric,description,numerator,denominator,control_denominator,treatment_denominator,control_value,treatment_value,absolute_difference,relative_effect_pct
+orders_per_night_buyer,Night orders per purchasing customer,night_orders,night_buyer,4426,4542,3.070266606416629,3.468516072214883,0.39824946579825404,12.971168854390111
+night_aov,Night average order value,night_gmv,night_orders,13589,15754,474.54272205460296,475.53594071346964,0.9932186588666809,0.20930015627810997
+conditional_repeat_rate,Repeat rate among night buyers,night_repeat_buyer,night_buyer,4426,4542,0.8325802078626299,0.8811096433289299,0.048529435466300064,5.828800037282065
+gmv_per_night_buyer,Night GMV per purchasing customer,night_gmv,night_buyer,4426,4542,1456.9726728422954,1649.4040532804934,192.43138043819795,13.207617687351572
+net_revenue_per_night_order,Net revenue per night order,night_net_revenue,night_orders,13589,15754,126.98528149238354,102.25838391519613,-24.7268975771874,-19.472254805113376
+variable_contribution_per_night_order,Variable contribution per night order,night_variable_contribution,night_orders,13589,15754,61.98528149238354,37.25838391519614,-24.7268975771874,-39.89156293534897
+delivery_fee_per_night_order,Delivery fee per night order,night_delivery_fee,night_orders,13589,15754,25.0,0.0,-25.0,-100.0
+day_aov,Daytime average order value,day_gmv,day_orders,71512,72871,574.0346546034232,576.5432745536633,2.5086199502401314,0.43701541886408113
+total_aov,Overall average order value,total_gmv,total_orders,85101,88625,558.1476982644152,558.5881880959098,0.440489831494574,0.0789199405218899

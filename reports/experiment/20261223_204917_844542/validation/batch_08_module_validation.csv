@@ -1,0 +1,100 @@
+﻿check,actual,expected,status
+night_orders - absolute_difference,0.0965766746539306,0.0965766746539306,PASS
+night_orders - ci_lower,0.06696001601422703,0.06696001601422703,PASS
+night_orders - ci_upper,0.12619333329363416,0.12619333329363416,PASS
+night_orders - p_value,1.6609750493178342e-10,1.6609750493178342e-10,PASS
+night_buyer - absolute_difference,0.0035309975322002363,0.0035309975322002363,PASS
+night_buyer - ci_lower,-0.004307785661375491,-0.004307785661375491,PASS
+night_buyer - ci_upper,0.01136827649796898,0.01136827649796898,PASS
+night_buyer - p_value,0.3772794577213896,0.3772794577213896,PASS
+night_repeat_buyer - absolute_difference,0.013387307418821881,0.013387307418821881,PASS
+night_repeat_buyer - ci_lower,0.005991684097621656,0.005991684097621656,PASS
+night_repeat_buyer - ci_upper,0.02078064879577015,0.02078064879577015,PASS
+night_repeat_buyer - p_value,0.0003888785278938343,0.0003888785278938343,PASS
+night_gmv - absolute_difference,46.571400259066024,46.571400259066024,PASS
+night_gmv - ci_lower,32.03056105886523,32.03056105886523,PASS
+night_gmv - ci_upper,61.11223945926682,61.11223945926682,PASS
+night_gmv - p_value,3.4732845146968095e-10,3.4732845146968095e-10,PASS
+night_net_revenue - absolute_difference,-6.199902829401296,-6.199902829401296,PASS
+night_net_revenue - ci_lower,-9.669355168910563,-9.669355168910563,PASS
+night_net_revenue - ci_upper,-2.7304504898920285,-2.7304504898920285,PASS
+night_net_revenue - p_value,0.0004613059070711499,0.0004613059070711499,PASS
+night_variable_contribution - absolute_difference,-12.47738668190679,-12.47738668190679,PASS
+night_variable_contribution - ci_lower,-14.15544819264367,-14.15544819264367,PASS
+night_variable_contribution - ci_upper,-10.79932517116991,-10.79932517116991,PASS
+night_variable_contribution - p_value,5.502783936402812e-48,5.502783936402812e-48,PASS
+day_orders - absolute_difference,0.03262988520956345,0.03262988520956345,PASS
+day_orders - ci_lower,-0.02597754694935544,-0.02597754694935544,PASS
+day_orders - ci_upper,0.09123731736848234,0.09123731736848234,PASS
+day_orders - p_value,0.2751700305902763,0.2751700305902763,PASS
+day_variable_contribution - absolute_difference,5.012356817853231,5.012356817853231,PASS
+day_variable_contribution - ci_lower,-1.068732739855517,-1.068732739855517,PASS
+day_variable_contribution - ci_upper,11.093446375561978,11.093446375561978,PASS
+day_variable_contribution - p_value,0.10619852061643004,0.10619852061643004,PASS
+total_orders - absolute_difference,0.12920655986349416,0.12920655986349416,PASS
+total_orders - ci_lower,0.06352837967175258,0.06352837967175258,PASS
+total_orders - ci_upper,0.19488474005523576,0.19488474005523576,PASS
+total_orders - p_value,0.00011548372926808859,0.00011548372926808859,PASS
+total_gmv - absolute_difference,73.966681049626,73.966681049626,PASS
+total_gmv - ci_lower,35.98512456807349,35.98512456807349,PASS
+total_gmv - ci_upper,111.94823753117852,111.94823753117852,PASS
+total_gmv - p_value,0.0001352692877341718,0.0001352692877341718,PASS
+total_variable_contribution - absolute_difference,-7.46502986405352,-7.46502986405352,PASS
+total_variable_contribution - ci_lower,-13.77210549527846,-13.77210549527846,PASS
+total_variable_contribution - ci_upper,-1.1579542328285806,-1.1579542328285806,PASS
+total_variable_contribution - p_value,0.020352544308028533,0.020352544308028533,PASS
+orders_per_night_buyer - absolute_difference,0.39824946579825404,0.39824946579825404,PASS
+orders_per_night_buyer - ci_lower,0.32915512711868095,0.32915512711868095,PASS
+orders_per_night_buyer - ci_upper,0.46734380447782714,0.46734380447782714,PASS
+orders_per_night_buyer - p_value,1.3586995789243785e-29,1.3586995789243785e-29,PASS
+night_aov - absolute_difference,0.9932186588666809,0.9932186588666809,PASS
+night_aov - ci_lower,-4.206460892883363,-4.206460892883363,PASS
+night_aov - ci_upper,6.1928982106167245,6.1928982106167245,PASS
+night_aov - p_value,0.7081192214413168,0.7081192214413168,PASS
+conditional_repeat_rate - absolute_difference,0.048529435466300064,0.048529435466300064,PASS
+conditional_repeat_rate - ci_lower,0.03405223017405753,0.03405223017405753,PASS
+conditional_repeat_rate - ci_upper,0.0630066407585426,0.0630066407585426,PASS
+conditional_repeat_rate - p_value,5.029876419554067e-11,5.029876419554067e-11,PASS
+gmv_per_night_buyer - absolute_difference,192.43138043819795,192.43138043819795,PASS
+gmv_per_night_buyer - ci_lower,155.3903938120468,155.3903938120468,PASS
+gmv_per_night_buyer - ci_upper,229.4723670643491,229.4723670643491,PASS
+gmv_per_night_buyer - p_value,2.3812661455905804e-24,2.3812661455905804e-24,PASS
+net_revenue_per_night_order - absolute_difference,-24.7268975771874,-24.7268975771874,PASS
+net_revenue_per_night_order - ci_lower,-25.868057996544614,-25.868057996544614,PASS
+net_revenue_per_night_order - ci_upper,-23.585737157830188,-23.585737157830188,PASS
+net_revenue_per_night_order - p_value,0.0,0.0,PASS
+variable_contribution_per_night_order - absolute_difference,-24.7268975771874,-24.7268975771874,PASS
+variable_contribution_per_night_order - ci_lower,-25.868057996544614,-25.868057996544614,PASS
+variable_contribution_per_night_order - ci_upper,-23.585737157830188,-23.585737157830188,PASS
+variable_contribution_per_night_order - p_value,0.0,0.0,PASS
+day_aov - absolute_difference,2.5086199502401314,2.5086199502401314,PASS
+day_aov - ci_lower,-0.299816522212482,-0.299816522212482,PASS
+day_aov - ci_upper,5.317056422692745,5.317056422692745,PASS
+day_aov - p_value,0.07999299578759264,0.07999299578759264,PASS
+total_aov - absolute_difference,0.440489831494574,0.440489831494574,PASS
+total_aov - ci_lower,-2.1326232917134242,-2.1326232917134242,PASS
+total_aov - ci_upper,3.0136029547025722,3.0136029547025722,PASS
+total_aov - p_value,0.7372289648377508,0.7372289648377508,PASS
+Bootstrap reproducibility - night_orders,0.0,0.0,PASS
+Bootstrap reproducibility - night_buyer,0.0,0.0,PASS
+Bootstrap reproducibility - night_repeat_buyer,0.0,0.0,PASS
+Bootstrap reproducibility - night_gmv,0.0,0.0,PASS
+Bootstrap reproducibility - night_net_revenue,0.0,0.0,PASS
+Bootstrap reproducibility - night_variable_contribution,0.0,0.0,PASS
+Bootstrap reproducibility - day_orders,0.0,0.0,PASS
+Bootstrap reproducibility - day_variable_contribution,0.0,0.0,PASS
+Bootstrap reproducibility - total_orders,0.0,0.0,PASS
+Bootstrap reproducibility - total_gmv,0.0,0.0,PASS
+Bootstrap reproducibility - total_variable_contribution,0.0,0.0,PASS
+Bootstrap reproducibility - orders_per_night_buyer,0.0,0.0,PASS
+Bootstrap reproducibility - night_aov,0.0,0.0,PASS
+Bootstrap reproducibility - conditional_repeat_rate,0.0,0.0,PASS
+Bootstrap reproducibility - gmv_per_night_buyer,0.0,0.0,PASS
+Bootstrap reproducibility - net_revenue_per_night_order,0.0,0.0,PASS
+Bootstrap reproducibility - variable_contribution_per_night_order,0.0,0.0,PASS
+Bootstrap reproducibility - day_aov,0.0,0.0,PASS
+Bootstrap reproducibility - total_aov,0.0,0.0,PASS
+Baseline SMD - pre_orders,-0.002149467801319628,-0.002149467801319628,PASS
+Baseline SMD - pre_gmv,-0.006073728251828266,-0.006073728251828266,PASS
+Baseline SMD - pre_checkout_value,-0.005934394440574681,-0.005934394440574681,PASS
+Baseline SMD - pre_buyer,0.03058358672423253,0.03058358672423253,PASS

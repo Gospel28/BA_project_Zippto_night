@@ -1,0 +1,12 @@
+﻿sql_file,status,detail
+01_assignment_audit.sql,PASS,Saved analytical result verified
+02_assignment_integrity.sql,PASS,Saved analytical result verified
+03_experiment_window.sql,PASS,Saved analytical result verified
+04_experiment_customer_base.sql,PASS,Temporary view row count verified
+05_experiment_baseline.sql,PASS,Saved analytical result verified
+12_treatment_compliance.sql,PASS,Saved analytical result verified
+13_night_fee_distribution.sql,PASS,Saved analytical result verified
+15_financial_view_coverage.sql,PASS,Saved analytical result verified
+16_experiment_customer_finance.sql,PASS,Temporary view row count verified
+17_shared_fixed_cost_summary.sql,PASS,Saved analytical result verified
+32_experiment_weekly_panel.sql,PASS,Temporary view row count verified

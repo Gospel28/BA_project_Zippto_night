@@ -1,0 +1,5 @@
+﻿method,estimate,ci_lower,ci_upper,adjusted_p_value,interpretation_scope
+Unadjusted randomised ITT,0.03262988520956345,-0.02597754694935544,0.09123731736848234,0.2751700305902763,Randomised free-delivery effect
+Baseline-adjusted HC3 regression,0.03650108658402687,-0.008898448832425312,0.08190062200047905,0.11506781116322348,Baseline-adjusted randomised effect
+Randomised pre-post change,0.03917875798818984,-0.010897633749046863,0.08925514972542653,0.12516505201197392,Randomised difference in customer changes
+Night buyer versus non-night buyer,-0.05300561140506792,-0.11407329004462062,0.008062067234484785,0.2628091167029424,Observational association only
