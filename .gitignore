@@ -51,3 +51,9 @@ desktop.ini
 *.tmp
 *.log
 ~$*
+# Customer-level financial data
+reports/**/order_financial_detail.parquet
+
+# Temporary notebook visualisations
+notebooks/newplot*.png
+notebooks/newplot*.6png
