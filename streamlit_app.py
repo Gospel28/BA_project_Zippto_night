@@ -4,6 +4,7 @@ from nightowl.metrics import calculate,select,drill
 from nightowl.filters import filters
 from nightowl.ui import headline,download
 from nightowl.views import overview,demand,operations,finance,experiment,forecast,simulator
+from nightowl.views import ask
 from nightowl.report_charts import render_report_charts
 st.set_page_config(page_title='Zippto · Night Owl',layout='wide')
 @st.cache_data(show_spinner=False)
@@ -13,7 +14,7 @@ def load(version):
 pages={'Executive Overview':overview,'Demand and Customer Intelligence':demand,
        'Operational Performance':operations,'Financial Intelligence':finance,
        'Experiment Analysis':experiment,'Demand Forecasting':forecast,
-       'Interactive Decision Simulator':simulator}
+       'Interactive Decision Simulator':simulator,'Ask the Data':ask}
 st.sidebar.title('Night Owl')
 title=st.sidebar.radio('Workspace',list(pages))
 page=pages[title]
@@ -21,8 +22,8 @@ if not OUT.exists():
     st.error('Build the local summary with uv run python -m nightowl.build')
     st.stop()
 df=load(OUT.stat().st_mtime_ns)
-if page in (forecast,experiment,simulator):
-    headline(title,{forecast:'FORECAST',experiment:'EXPERIMENT',simulator:'SCENARIO'}[page])
+if page in (forecast,experiment,simulator,ask):
+    headline(title,{forecast:'FORECAST',experiment:'EXPERIMENT',simulator:'SCENARIO',ask:'QUESTION   /   OBSERVED'}[page])
     page.render(df)
 else:
     f=filters(df)
