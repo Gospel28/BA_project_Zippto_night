@@ -19,8 +19,12 @@ SHORT='shortlist'          # saved plans for this browser session
 MAX_PLANS=3
 
 def _v(key,default):
-    """Pass a default only when the widget has no stored value, so loading a saved plan never clashes with it."""
-    return {} if key in st.session_state else {'value':default}
+    """Start the control at its stored value, so it always shows what the results use, even when it is drawn again after an interrupted run."""
+    return {'value':st.session_state.get(key,default)}
+
+def _at(key,options,default=None):
+    """The same for a list of choices: the position of the stored choice."""
+    return {'index':list(options).index(st.session_state.get(key,default or list(options)[0]))}
 
 def render(df):
     steps(SIM_STEPS)
@@ -29,12 +33,11 @@ def render(df):
     ctrl,res=st.columns([2,3],gap='large')
     with ctrl:
         section('1 · Plan')
-        preset=st.selectbox('Starting plan',list(PRESETS),key='sim_preset',format_func=PLAN_NAME.get,
+        preset=st.selectbox('Starting plan',list(PRESETS),key='sim_preset',**_at('sim_preset',PRESETS),format_func=PLAN_NAME.get,
                             help='A ready-made set-up to start from. You can change everything below.')
         st.caption(PRESET_HELP[preset])
         section('2 · Outlook')
-        st.session_state.setdefault('sim_outlook','Expected')
-        outlook=st.radio('Outlook',list(CASES),horizontal=True,key='sim_outlook',
+        outlook=st.radio('Outlook',list(CASES),horizontal=True,key='sim_outlook',**_at('sim_outlook',CASES,'Expected'),
                          label_visibility='collapsed',help=INPUT_HELP['outlook'])
         a=assumptions(outlook)
         keep0,avoid0=round(100*a.retention),round(100*a.avoidable)
@@ -59,7 +62,7 @@ def render(df):
         st.caption(f'**Basis: {fee_basis(fee)}.** {describe_fee(fee,outlook,response)}')
         rider=st.slider('Rider pay per order, change from today (₹)',-30,50,key=preset+'rider',help=INPUT_HELP['rider'],**_v(preset+'rider',0))
         with st.expander('More settings · leave as they are unless you have evidence'):
-            period=st.radio('Demand period',PERIODS,key='sim_period',format_func=PERIOD_LABEL.get,help=INPUT_HELP['period'])
+            period=st.radio('Demand period',PERIODS,key='sim_period',**_at('sim_period',PERIODS),format_func=PERIOD_LABEL.get,help=INPUT_HELP['period'])
             closing=any(x<4 for x in sites)          # as in Stage 8, closure losses apply only in cities where a store closes
             keep=st.slider('Orders kept after store closures (%)',0,100,keep0 if closing else 100,
                            key=preset+outlook+('c' if closing else 'o')+'keep',help=INPUT_HELP['keep'])/100
@@ -130,7 +133,7 @@ def render(df):
             _fee_needs(base,plan,outlook,forecast,n,keep,avoid)
         _save_box(plan)
     st.divider()
-    view=st.radio('Look closer',VIEWS,horizontal=True,key='sim_view',help=INPUT_HELP['view'])
+    view=st.radio('Look closer',VIEWS,horizontal=True,key='sim_view',**_at('sim_view',VIEWS),help=INPUT_HELP['view'])
     if view==VIEWS[1]:
         workload_panel(t,hours,outlook)
         return
