@@ -5,7 +5,7 @@ from ..charts import bars
 def kpis(r):
     """The six cards at the top and one line that reads them, both for the selected filters."""
     count={'Night':'Night orders delivered','Day':'Day orders delivered','All':'Orders delivered, all hours'}[r.band]
-    cards([(count,f'{r.orders:,.0f}'),('Sales (GMV)',money(r.gmv,0)),('Average basket',money(r.aov))])
+    cards([(count,f'{r.orders:,.0f}'),('Sales (GMV)',money(r.gmv,0)),('Average order value',money(r.aov))])
     cards([('Average contribution per order',money(r.unit)),('Repeat customers',f'{r.repeat_rate:.2%}'),('Delivered on time',f'{r.service:.2%}')])
     costs=('after rider pay and packaging (daytime store costs are not in this data)' if r.band=='Day' else
            'after rider pay, packaging and night store costs')

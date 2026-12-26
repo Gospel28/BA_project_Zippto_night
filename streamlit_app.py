@@ -6,11 +6,12 @@ from nightowl.filters import filters
 from nightowl.ui import headline,download,brand,glossary,chips,label,next_step,sources,summary
 from nightowl.theme import apply
 from nightowl.explain import FILTER_HELP
-from nightowl.executive import verdict
+from nightowl.executive import recommendation,verdict
 from nightowl.views import overview,demand,operations,finance,experiment,forecast,simulator
 from nightowl.views import ask
 from nightowl.report_charts import render_report_charts
 from nightowl.story import SOURCES,page_summary
+from nightowl.browser import close_menu_on_change
 st.set_page_config(page_title='Zippto · Night Owl',layout='wide')
 apply()
 @st.cache_data(show_spinner=False)
@@ -24,12 +25,13 @@ pages={'Executive Overview':overview,'Demand and Customer Intelligence':demand,
 COLUMNS={'city':'City','band':'Hours','wk':'Week','arm':'Experiment group','orders':'Orders','gmv':'GMV (₹)',
          'discounts':'Discounts (₹)','fees':'Delivery fees (₹)','riders':'Rider pay (₹)','ontime':'On-time orders',
          'active':'Active customers','repeaters':'Repeat customers','fixed':'Night store costs (₹)',
-         'revenue':'Platform revenue (₹)','packaging':'Packaging (₹)','cm':'Contribution (₹)','aov':'Average basket (₹)',
+         'revenue':'Platform revenue (₹)','packaging':'Packaging (₹)','cm':'Contribution (₹)','aov':'Average order value (₹)',
          'unit':'Contribution per order (₹)','service':'On-time share','repeat_rate':'Repeat-customer share'}
 with st.sidebar:
     brand()
 title=st.sidebar.radio('Navigate',list(pages),key='nav')
 page=pages[title]
+close_menu_on_change(title)
 if st.session_state.get('_shown')!=title:          # page changed: open it at the top, not where the last page was scrolled
     st.session_state['_shown']=title
     with st.sidebar:
@@ -42,12 +44,14 @@ if not OUT.exists():
 df=load(OUT.stat().st_mtime_ns)
 band,row='Night',None            # hours that the page's wording describes
 if page in (forecast,experiment,simulator,ask):
-    headline(title,{forecast:'FORECAST',experiment:'EXPERIMENT',simulator:'SCENARIO',ask:'QUESTION   /   OBSERVED'}[page])
+    headline(title,{forecast:'FORECAST',experiment:'EXPERIMENT',simulator:'SCENARIO',ask:'QUESTION'}[page])
     page.render(df)
 else:
     f=filters(df)
     band='Night' if page is overview else f['band']       # the Overview's own message is always about the night service
-    headline(title,'OBSERVED   /   28 SEP – 22 NOV 2026',band)
+    headline(title,'RECORDED   /   28 SEP – 22 NOV 2026',band)
+    if page is overview:         # the decision comes first and does not follow the filters
+        recommendation(df)
     chips([('City',label('city',f['city'])),('Hours',label('band',f['band'])),('Week',label('wk',f['wk'])),
            ('Group',label('arm',f['arm']))])
     row=select(df,**f)

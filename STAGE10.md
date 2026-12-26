@@ -1,5 +1,7 @@
 # Stage 10 · Ask the Data
 
+Priority 5 extended this page. The sections up to “Limitations” describe the original lookup page; “Priority 5” at the end replaces them where they differ.
+
 The Night Owl dashboard has an eighth page, **Ask the Data**. You type a question in plain English and get a figure, a chart for breakdowns, the stated assumptions and a downloadable table.
 
 ## How it works
@@ -33,3 +35,50 @@ On a Windows console that can't print `₹`, set `PYTHONIOENCODING=utf-8` first.
 - English only. It compares one dimension at a time, with no cross-tabs such as cities × weeks, and doesn't combine the totals of selected cities.
 - There's no follow-up context between questions, and no spelling correction beyond the listed city aliases.
 - Unusual wording may go unrecognised. The page shows how each question was read so you can check it.
+
+## Priority 5 · Rule-based assistant
+
+Still no language model, external service, new dependency, or query built from a user's text.
+
+- `nightowl/assistant.py` routes each question. In order: refuse private or unsafe requests, ask about misspelt cities, carry over context, pick a topic, answer. A word or number that no rule understands leads to a question back.
+- `nightowl/ask.py` still answers recorded results. It now also handles exclusions, combined cities or weeks, cities by week, changes over time, delivery times and more cost measures. Totals are added first and ratios are worked out from them. Customers are never added across weeks.
+- Plans and what-ifs call `scenario`, `resilience` and `feasibility`. Experiment and forecast answers read the saved Stage 5 and Stage 7 results.
+- Each answer shows its evidence labels, how it was read, what was kept from the last question, limits, source, period and calculation. The chart, table and file use the same data.
+- The conversation is kept in `st.session_state` only. Refused questions are not kept.
+- `nightowl/browser.py` builds the plan-screening file in the browser and closes the phone menu after a page change.
+
+Changed expectations in `verify_stage10.py`: “orders except Mumbai” is now answered and its total is checked, and forecast questions are answered on the page instead of pointing elsewhere.
+
+### Pilot thresholds
+
+The Overview's “Watch during the pilot” box states that each threshold assumes all other conditions stay as planned. `verify_priority4.py` counts it: all visible words on the Overview, labels included, stay below 400.
+
+### Dates
+
+The page holds two fixed periods: recorded results for 28 Sep – 22 Nov 2026 and one forecast for 23 Nov – 20 Dec 2026. The code never reads today's date.
+
+- “Next week”, “tomorrow”, “January” and similar are declined, with the forecast period stated. The same applies to plan results and what-ifs.
+- “Today”, “this month” and “now” are declined, with both periods stated. “Today's set-up” still means the current stores and fees.
+- “Last week” leads to a question: does it mean the last recorded week, 16–22 Nov 2026?
+- Dates inside the forecast are added up from the nightly forecast. Recorded dates point to their week.
+
+“forecast next month” was answered with the four-week total in an earlier version of this work. It is now declined, and `verify_stage10.py` and `verify_priority5.py` expect that.
+
+### Words that were not understood
+
+Plan, forecast and experiment answers now check for unread words too, as recorded results already did. If a word was not used, the page asks instead of answering. Rider-cost questions in the Moderate, Cautious or Severe case first ask which total is meant, because those cases already include extra rider cost.
+
+    uv run python verify_priority5.py
+
+The parts `numbers`, `questions`, `adversarial`, `conversation`, `dates`, `unseen` and `app` can be run one at a time. `unseen` holds 200 questions that were written down with their expected results before their first run.
+
+### Final presentation
+
+Wording and layout only. No calculation changed.
+
+- The Overview opens with the recommendation, its break-even and the three planning cases. The metric cards follow.
+- Card figures shrink with the card and labels wrap, so neither is cut off.
+- One name per idea: “Recorded” (was Actual or Observed), “Average order value” (was Average basket), “case” (was outlook). The lift is shown as +14.9% on every page.
+- Menu rows are at least 44 px high on phones and the current page is highlighted.
+
+Changed test expectations: the order of the Overview sections in `verify_priority4.py`, and the new wording in `verify_communication.py` and `verify_operations.py`. `verify_communication.py` lists each figure that is now written another way and requires the new form on screen.

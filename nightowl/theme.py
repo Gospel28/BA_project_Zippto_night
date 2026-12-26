@@ -21,7 +21,7 @@ SURFACE = '#F6F8FB'
 VIOLET = '#5B4BC4'          # simulated values
 
 KIND = {  # how each data type is labelled everywhere
-    'Actual': (NAVY, '#E8EDF5', 'Recorded results, 28 Sep – 22 Nov 2026'),
+    'Recorded': (NAVY, '#E8EDF5', '28 Sep – 22 Nov 2026'),
     'Forecast': (TEAL, TEAL_SOFT, 'Projected demand, 23 Nov – 20 Dec 2026'),
     'Simulated': (VIOLET, '#EEEBFB', 'What-if estimate from your chosen assumptions'),
 }
@@ -55,10 +55,25 @@ h2, h3 {{ color:var(--no-navy); font-weight:650 !important; letter-spacing:-0.01
 
 /* KPI cards (st.metric with border=True) */
 [data-testid="stMetric"] {{ background:#fff; border-radius:12px; padding:14px 16px 12px;
-  box-shadow:0 1px 2px rgba(15,27,45,.05); }}
-[data-testid="stMetricLabel"] p {{ font-size:.74rem; font-weight:600; letter-spacing:.015em;
+  box-shadow:0 1px 2px rgba(15,27,45,.05); container-type:inline-size; }}
+/* Labels and figures are never cut off: labels wrap, figures shrink with the card */
+[data-testid="stMetricLabel"], [data-testid="stMetricLabel"] *, [data-testid="stMetricValue"], [data-testid="stMetricValue"] * {{
+  white-space:normal !important; overflow:visible !important; text-overflow:clip !important; }}
+[data-testid="stMetricLabel"] p {{ line-height:1.3; font-size:.75rem; font-weight:600; letter-spacing:.015em;
   text-transform:uppercase; color:var(--no-muted); }}
-[data-testid="stMetricValue"] {{ color:var(--no-navy); font-weight:700; font-size:1.65rem; }}
+[data-testid="stMetricValue"] {{ color:var(--no-navy); font-weight:700; font-size:1.65rem; font-size:clamp(1rem, 15cqi, 1.65rem); line-height:1.3; }}
+
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {{ color:var(--no-muted); opacity:1; }}
+[data-testid="stMainBlockContainer"] {{ padding-top:4rem; }}
+/* Page menu: one row per page, current page highlighted */
+.st-key-nav [data-testid="stRadio"], .st-key-nav [role="radiogroup"], .st-key-nav [role="radiogroup"] > div {{ width:100%; }}
+.st-key-nav [role="radiogroup"] {{ gap:2px; }}
+.st-key-nav [data-testid="stRadioOption"] {{ display:flex; width:100%; min-height:38px; margin:0; padding:6px 10px; border-radius:8px; align-items:center; }}
+.st-key-nav [data-testid="stRadioOption"] p {{ font-size:.95rem; line-height:1.3; color:var(--no-ink); }}
+.st-key-nav [data-testid="stRadioOption"]:hover {{ background:#E8EDF5; }}
+.st-key-nav [data-testid="stRadioOption"]:has(input:checked) {{ background:#DDE8F1; box-shadow:inset 3px 0 0 var(--no-teal); }}
+.st-key-nav [data-testid="stRadioOption"]:has(input:checked) p {{ font-weight:700; color:var(--no-navy); }}
+[data-testid="stSidebar"] hr {{ margin:.5rem 0; }}
 
 /* Own components: class names below are ours, not Streamlit's */
 /* Page header band (a keyed Streamlit container) */
@@ -94,7 +109,7 @@ h2, h3 {{ color:var(--no-navy); font-weight:650 !important; letter-spacing:-0.01
 .no-plan .row b {{ display:block; font-size:1.2rem; color:var(--no-navy); }}
 .no-plan .row b.pos {{ color:var(--no-green); }} .no-plan .row b.neg {{ color:var(--no-red); }}
 .no-plan p {{ font-size:.92rem; line-height:1.5; color:var(--no-ink); margin:0 0 10px; }}
-.no-plan.watch {{ border-top-color:var(--no-amber); }} .no-plan.watch small {{ color:var(--no-amber); }}
+.no-plan.watch {{ border-top-color:var(--no-amber); }} .no-plan.watch small {{ color:#8A560C; }}
 .no-plan.watch .row {{ margin-top:8px; }} .no-plan.watch p {{ margin:10px 0 0; }}
 .no-call ul {{ margin:0; padding-left:18px; }}
 .no-card {{ background:#fff; border:1px solid var(--no-line); border-radius:12px; padding:16px 20px; height:100%; }}
@@ -211,8 +226,17 @@ h2, h3 {{ color:var(--no-navy); font-weight:650 !important; letter-spacing:-0.01
 .no-tag.pilot {{ background:var(--no-teal); color:#fff; }} .no-tag.ok {{ background:#EAF6EF; color:var(--no-green); }}
 .no-tag.out {{ background:#FCEDEC; color:var(--no-red); }} .no-tag.ref {{ background:#E8EDF5; color:var(--no-navy); }}
 .st-key-screen_width {{ display:none; }}
+.st-key-no_menu {{ position:absolute; width:0; height:0; overflow:hidden; }}
+/* Ask the Data */
+.no-labels {{ display:flex; flex-wrap:wrap; gap:6px; }}
+.no-read {{ font-size:.84rem; line-height:1.5; color:var(--no-ink); background:var(--no-surface); border:1px solid var(--no-line); border-radius:10px; padding:8px 12px; overflow-wrap:anywhere; }}
+.no-read b {{ font-size:.68rem; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--no-teal); margin-right:8px; }}
+.no-points {{ margin:0; padding-left:20px; font-size:.95rem; line-height:1.55; color:var(--no-ink); }}
+.no-table.wrap td, .no-table.wrap td:nth-child(2) {{ white-space:nowrap; color:var(--no-ink); text-align:right; }} .no-table.wrap th:nth-child(2) {{ text-align:right; }}
+.no-table.wrap td:first-child, .no-table.wrap td:has(> .l) {{ white-space:normal; text-align:left; min-width:110px; }} .no-table.wrap th:has(> .l) {{ text-align:left; }}
+[class*="st-key-no_ask_"] button, [class*="st-key-no_ask_"] button * {{ white-space:normal; overflow:visible; text-overflow:clip; }}
 @media (max-width: 1100px) {{ .no-why {{ grid-template-columns:1fr; }} }}
-@media (max-width: 700px) {{ .no-tiles, .no-plan .row, .no-sum .row {{ grid-template-columns:1fr; }}
+@media (max-width: 700px) {{ .st-key-nav [data-testid="stRadioOption"] {{ min-height:46px; }} .no-tiles, .no-plan .row, .no-sum .row {{ grid-template-columns:1fr; }}
   .no-range-row {{ grid-template-columns:96px 1fr 70px; }} .no-range-row .as {{ display:none; }}
   .no-check {{ grid-template-columns:22px 1fr; }} .no-check span {{ grid-column:2; }}
   .no-table td, .no-table th {{ padding:6px 6px; font-size:.82rem; }} .no-table th {{ font-size:.66rem; }}

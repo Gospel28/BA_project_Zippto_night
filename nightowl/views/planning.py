@@ -10,6 +10,7 @@ from .. import theme as T
 from ..charts import show
 from ..scenario import CASES,NIGHTS,RECOMMENDED,RECOMMENDED_PLAN,describe_stores,factors,plan_of,same,totals
 from ..ui import callout,cards,download,kept,kept_at,lakh,money,note,signed,table
+from .decision import everything
 
 VIEWS=['Key drivers','Store workload','Service risk','Plan screening','Compare plans and risks']
 BENCHMARK=('The usual peak is a benchmark from past demand, not a measured capacity. Past data cannot show whether delivery times would '
@@ -55,7 +56,7 @@ def workload_panel(t,hours,outlook):
             f'{r.past_above:.1%} <small>({r.hours_above} of {r.store_hours})</small>',f'{r.plan_above:.1%}',
             ('✓ ' if r.status.startswith('Within') else '▲ ')+r.status] for r in w.itertuples()])
     note(BENCHMARK,'What this check cannot tell you')
-    st.caption(f'{outlook} outlook. Orders per store per hour. Busiest hour = the average of the busiest clock hour, so single nights can be higher. '
+    st.caption(f'{outlook} case. Orders per store per hour. Busiest hour = the average of the busiest clock hour, so single nights can be higher. '
                'Usual peak = the busiest 5% of past store-hours (95th percentile). '
                '“With this plan” scales every recorded store-hour to the plan’s average workload; it assumes quiet and busy nights grow alike.')
     download(w.rename(columns={'average':'average_orders_per_store_hour','busiest':'busiest_hour_orders_per_store','of_peak':'busiest_hour_vs_usual_peak',
@@ -77,11 +78,11 @@ def _included(plan,applied):
 
 def risk_panel(run,x,plan,outlook,applied,span):
     """x: totals of the plan without extra risk. run: the Simulator's own calculation with its current settings."""
-    st.html(f'<div class="no-be"><b>Already in your result ({outlook.lower()} outlook):</b> {_included(plan,applied)}. '
+    st.html(f'<div class="no-be"><b>Already in your result ({outlook} case):</b> {_included(plan,applied)}. '
             'The sliders add to this. Enter only what you expect on top, so nothing is counted twice.</div>')
     l,r=st.columns(2,gap='large')
-    loss=l.slider('Further orders lost to poor service (%)',0,20,key='risk_loss',**kept('risk_loss',0),help='On top of losses already in the outlook. 0 = no change.')/100
-    cost=r.slider('Further cost per order (₹)',0,20,key='risk_cost',**kept('risk_cost',0),help='For example extra rider pay or support. On top of costs already in the outlook. 0 = no change.')
+    loss=l.slider('Further orders lost to poor service (%)',0,20,key='risk_loss',**kept('risk_loss',0),help='On top of losses already in the case. 0 = no change.')/100
+    cost=r.slider('Further cost per order (₹)',0,20,key='risk_cost',**kept('risk_cost',0),help='For example extra rider pay or support. On top of costs already in the case. 0 = no change.')
     after=run(loss=loss,cost=cost).scenario.sum() if loss or cost else x['scenario']
     lim=F.risk_limits(x,loss,cost)
     st.subheader(('With these risks' if loss or cost else 'Before any further risk')+f' the plan {"makes" if after>=0 else "loses"} {lakh(abs(after))} over {span}')
@@ -91,7 +92,7 @@ def risk_panel(run,x,plan,outlook,applied,span):
            ('Max extra per order',none if lim['max_cost'] is None else money(F.down(lim['max_cost'],2))),
            ('Max extra spend',none if lim['budget'] is None else money(F.down(lim['budget'],0),0))])
     if x['scenario']<0:
-        callout(f'This plan is already below zero in the {outlook.lower()} outlook ({lakh(x["scenario"])}), before any further risk.','bad','No room for service problems')
+        callout(f'This plan is already below zero in the {outlook} case ({lakh(x["scenario"])}), before any further risk.','bad','No room for service problems')
     elif after<0:
         callout(f'These risks cost {lakh(x["scenario"]-after)}, more than the {lakh(x["scenario"])} the plan was projected to make.','bad','The plan no longer covers its costs')
     else:
@@ -122,9 +123,9 @@ def risk_panel(run,x,plan,outlook,applied,span):
 
 # ---------- Plan screening ----------
 
-@st.cache_data(show_spinner=False)
 def screened(base):
-    return F.screen(base)
+    """The screened set-ups. The plan comparison needs the same rows with more columns, so one stored result serves both."""
+    return everything(base)
 
 def _set_up(r):
     return f'{r.stores} stores ({describe_stores(r.sites)}) · {F.FEE_NAME[r.fee]}'
@@ -143,7 +144,7 @@ def screening_panel(base,open_plan):
     d=screened(base)
     good=d[d.passes]
     st.subheader(f'{len(good)} of {len(d):,} set-ups pass both checks')
-    st.html('<div class="no-be"><b>Two checks, no scoring:</b> a positive contribution in the expected outlook, and no city above its usual peak. '
+    st.html('<div class="no-be"><b>Two checks, no scoring:</b> a positive contribution in the Expected case, and no city above its usual peak. '
             'Plans that pass are listed by expected contribution. These results do not depend on the sliders above.</div>')
     cards([('Set-ups screened',f'{len(d):,}'),('Positive contribution',f'{d.positive.sum():,}'),
            ('Within usual peak',f'{d.within.sum():,}'),('Pass both checks',f'{len(good):,}')])
@@ -200,9 +201,9 @@ def _qualifying(good,open_plan,d):
     table(['Plan','Covers its costs','<div style="text-align:left">Within usual peak</div>','Expected','Cautious'],rows)
     t=[]
     if (good.cautious<0).all():
-        t.append(f'All {len(good)} lose money in the cautious outlook.' if len(good)>1 else 'It loses money in the cautious outlook.')
+        t.append(f'All {len(good)} lose money in the Cautious case.' if len(good)>1 else 'It loses money in the Cautious case.')
     elif (good.cautious<0).any():
-        t.append(f'{(good.cautious<0).sum()} of {len(good)} lose money in the cautious outlook.')
+        t.append(f'{(good.cautious<0).sum()} of {len(good)} lose money in the Cautious case.')
     busy=good.above_high_demand.map(len)>0
     if busy.any():
         t.append(('All' if busy.all() else f'{busy.sum()}')+' would go above the usual peak in at least one city if demand is high.')

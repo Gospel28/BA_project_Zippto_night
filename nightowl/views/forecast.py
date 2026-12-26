@@ -51,7 +51,7 @@ def render(df):
     if be and RANGE['Upper']<be:
         callout(f'Even the high-demand case ({RANGE["Upper"]:,}) is {be-RANGE["Upper"]:,.0f} orders short of break-even '
                 f'with today’s 16 stores. Within this range, demand alone would not cover night store costs: fees, store numbers or costs '
-                f'would also have to change.','bad','So what')
+                f'would also have to change.','bad','What this means')
     mix=_city_mix()
     if mix:
         (old,old_cm),(new,new_cm)=mix

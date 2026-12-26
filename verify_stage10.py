@@ -93,9 +93,12 @@ assert any('Per-day' in x for x in ok('orders per day in Mumbai').notes)
 declined = {'forecast December orders': 'Demand Forecasting', 'What if we close two stores?': 'Simulator',
             'Is the free delivery effect significant?': 'Experiment Analysis', 'orders at 2 am': 'hour bands',
             'orders in Delhi': 'not in the data', 'orders in October': 'weekly', 'week 12 orders': 'outside',
-            'orders except Mumbai': 'Exclusions', '': 'Type a question', 'hello': 'No metric',
+            '': 'Type a question', 'hello': 'No metric',
             'Mumbai vs Hyderabad in week 3 vs week 4': 'one dimension', 'Which city is best?': 'Name a metric',
             'orders by store': 'store'}
+# Priority 5: exclusions used to be declined. They now add up the cities that are left, so the total is checked instead.
+a = ok('orders except Mumbai')
+near(a.table.orders.sum(), sum(select(d, city=c).iloc[0].orders for c in ('Bengaluru', 'Gurugram', 'Hyderabad')), .005)
 for question, text in declined.items():
     a = answer(d, question)
     assert not a.ok and text in a.headline, (question, a.headline)
@@ -124,8 +127,12 @@ app.text_input(key='ask_question').set_value('Compare orders, AOV and on-time ra
 assert not app.exception and not app.error and app.radio(key='ask_chart')
 app.radio(key='ask_chart').set_value('On-time rate').run()
 assert not app.exception and not app.error
+# Priority 5: the page used to send forecast questions to another page. It now answers them from the Stage 7 forecast.
+# “Next month” is declined, because the only forecast covers 23 Nov – 20 Dec 2026.
 app.text_input(key='ask_question').set_value('forecast next month').run()
-assert not app.exception and not app.error and 'Demand Forecasting' in app.warning[0].value
+assert not app.exception and not app.error and not app.subheader and '23 Nov – 20 Dec 2026' in app.warning[0].value
+app.text_input(key='ask_question').set_value('What is the demand forecast?').run()
+assert not app.exception and not app.error and app.subheader[0].value.startswith('14,110 night orders are forecast')
 for page in app.sidebar.radio[0].options:
     app.sidebar.radio[0].set_value(page).run()
     assert not app.exception and not app.error, page

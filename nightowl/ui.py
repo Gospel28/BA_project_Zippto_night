@@ -41,7 +41,8 @@ def cards(items):
         col.metric(title,value,help=tip[0] if tip else TIPS.get(title),border=True)
 
 def download(df,name,label='Download this data (CSV)'):
-    st.download_button(label,df.to_csv(index=False).encode('utf-8-sig'),name+'.csv','text/csv')
+    """on_click='ignore': a rerun on click can interrupt a run in progress, and Streamlit then deletes the file before the browser fetches it."""
+    st.download_button(label,df.to_csv(index=False).encode('utf-8-sig'),name+'.csv','text/csv',on_click='ignore')
 
 def badge(kind):
     fg,bg,_=KIND[kind]
@@ -49,9 +50,10 @@ def badge(kind):
 
 def headline(title,detail,band='Night'):
     """Page header band: data-type badge and period, page name, one-line statement in the words of the selected hours."""
-    kind='Simulated' if 'SCENARIO' in detail else 'Forecast' if 'FORECAST' in detail else 'Actual'
+    kind='Simulated' if 'SCENARIO' in detail else 'Forecast' if 'FORECAST' in detail else 'Recorded'
+    said='<span>Each answer is labelled: recorded, experiment, forecast or simulated</span>' if 'QUESTION' in detail else f'{badge(kind)}<span>{html.escape(KIND[kind][2])}</span>'
     with st.container(key='no_header'):
-        st.html(f'<div class="no-eyebrow">Zippto · Night Owl {badge(kind)}<span>{html.escape(KIND[kind][2])}</span></div>')
+        st.html(f'<div class="no-eyebrow">Zippto · Night Owl {said}</div>')
         st.title(title)
         sub=PAGES.get(title,{}).get('sub')
         if sub:

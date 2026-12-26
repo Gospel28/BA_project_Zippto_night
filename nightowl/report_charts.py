@@ -261,6 +261,7 @@ def render_report_charts(page_title):
             file_name=selected_chart.name,
             mime="text/html",
             help="This chart and its notes as shown here. Opens in any browser, also offline.",
+            on_click="ignore",
         )
 
     except Exception as error:

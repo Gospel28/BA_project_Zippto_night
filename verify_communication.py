@@ -577,7 +577,7 @@ def pages():
     # Pilot monitoring
     main, full = go(nav('Executive Overview'), 'Executive Overview')
     table = full[full.index('Pilot monitoring'):]          # the full list is folded since Priority 4; three indicators stay visible
-    for v in ('at least 415 a night', 'at least 89.8%', '80.3% recorded', 'Stop and review'):
+    for v in ('at least 415 a night', 'at least 89.8%', '80.3% recorded', 'Stop and review', 'Each threshold assumes all other conditions remain at their planned values. Combined pressures may cause losses sooner.'):
         ok(v in main, 'visible monitoring shows ' + v)
     for v in ('439 a night', '415 a night', '95%', '89.8%', '5%', '10.2%', '75%', '56%', '80.3% recorded (reference)', 'No tested limit: agree one before launch',
               'conditional estimate', 'all others stay at plan', 'Management should reassess if'):
@@ -638,7 +638,7 @@ def pages():
     from nightowl.ui import money
     for r in saved.itertuples():
         reliable = r.order_ci_lower > 0
-        lift = f'{r.order_lift_pct:+.1f}%'.replace('-0.0%', '0.0%')
+        lift = f'{r.order_lift_pct:+.1f}%'.replace('-0.0%', '0.0%').replace('-', '−')
         ok(f'Week {r.week_number} {r.control_orders_per_customer:.3f} {r.treatment_orders_per_customer:.3f} {lift} '
            f'{"Reliable" if reliable else "No reliable"} difference {money(r.contribution_effect)}' in full, f'weekly table {r.week_number}')
 
@@ -647,9 +647,9 @@ def pages():
     p, f = g.loc['control'], g.loc['free_delivery']
     part = main[main.index('By day: no reliable change in orders'):]
     for v in (f'Daytime orders per customer {p.pre_day_orders:.3f} → {p.post_day_orders:.3f} {f.pre_day_orders:.3f} → {f.post_day_orders:.3f} '
-              f'{t.absolute_difference["day_order_change"]:+.3f} {t.ci_lower["day_order_change"]:+.3f} to {t.ci_upper["day_order_change"]:+.3f} No reliable difference',
+              f'{t.absolute_difference["day_order_change"]:+.3f} {t.ci_lower["day_order_change"]:+.3f} to {t.ci_upper["day_order_change"]:+.3f} No reliable difference'.replace('-', '−'),
               '₹1,973 → ₹1,964 ₹1,962 → ₹1,991 +₹38.53 +₹6.49 to +₹70.56 Reliable difference',
-              '85.8% → 86.5% 86.8% → 86.6% -1.01 pts -1.80 pts to -0.23 pts Reliable difference',
+              '85.8% → 86.5% 86.8% → 86.6% −1.01 points −1.80 points to −0.23 points Reliable difference',
               'The groups differed slightly at the start. That is within the usual limit for similar groups', 'three daytime measures together, but not for the other comparisons', 'Do not credit free delivery'):
         ok(v in part, 'daytime findings: ' + v)
     ok('0.125' in full and 'Holm-adjusted' in full, 'daytime method in the sources')
@@ -740,8 +740,9 @@ def snapshot(out):
     for k, v in (('city', 'All'), ('band', 'Night'), ('wk', 0), ('arm', 'All')):
         pick(k, v).run()
     nav(names[1]).run()
-    for v in ('Repeat customers (%)', 'Average basket value (₹)', 'Orders'):
-        shot('Demand compare ' + v, [r for r in at.main.radio if r.label == 'Compare'][0].set_value(v))
+    for i, v in ((1, 'repeat customers'), (2, 'order value'), (0, 'orders')):          # by position: one label is new
+        compare_by = [r for r in at.main.radio if r.label == 'Compare'][0]
+        shot('Demand compare ' + v, compare_by.set_value(compare_by.options[i]))
     nav(names[2]).run()
     for v in list(at.radio(key='ops_compare').options)[::-1]:
         shot('Operations compare ' + v, at.radio(key='ops_compare').set_value(v))
@@ -786,11 +787,17 @@ def snapshot(out):
 
 # Text columns in downloads that now use plainer words. They must still be text; every other column must be identical.
 REWORDED = {('scenario.csv', 'period'), ('scenario.csv', 'fee_basis'), ('plan_shortlist.csv', 'set_up'), ('plan_shortlist.csv', 'fee_basis')}
-RENAMED = {'Change vs Expected baseline, Stage 8 (₹)': 'Change vs today at Expected demand (₹)'}      # one table heading
+RENAMED = {'Change vs Expected baseline, Stage 8 (₹)': 'Change vs today at Expected demand (₹)', 'Average basket (₹)': 'Average order value (₹)'}      # table headings
 # The '4' of the old heading "next 4 weeks". Every other figure shown before must still be on screen.
 # 10.3% was the closure limit before it was rounded to the safe side (10.2%).
 GONE = {'Forecast': {'4'}, 'Chart Demand Forecasting': {'4'}, 'Executive Overview': {'10.3%'}, 'start': {'10.3%'},
         'Compare saved plan': {'10.3%'}}
+# The same number written another way in the final release. The new form must be on screen, or the check fails.
+# 'Loss · −₹6.32 L' is now 'Lost ₹6.32 L', '+14.9% orders' is '14.9% more orders', '−₹12.48' is '₹12.48 less', and '-0.43' has a true minus sign.
+OVERVIEW_FORMS = {'−₹6.32 L': '₹6.32 L', '+14.9%': '14.9%', '−₹12.48': '₹12.48'}
+FORMS = {'start': OVERVIEW_FORMS, 'Executive Overview': OVERVIEW_FORMS, 'Compare saved plan': OVERVIEW_FORMS,
+         'Experiment': {'-0.43': '−0.43'}, 'Chart Experiment Analysis': {'-0.43': '−0.43'}}
+CARD_FORMS = {'+14.85%': '+14.9%'}          # the lift card, now rounded as everywhere else
 
 
 def numbers():
@@ -817,6 +824,7 @@ def compare(a, b):
     problems = []
     for name in a:
         x, y = a[name], b[name]
+        x['metrics'] = [CARD_FORMS.get(v, v) for v in x['metrics']]
         if x['metrics'] != y['metrics']:
             problems.append(f'{name}: cards {x["metrics"]} -> {y["metrics"]}')
         count['cards'] += len(x['metrics'])
@@ -843,7 +851,8 @@ def compare(a, b):
                 words = (f, c) in REWORDED and len(p[c]) == len(q[c]) and all(isinstance(i, str) for i in p[c] + q[c])
                 if p[c] != q[c] and not words:
                     problems.append(f'{name}: {f} column {c}')
-        lost = set(x['figures']) - set(y['figures']) - next((v for k, v in GONE.items() if name.startswith(k)), set())
+        forms = next((v for k, v in FORMS.items() if name.startswith(k)), {})
+        lost = {forms.get(v, v) for v in x['figures']} - set(y['figures']) - next((v for k, v in GONE.items() if name.startswith(k)), set())
         if lost:
             problems.append(f'{name}: figures no longer on screen {sorted(lost)}')
     ok(not problems, '\n'.join(problems[:60]) + f'\n{len(problems)} differences')

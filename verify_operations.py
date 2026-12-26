@@ -266,7 +266,7 @@ def app():
     text = page()
     for r in d[d.passes].itertuples():
         ok(signed(r.expected) in text and signed(r.cautious) in text, 'both outlooks are shown')
-    ok('All 5 lose money in the cautious outlook' in text and 'not proven' in text and 'not been tested on customers' in text, 'limits are stated')
+    ok('All 5 lose money in the Cautious case' in text and 'not proven' in text and 'not been tested on customers' in text, 'limits are stated')
     ok(len(at.dataframe[0].value) == 1024 - d.passes.sum() and at.dataframe[0].value['Why rejected'].str.len().min() > 10, 'rejected set-ups have a reason')
     ok(len(csv('plan_screening.csv')) == 1024, 'screening file')
     for reason in at.selectbox(key='screen_reason').options:

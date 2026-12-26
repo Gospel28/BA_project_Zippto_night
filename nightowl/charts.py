@@ -29,7 +29,7 @@ def bars(df,key,y,label):
     show(fig)
 
 def waterfall(r):
-    steps=[('Commission','Zippto keeps 22% of the basket value after discounts',r.revenue-r.fees),
+    steps=[('Commission','Zippto keeps 22% of the order value after discounts',r.revenue-r.fees),
            ('Delivery fees','Fees paid by customers',r.fees),
            ('Rider pay','Paid to delivery riders',-r.riders),
            ('Packaging','₹7 per order',-r.packaging),

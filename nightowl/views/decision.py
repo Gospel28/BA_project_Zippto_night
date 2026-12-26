@@ -8,6 +8,7 @@ import streamlit as st
 from .. import feasibility as F
 from .. import resilience as R
 from .. import scenario as S
+from ..browser import csv_button
 from ..model import PRESETS
 from ..ui import callout,cards,download,kept,kept_at,lakh,money,note,signed,table
 
@@ -216,9 +217,9 @@ def _limits(d,open_plan):
         bad=out[out.reasons!='']
         st.dataframe(pd.DataFrame({'Set-up':[_set_up(r) for r in bad.itertuples()],'Every reason':bad.reasons,'Expected (₹)':bad.expected.round(),
             'Moderate (₹)':bad.moderate.round(),'Lowest stress test (₹)':bad.worst.round()}),hide_index=True,height=280)
-    download(pd.DataFrame({'stores':[F.store_code(x) for x in out.sites],'fee':[F.FEE_NAME[f] for f in out.fee],'status':out.status,'reasons':out.reasons,
+    csv_button(pd.DataFrame({'stores':[F.store_code(x) for x in out.sites],'fee':[F.FEE_NAME[f] for f in out.fee],'status':out.status,'reasons':out.reasons,
         'expected':out.expected.round(2),'moderate':out.moderate.round(2),'cautious':out.cautious.round(2),'severe':out.severe.round(2),
-        'lowest_of_7_stress_tests':out.worst.round(2),'busiest_hour_vs_usual_peak':out.of_peak.round(4)}),'plan_limits','Download the screening (CSV)')
+        'lowest_of_7_stress_tests':out.worst.round(2),'busiest_hour_vs_usual_peak':out.of_peak.round(4)}),'plan_limits','Download the screening (CSV)',key='cmp_csv')
     return chosen,left
 
 

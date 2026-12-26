@@ -85,7 +85,7 @@ NOTES = {
     (E, '02_treatment_effect_forest'): _n(
         'What free delivery changed, with likely ranges', 'Free delivery compared with paid (%)', None,
         'Free delivery raised night orders per customer by 14.9%, but cut night contribution per customer by 31.0%.',
-        'The extra orders did not replace the fees given up. Where a range crosses zero, as for basket value, no change is established.',
+        'The extra orders did not replace the fees given up. Where a range crosses zero, as for average order value, no change is established.',
         EXPERIMENT, WEEKS + ', per customer, before store costs'),
     (E, '03_weekly_order_effect'): _n(
         'Extra night orders from free delivery, week by week', 'Week of the test', 'Extra orders per customer',
@@ -271,7 +271,7 @@ VALUES = {
     'Geography': 'City', 'Pre-launch behaviour': 'Behaviour before launch', 'Pre-launch buyer proportion': 'Share who ordered before launch',
     'Pre-launch orders per customer': 'Orders per customer before launch', 'Pre-launch GMV per customer': 'Sales per customer before launch',
     'Pre-launch checkout value per customer': 'Checkout value per customer before launch',
-    'Night net revenue': 'Night platform revenue', 'Night AOV': 'Night basket value', 'Overall contribution': 'Day and night contribution',
+    'Night net revenue': 'Night platform revenue', 'Night AOV': 'Night average order value', 'Overall contribution': 'Day and night contribution',
     'Night conversion': 'Customers who ordered at night', 'Night repeat purchasing': 'Customers who ordered twice or more',
     'Orders per night buyer': 'Orders per customer who ordered', 'Night GMV per customer': 'Night sales per customer',
     'Treatment effect': 'Free minus paid', '95% confidence interval': 'Likely range (95%)',
@@ -313,7 +313,7 @@ FIELDS = {      # raw column names in hover text, legends and colour bars
     'candidate_id': 'Candidate', 'service_retention': 'Orders kept after slower delivery', 'stress_case': 'Stress test', 'scenario_label': 'Plan',
     'worst_contribution': 'Worst stress test (₹)', 'stores': 'Open stores', 'profitable_tests': 'Tests with a positive result',
     'break_even_orders': 'Break-even orders', 'price_response': 'Orders kept at this fee', 'extra_cost': 'Extra cost per order (₹)',
-    'basket_change': 'Basket change', 'discount': 'Extra discount (₹)', 'net_cm': 'Contribution per order (₹)',
+    'basket_change': 'Order value change', 'discount': 'Extra discount (₹)', 'net_cm': 'Contribution per order (₹)',
     'color': 'Delivery fee', 'fixed_cost_coverage': 'Store cost covered', 'fixed_cost': 'Night store cost (₹)',
 }
 

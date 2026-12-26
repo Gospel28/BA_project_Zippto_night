@@ -4,16 +4,16 @@ from ..ui import cards,money,note,label
 from ..story import CLOCK_HOURS,NIGHTS,per_clock_hour,per_recorded_hour,recorded_hours
 
 def render(r,detail,key):
-    cards([('Orders',f'{r.orders:,.0f}'),('Average basket value',money(r.aov)),('Repeat customers',f'{r.repeat_rate:.2%}')])
+    cards([('Orders',f'{r.orders:,.0f}'),('Average order value',money(r.aov)),('Repeat customers',f'{r.repeat_rate:.2%}')])
     word={'Night':'night orders','Day':'day orders','All':'orders'}[r.band]
     daytime='daytime ' if r.band=='Day' else ''
     st.caption(f'About {per_clock_hour(r):,.0f} {word} per {daytime}clock hour, all selected stores together ({7 if r.wk else NIGHTS} days × '
                f'{CLOCK_HOURS[r.band]} clock hours).'
                +('' if r.band=='Night' else f' Or {per_recorded_hour(r):,.0f} per hour across the {recorded_hours(r.band)} {daytime}hour-of-day slots '
                  'with recorded demand: no orders were recorded between 4 am and 6 am. Whether stores were closed then is not confirmed.'))
-    y=st.radio('Compare',['Orders','Repeat customers (%)','Average basket value (₹)'],horizontal=True,
+    y=st.radio('Compare',['Orders','Repeat customers (%)','Average order value (₹)'],horizontal=True,
                help='Choose the measure shown in the chart.')
-    col={'Orders':'orders','Repeat customers (%)':'repeat_pct','Average basket value (₹)':'aov'}[y]
+    col={'Orders':'orders','Repeat customers (%)':'repeat_pct','Average order value (₹)':'aov'}[y]
     d=detail.assign(repeat_pct=100*detail.repeat_rate)
     fmt=(lambda v:f'{v:,.0f}') if col=='orders' else (lambda v:f'{v:.1f}%') if col=='repeat_pct' else money
     if len(d)>1:

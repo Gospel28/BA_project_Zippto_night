@@ -18,14 +18,14 @@ def fill(text, band='Night'):
 
 # sub = one-line statement shown under the page name in the header band
 PAGES = {
-    'Executive Overview': dict(sub='Night delivery did not cover its costs. Recommended: a controlled pilot, not a rollout.'),
-    'Demand and Customer Intelligence': dict(sub='{Orders}, basket size and repeat customers by city and week.'),
+    'Executive Overview': dict(sub='Night delivery did not cover its costs.'),
+    'Demand and Customer Intelligence': dict(sub='{Orders}, average order value and repeat customers by city and week.'),
     'Operational Performance': dict(sub='How long orders take against the promised time, how often they are late, and by how much.'),
     'Financial Intelligence': dict(sub='What {an_order} earns, what it costs, and the contribution left.'),
     'Experiment Analysis': dict(sub='Free vs paid delivery at night, tested on 42,000 customers split at random.'),
     'Demand Forecasting': dict(sub='Night orders forecast for 23 Nov – 20 Dec 2026, from orders recorded up to 22 Nov.'),
     'Interactive Decision Simulator': dict(sub='Test fees, store numbers and costs before committing.'),
-    'Ask the Data': dict(sub='Quick answers from recorded results.'),
+    'Ask the Data': dict(sub='Ask in plain English. Every answer shows its evidence, its limits and where it comes from.'),
 }
 
 # "Next step" card at the end of each page: (page to open, why)
@@ -46,8 +46,6 @@ TIPS = {
     'Day orders delivered': 'Orders delivered between 4 am and midnight in the selected cities, weeks and group.',
     'Orders delivered, all hours': 'Day and night orders in the selected cities, weeks and group.',
     'Sales (GMV)': 'Total value of goods bought, before discounts.',
-    'Average basket': 'Average value of goods in one order.',
-    'Average basket value': 'Average value of goods in one order.',
     'Average contribution per order': 'Average left per order after rider pay, packaging and night store costs. '
                                       'An average: single orders can be above or below it.',
     'Repeat customers': 'Share of customers who ordered at least twice.',
@@ -65,12 +63,12 @@ TIPS = {
     'Unchanged': 'Contribution with today’s 16 stores and fees, at the same number of orders in the market.',
     'Vs break-even': 'How far the plan’s orders are above (+) or below (−) the number needed to cover its costs.',
     'Set-ups screened': 'Every mix of 1 to 4 stores in each city, with each of 4 fee policies.',
-    'Positive contribution': 'Set-ups with a contribution above zero in the expected outlook.',
+    'Positive contribution': 'Set-ups with a contribution above zero in the Expected case.',
     'Within usual peak': 'Set-ups where the average busiest hour stays within the busiest 5% of past store-hours in every city.',
     'Pass both checks': 'Set-ups that meet both conditions.',
     'Earned before store costs': 'Commission + delivery fees − rider pay − packaging.',
     'Night store costs': 'Fixed cost of keeping night stores open, including nights with no orders.',
-    'Contribution after night store costs': 'What is left after rider pay, packaging and night store costs. Company overheads '
+    'Contribution after store costs': 'What is left after rider pay, packaging and night store costs. Company overheads '
                                             'and daytime store costs are not included.',
     'Customers in the test': 'Customers split at random between paid delivery and free delivery.',
     'Extra orders per customer': 'How many more orders free-delivery customers placed than paid-delivery customers.',
@@ -84,10 +82,19 @@ TIPS = {
     'Orders needed per store-hour': 'Break-even orders ÷ nights ÷ open stores ÷ open hours.',
     'Today': 'Contribution if nothing changes: 16 stores, current fees, same demand and nights.',
     'Your plan': 'Simulated contribution with your settings, after rider pay, packaging and night store costs. Company overheads are not included.',
-    'Change': 'Your plan minus today, both in the same outlook. Positive = better.',
+    'Change': 'Your plan minus today, both in the same case. Positive = better.',
     # Ask the Data metric labels
     'Delivered orders': 'Orders delivered in the selection.',
     'Gross GMV': 'Total value of goods bought, before discounts.',
+    'Contribution before store costs': 'Commission + delivery fees − rider pay − packaging.',
+    'Rider, packaging and store costs': 'Rider pay + packaging + night store costs. Company overheads and daytime store costs are not included.',
+    'Average orders per night or day': 'Orders in the selection ÷ recorded days.',
+    'Orders per store per night': 'Night orders ÷ store-nights. Every city has 4 night stores.',
+    'Contribution per active customer': 'Contribution ÷ customers who ordered at least once in the selection.',
+    'Average delivery time': 'Average minutes from order to delivery.',
+    'Delay when late': 'Average minutes past the promised time, for late orders only.',
+    'Typical delivery time': 'Half of the orders arrive within this time.',
+    'Nine in ten orders arrive within': 'Minutes within which 90% of orders arrive.',
     'Contribution per order': 'Average left per order after rider pay, packaging and night store costs. Company overheads '
                               'and daytime store costs are not included.',
     'Average order value': 'Average value of goods per order.',
@@ -123,9 +130,9 @@ PRESET_HELP = {
 
 SIM_STEPS = [
     ('Pick a plan', 'Start from today or the recommendation'),
-    ('Pick an outlook', 'Expected = the planning case'),
+    ('Pick a case', 'Expected = the main planning case'),
     ('Move stores or fee', 'They change the result most'),
-    ('Read the verdict', 'Right-hand panel updates live'),
+    ('Read the verdict', 'The result updates as you change settings'),
 ]
 
 # Simulator guide: (setting, what it means, what it trades off)
@@ -184,13 +191,13 @@ INPUT_HELP = {
     'observed': 'Use the fees customers actually paid.',
     'flat': 'One delivery fee on every night order.',
     'keep': 'Share of a city’s night orders kept once a store there closes. 100% = every customer switches to a nearby store.',
-    'basket': 'Change in basket value. +10% = customers spend 10% more.',
+    'basket': 'Change in average order value. +10% = customers spend 10% more.',
     'discount': 'Extra discount per order, paid by Zippto.',
     'rider': 'Change from today’s rider pay per order. +₹5 = riders cost ₹5 more per order.',
     'fee': 'One delivery fee on every night order. ₹25 is the fee already tested on customers. For ₹35 the study made a '
            'planning assumption. For any other fee there is no result until you enter how many orders stay.',
     'response': 'Of the orders left once everyone pays for delivery, the share that stays at this fee. 90% = 1 in 10 is lost. '
-                'The same share is used in all three outlooks.',
+                'The same share is used in all three cases.',
     'outlook': 'Cautious, Expected or Optimistic: sets demand, how customers react to fees and closures, and cost risks.',
     'period': 'Forecast period uses the demand forecast for 28 nights. Recorded period replays the 56 nights of the study.',
     'hours': 'Hours open from midnight. 4 = midnight to 4 am. Shorter hours keep the share of orders recorded in those hours.',
@@ -198,17 +205,16 @@ INPUT_HELP = {
 }
 
 ASK_LIMITS = [
-    'Reads set phrases about the metrics listed above. It is a rule-based lookup, not an AI chatbot.',
-    'Answers recorded results only (28 Sep – 22 Nov 2026): no forecasts and no what-ifs. '
-    'Use Demand Forecasting or the Simulator for those.',
-    'One city, week, hour band or customer group at a time, or a comparison across one of them.',
-    'It does not explain causes or recommend actions, and it does not remember earlier questions.',
+    'It follows fixed rules and is not an AI chatbot. If it does not know a word, it asks instead of guessing.',
+    'Recorded results cover 28 Sep – 22 Nov 2026, by city, week, night or day, and test group. There is no split by hour, store, product or customer.',
+    'The forecast covers night orders for 23 Nov – 20 Dec 2026. What-ifs change one assumption at a time and use the Simulator’s calculation.',
+    'It cannot say how likely a planning case is, or why something happened unless the figures show it.',
 ]
 
 GLOSSARY = [
     ('GMV', 'Total value of goods bought, before discounts.'),
-    ('Basket value (AOV)', 'Average order value: GMV ÷ orders.'),
-    ('Commission', 'Zippto keeps 22% of basket value after discounts.'),
+    ('Average order value (AOV)', 'GMV ÷ orders.'),
+    ('Commission', 'Zippto keeps 22% of order value after discounts.'),
     ('Rider pay', 'Paid to delivery riders per order.'),
     ('Packaging', '₹7 per order.'),
     ('Night store cost', '₹2,300 per store per night, even with no orders.'),
@@ -223,5 +229,5 @@ GLOSSARY = [
     ('Orders kept (retention)', 'Share of orders that stay after a store closes or a fee changes.'),
     ('Closed-store cost saved (avoidability)', 'Share of a closed store’s nightly cost that Zippto really stops paying.'),
     ('Usual peak (P95)', 'Orders per store-hour exceeded in only about 5% of past store-hours. A benchmark, not a measured capacity.'),
-    ('Actual · Forecast · Simulated', 'Recorded · projected · what-if.'),
+    ('Recorded · Forecast · Simulated', 'What happened · what was projected · what-if results.'),
 ]

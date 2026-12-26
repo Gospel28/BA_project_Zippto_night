@@ -5,8 +5,8 @@ forecast, and nothing here explains why an order was late: the data records deli
 """
 from functools import lru_cache
 
+import numpy as np
 import pandas as pd
-from scipy.stats import chi2_contingency
 
 from .data import KEY, OUT
 
@@ -48,9 +48,26 @@ def with_interval(d):
     return d.assign(share=p, low=centre - half, high=centre + half)
 
 
+def _p_value(late, orders):
+    """The p-value of scipy.stats.chi2_contingency on late and on-time orders, without loading scipy.stats (about 1 s of start-up).
+
+    verify_priority5.py compares the two for every selection on the page.
+    """
+    from scipy.special import chdtrc
+    late_all, n = late.sum(), orders.sum()
+    stat = 0
+    for seen, total in ((late, late_all), (orders - late, n - late_all)):
+        due = orders * total / n
+        gap = abs(seen - due)
+        if len(orders) == 2:                               # Yates correction for a 2 × 2 table, as in scipy
+            gap = gap - np.minimum(.5, gap)
+        stat += (gap ** 2 / due).sum()
+    return float(chdtrc(len(orders) - 1, stat))
+
+
 def compare(d):
     """Chi-square test of equal on-time shares. Returns lowest, highest, gap in points, p and whether it is reliable."""
     share = 1 - d.late / d.orders
-    p = float(chi2_contingency([d.late, d.orders - d.late])[1])
+    p = _p_value(d.late.to_numpy(float), d.orders.to_numpy(float))
     return {'lowest': share.idxmin(), 'highest': share.idxmax(), 'low': share.min(), 'high': share.max(),
             'gap': 100 * (share.max() - share.min()), 'p': p, 'reliable': p < LEVEL}

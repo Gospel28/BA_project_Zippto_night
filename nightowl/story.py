@@ -18,7 +18,7 @@ VIEW = {
     'Experiment Analysis': 'what free delivery changed',
     'Demand Forecasting': 'what demand was forecast',
     'Interactive Decision Simulator': 'what management could consider',
-    'Ask the Data': 'what happened',
+    'Ask the Data': 'questions and answers',
 }
 
 
@@ -136,16 +136,16 @@ def page_summary(page, df, row=None):
                 'Every result here is hypothetical. It combines forecast demand with assumptions about fees, closures, costs and service.',
                 'A positive projection shows that the sums work. Stores, riders and customers still have to be tested.'),
             'Ask the Data': lambda: (
-                'What do the records say about one specific figure?',
-                'Answers are looked up from recorded results for 28 Sep – 22 Nov 2026.',
-                'Use them as facts about that period. They do not explain causes or predict what comes next.')}[page]()
+                'What does the evidence say about one specific question?',
+                'Each answer is labelled as recorded, experimental estimate, forecast, simulated or user assumption.',
+                'Treat recorded answers as facts about that period, and simulated answers as something to test in a pilot.')}[page]()
     return (VIEW[page], *text)
 
 
 # ---------- Where the figures come from ----------
 
 _RUN = {k: f'run {v}' for k, v in RUNS.items()}
-_CONTRIBUTION = 'Contribution (contribution margin, CM) = 22% of basket value after discounts + delivery fees − rider pay − ₹7 packaging − ₹2,300 per store-night.'
+_CONTRIBUTION = 'Contribution (contribution margin, CM) = 22% of order value after discounts + delivery fees − rider pay − ₹7 packaging − ₹2,300 per store-night.'
 SOURCES = {
     'Executive Overview': [
         'Recorded results: `nightowl/summary.parquet`, checked against Stage 3 unit economics (' + _RUN['economics'] + ').',
@@ -159,7 +159,7 @@ SOURCES = {
         'divides by the hour-of-day slots with recorded demand only: 18 by day (06:00–24:00), 22 in total.',
         'No order was placed between 04:00 and 06:00 in the 16 weeks of data; only refunds were logged then. No source gives store opening '
         'hours, and the cost sheet lists a rider cost for both hours, so closure is not confirmed.',
-        'Average basket value is also called average order value (AOV); sales are gross merchandise value (GMV).'],
+        'Average order value (AOV) is the average value of goods in one order; sales are gross merchandise value (GMV).'],
     'Operational Performance': [
         'Delivery times: `nightowl/delivery_*.parquet`, checked against the Stage 2 exports (' + _RUN['eda'] + ').',
         'Likely ranges are 95% Wilson intervals. Differences between groups use a chi-square test of equal shares, at the 5% level.',
@@ -169,7 +169,7 @@ SOURCES = {
         'Night store costs are shared between customer groups by each group’s share of night orders in that city and week.'],
     'Experiment Analysis': [
         'Stage 5 experiment (' + _RUN['experiment'] + '). All 42,000 assigned customers are included, whether or not they ordered (intent-to-treat).',
-        'Likely ranges are individual 95% confidence intervals for the difference in customer averages. Basket value uses a linearised ratio.',
+        'Likely ranges are individual 95% confidence intervals for the difference in customer averages. Average order value uses a linearised ratio.',
         'Weekly effects: `tables/35_weekly_decision_table.csv` in the same run. Contribution here is before night store costs.',
         'Daytime results: `tables/47` and `tables/49` in the same run. Each customer’s change (56 days before launch against 56 days after) is '
         'compared between groups with a Welch t-test. P-values are Holm-adjusted across the three daytime measures: orders 0.125, sales 0.037, '
@@ -185,5 +185,8 @@ SOURCES = {
         'Orders = demand × fee effect × hours open × orders kept after slower delivery × orders kept after closures.',
         'Usual peak = 95th percentile (P95) of recorded orders per store-hour.', _CONTRIBUTION],
     'Ask the Data': [
-        'Answers are read from `nightowl/summary.parquet` by fixed rules. No forecast, simulation or language model is used.', _CONTRIBUTION],
+        'Questions are read by fixed rules. No language model, external service or free-form query is used.',
+        'Recorded results: `nightowl/summary.parquet` and `nightowl/delivery_*.parquet` (Stages 2 to 4). Experiment: Stage 5 (' + _RUN['experiment'] + ').',
+        'Forecast: Stage 7 (' + _RUN['forecasting'] + '). Plans and what-ifs: Stage 8 calculation (' + _RUN['scenarios'] + ') and the checks of the Decision Simulator.',
+        'Each answer names its analysis, period, scope and calculation.', _CONTRIBUTION],
 }

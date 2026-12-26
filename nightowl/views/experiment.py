@@ -18,7 +18,7 @@ def render(df):
         st.error('Assignment totals do not match this snapshot.')
         return
     cards([('Customers in the test',f'{g.assigned.sum():,}'),
-           ('Extra orders per customer',f"{g.orders_per_assigned.free_delivery/g.orders_per_assigned.control-1:+.2%}"),
+           ('Extra orders per customer',f"{g.orders_per_assigned.free_delivery/g.orders_per_assigned.control-1:+.1%}"),
            ('Contribution change per customer',money(e.loc['margin','difference']))])
     callout('On this evidence, keep a paid fee as the reference. Free delivery brought more orders, but a lower average contribution '
             'per customer. The test compared free delivery with ₹25 only, for 8 weeks.','bad','Free delivery did not pay for itself')
@@ -32,10 +32,10 @@ def render(df):
     _weekly(df)
     st.subheader('Which differences are statistically reliable')
     rows=[]
-    for k,name,fmt in [('conversion','Ordered at least once',lambda v:f'{100*v:+.2f} pts'),
-                       ('n','Orders per customer',lambda v:f'{v:+.3f}'),
+    for k,name,fmt in [('conversion','Ordered at least once',lambda v:f'{100*v:+.2f} points'.replace('-','−')),
+                       ('n','Orders per customer',lambda v:f'{v:+.3f}'.replace('-','−')),
                        ('margin','Contribution per customer, before store costs',lambda v:('+' if v>0 else '')+money(v)),
-                       ('AOV (linearised)','Basket value',lambda v:('+' if v>0 else '')+money(v))]:
+                       ('AOV (linearised)','Average order value',lambda v:('+' if v>0 else '')+money(v))]:
         x=e.loc[k]
         real=x.low95>0 or x.high95<0
         rows.append([name,fmt(x.difference),f'{fmt(x.low95)} to {fmt(x.high95)}',
@@ -53,10 +53,10 @@ def _daytime():
     st.subheader('By day: no reliable change in orders, slightly higher sales, similar share ordering')
     rows=[]
     for k,name,before,after,scale,level,fmt in [
-            ('day_order_change','Daytime orders per customer','pre_day_orders','post_day_orders',1,lambda v:f'{v:.3f}',lambda v:f'{v:+.3f}'),
+            ('day_order_change','Daytime orders per customer','pre_day_orders','post_day_orders',1,lambda v:f'{v:.3f}',lambda v:f'{v:+.3f}'.replace('-','−')),
             ('day_gmv_change','Daytime sales per assigned customer','pre_day_gmv','post_day_gmv',1,lambda v:money(v,0),plus),
             ('day_participation_change','Customers who ordered by day','pre_day_conversion','post_day_conversion',100,
-             lambda v:f'{v:.1f}%',lambda v:f'{v:+.2f} pts')]:
+             lambda v:f'{v:.1f}%',lambda v:f'{v:+.2f} points'.replace('-','−'))]:
         x=t.loc[k]
         rows.append([name]+[f'{level(scale*s[before])} → {level(scale*s[after])}' for s in (p,f)]
                     +[fmt(scale*x.absolute_difference),f'{fmt(scale*x.ci_lower)} to {fmt(scale*x.ci_upper)}',
@@ -80,6 +80,6 @@ def _weekly(df):
          'why it faded.','Finding')
     with st.expander('Week by week'):
         table(['Week','Orders per customer, paid','Orders per customer, free','Extra orders','Evidence','Contribution change per customer'],
-              [[f'Week {r.week}',f'{r.paid:.3f}',f'{r.free:.3f}',f'{100*r.lift:+.1f}%'.replace('-0.0%','0.0%'),
+              [[f'Week {r.week}',f'{r.paid:.3f}',f'{r.free:.3f}',f'{100*r.lift:+.1f}%'.replace('-0.0%','0.0%').replace('-','−'),
                 'Reliable difference' if r.reliable else 'No reliable difference',money(r.contribution)] for r in w.itertuples()])
         st.caption('Night orders, all four cities. Contribution is before store costs. Each week is judged on its own 95% range.')

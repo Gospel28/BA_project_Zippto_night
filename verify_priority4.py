@@ -233,6 +233,14 @@ def app():
         files[file_name] = data
         return button(label, data, file_name, *a, **k)
     st.download_button = capture
+    # Priority 5: the screening file is now built in the browser. The data it receives is checked in the same way.
+    from nightowl import browser
+    csv_button = browser._download
+
+    def built(*a, data=None, **k):
+        files[data['name']] = data['csv'].encode('utf-8-sig')
+        return csv_button(*a, data=data, **k)
+    browser._download = built
     at = AppTest.from_file(str(ROOT / 'streamlit_app.py'), default_timeout=60)
 
     def run(step):
@@ -242,19 +250,23 @@ def app():
     csv = lambda name: pd.read_csv(io.BytesIO(files[name]))
     text = lambda: ' ¦ '.join(t for t, _ in main_text(at))
 
-    # Overview: order, length, content and warnings
+    # Overview: order, length, content and warnings. The recommendation comes first since the final release; the limit covers every visible word.
     run(at)
     found = main_text(at)
     open_ = [t for t, box in found if not box and t]
-    story = [t for t in open_ if not re.match(r'Showing|Zippto ·|Next step', t)][7:]      # without header, filter line and the six card labels
-    ok(sum(len(t.split()) for t in open_) < 400, f'{sum(len(t.split()) for t in open_)} visible words, labels included')
+    story = [t for t in open_ if not re.match(r'Showing|Zippto ·|Next step', t)]
+    story = [t for t in story if t not in {m.label for m in at.metric}][1:]      # without header, filter line and the six card labels
+    approved = 'Each threshold assumes all other conditions remain at their planned values. Combined pressures may cause losses sooner.'
+    every = sum(len(t.split()) for t in open_)
+    ok(sum(t.count(approved) for t in open_) == 1, 'the threshold statement is visible once')
+    ok(every < 400, f'{every} visible words, labels included')
     labels = {e.label for e in at.expander}
     words = sum(len(t.split()) for t in story if t not in labels)
     ok(words < 300, f'{words} words of narrative')
     print(f'  Overview: {words} words of narrative, {sum(len(t.split()) for t in open_)} with every label')
     now = ' ¦ '.join(open_)
-    ok(len(at.metric) == 6 and now.index('Night orders delivered') < now.index('What happened?') < now.index('What should management do?')
-       < now.index('What could go wrong?'), 'cards first, then the questions in order')
+    ok(len(at.metric) == 6 and now.index('What should management do?') < now.index('Night orders delivered') < now.index('What happened?')
+       < now.index('What could go wrong?'), 'the recommendation first, then the results and the questions in order')
     for o in ('Expected', 'Moderate', 'Cautious'):
         x = S.totals(S.run(base, S.RECOMMENDED_PLAN, o))
         ok(re.search(rf'{o} {re.escape(signed(x["scenario"]))} unchanged: {re.escape(lakh(x["baseline"]))}', now), o + ' next to the unchanged operation')
