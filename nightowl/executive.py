@@ -17,8 +17,9 @@ from .data import OUT
 from .metrics import select
 from .ui import money, lakh, signed, tiles, table, callout
 from .explain import STAGE8_RANK, stress_terms
-from .scenario import STAGE8, RECOMMENDED_PLAN, assumptions, base_of, evaluate, limits
+from .scenario import STAGE8, RECOMMENDED_PLAN, assumptions, base_of, evaluate, limits, plan_of, same
 from .views.simulator import shortlist_panel, load
+from .views.planning import VIEWS, screened
 
 PILOT, FEE, TESTED = '3333', 35, 25
 OPTIONS = ['3333', '3223', '2223', '2222']
@@ -41,6 +42,7 @@ def _stage8():
 
 
 _open_plan = load(RECOMMENDED_PLAN)          # opens the Simulator with the clean recommended plan loaded
+_open_screen = load(RECOMMENDED_PLAN, VIEWS[3])
 
 
 def verdict(df):
@@ -90,10 +92,21 @@ def verdict(df):
         _why(m, fees)
     with right:
         _risk_card(p, s, lim)
+    _screening(base)
     with st.expander('All 7 stress tests: what each one assumes'):
         _risk(s)
     with st.expander('Other store set-ups compared'):
         _options(m, today)
+
+
+def _screening(base):
+    d = screened(base)
+    good = d[d.passes]
+    first = len(good) and same(plan_of('', good.iloc[0].sites, good.iloc[0].fee), RECOMMENDED_PLAN)
+    l, r = st.columns([3, 1], vertical_alignment='center')
+    l.html(f'<div class="no-be"><b>{len(good)} of {len(d):,} set-ups pass both checks</b>: a positive expected contribution, and no city above its '
+           'usual peak.' + (' The recommended plan has the highest expected contribution of those that pass.' if first else '') + '</div>')
+    r.button('See plan screening  →', on_click=_open_screen, key='open_screen')
 
 
 def _cell(v):

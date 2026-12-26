@@ -114,21 +114,24 @@ def same(a, b):
 
 # ---------- Calculation ----------
 
-def factors(plan, outlook, keep=None, avoid=None):
-    """Every assumption applied to a plan. Service loss and extra cost apply once stores or fees change."""
+def factors(plan, outlook, keep=None, avoid=None, loss=0.0, cost=0.0):
+    """Every assumption applied to a plan. Service loss and extra cost apply once stores or fees change.
+
+    loss, cost: the user's own service-risk inputs, on top of what the outlook already includes. Neutral at 0.
+    """
     a = assumptions(outlook)
     policy, response = demand_effect(plan['fee'], outlook, plan.get('response'))
     changed = plan['fee'] is not None or any(x < 4 for x in plan['sites'])
     return {'policy_factor': policy, 'price_response': response,
             'retention': float(a.retention) if keep is None else keep,
             'avoidable': float(a.avoidable) if avoid is None else avoid,
-            'service_retention': float(a.service) if changed else 1.0,
-            'extra_cost': float(a.extra) if changed else 0.0}
+            'service_retention': (float(a.service) if changed else 1.0) * (1 - loss),
+            'extra_cost': (float(a.extra) if changed else 0.0) + cost}
 
 
-def run(base, plan, outlook='Expected', volume=None, forecast=True, keep=None, avoid=None):
+def run(base, plan, outlook='Expected', volume=None, forecast=True, keep=None, avoid=None, loss=0.0, cost=0.0):
     """City results. forecast=True: next 28 nights and Stage 7 city split; False: replay of the 56 recorded nights."""
-    c, f = config(), factors(plan, outlook, keep, avoid)
+    c, f = config(), factors(plan, outlook, keep, avoid, loss, cost)
     if volume is None:
         volume = assumptions(outlook).demand if forecast else base.orders.sum()
     hours = plan['hours']

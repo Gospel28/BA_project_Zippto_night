@@ -9,6 +9,7 @@ from ..scenario import run as calculate
 from ..ui import cards,money,download,lakh,signed,steps,callout,note,section,table
 from ..explain import PRESET_HELP,PLAN_NAME,SIM_STEPS,INPUT_HELP
 from ..charts import show
+from .planning import VIEWS,risk_panel,screening_panel,workload_panel
 from .. import theme as T
 
 BETTER,WORSE='#008C9E','#C0392B'     # validated diverging pair for "which setting matters most"
@@ -126,6 +127,16 @@ def render(df):
             _fee_needs(base,plan,outlook,forecast,n,keep,avoid)
         _save_box(plan)
     st.divider()
+    view=st.radio('Look closer',VIEWS,horizontal=True,key='sim_view',help=INPUT_HELP['view'])
+    if view==VIEWS[1]:
+        workload_panel(t,hours,outlook)
+        return
+    if view==VIEWS[2]:
+        risk_panel(run,x,plan,outlook,factors(plan,outlook,keep,avoid),span)
+        return
+    if view==VIEWS[3]:
+        screening_panel(base,load)
+        return
     l,r=st.columns(2,gap='large')
     with l:
         st.subheader('Which setting matters most')
@@ -320,7 +331,7 @@ def _remove(name):
         st.session_state[SHORT]=[q for q in _saved() if q['name']!=name]
     return f
 
-def load(p):
+def load(p,view=VIEWS[0]):
     """Callback: open the Simulator with plan p loaded (clears that starting plan's old slider positions first)."""
     def f():
         pre=p['preset']
@@ -340,6 +351,7 @@ def load(p):
         st.session_state['sim_preset']=pre
         st.session_state['sim_outlook']='Expected'
         st.session_state['sim_period']=PERIODS[0]
+        st.session_state['sim_view']=view
         st.session_state['nav']='Interactive Decision Simulator'
     return f
 

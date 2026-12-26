@@ -125,4 +125,4 @@ def table(head,rows,total=None):
     tr=''.join('<tr>'+''.join(f'<td>{c}</td>' for c in r)+'</tr>' for r in rows)
     if total:
         tr+='<tr class="total">'+''.join(f'<td>{c}</td>' for c in total)+'</tr>'
-    st.html(f'<table class="no-table"><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table>')
+    st.html(f'<div style="overflow-x:auto"><table class="no-table"><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table></div>')

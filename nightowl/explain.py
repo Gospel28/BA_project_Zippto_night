@@ -9,7 +9,7 @@ PAGES = {
     'Executive Overview': dict(sub='Night delivery lost money over the 8 weeks studied. Recommended: a 4-week pilot with '
                                    '3 stores per city and a ₹35 delivery fee.'),
     'Demand and Customer Intelligence': dict(sub='Night orders, basket size and repeat customers by city and week.'),
-    'Operational Performance': dict(sub='How often night orders arrive on time, by city and week.'),
+    'Operational Performance': dict(sub='How long orders take against the promised time, how often they are late, and by how much.'),
     'Financial Intelligence': dict(sub='How each order’s revenue turns into profit or loss.'),
     'Experiment Analysis': dict(sub='Free vs paid delivery, tested on 42,000 customers chosen at random.'),
     'Demand Forecasting': dict(sub='Night orders expected over the next 4 weeks, with a low and high case.'),
@@ -42,6 +42,16 @@ TIPS = {
     'Orders': 'Delivered orders in this selection.',
     'Delivered within promise': 'Orders that arrived on or before the promised time.',
     'Late orders': 'Orders that arrived after the promised time.',
+    'Typical delivery time': 'Half of orders arrive within this time (the median).',
+    'Delay when late': 'Average minutes past the promised time, counting late orders only.',
+    'With these risks': 'Your plan’s contribution after the further losses and costs you entered.',
+    'Break-even order loss': 'Further share of orders the plan can lose before it reaches zero, at the further cost you set. Rounded down.',
+    'Max extra per order': 'Further cost per order the plan can carry before it reaches zero, at the further loss you set. Rounded down.',
+    'Max extra spend': 'The same limit as one amount for the whole period, for example for extra riders or support. Rounded down.',
+    'Set-ups screened': 'Every mix of 1 to 4 stores in each city, with each of 4 fee policies.',
+    'Positive contribution': 'Set-ups with a contribution above zero in the expected outlook.',
+    'Within usual peak': 'Set-ups where the average busiest hour stays within the busiest 5% of past store-hours in every city.',
+    'Pass both checks': 'Set-ups that meet both conditions.',
     'Earned before store costs': 'Commission + delivery fees − rider pay − packaging.',
     'Night store costs': 'Fixed cost of keeping night stores open, including nights with no orders.',
     'Contribution after night store costs': 'What is left after rider pay, packaging and night store costs. Company overheads '
@@ -133,6 +143,8 @@ def stress_terms(r):
 
 
 INPUT_HELP = {
+    'view': 'Key drivers = what moves the result. Store workload = how busy stores get. Service risk = room for lost orders and '
+            'extra cost. Plan screening = every set-up checked against two rules.',
     'stores': 'Night stores open in this city. Today: 4.',
     'observed': 'Use the fees customers actually paid.',
     'flat': 'One delivery fee on every night order.',
@@ -173,6 +185,6 @@ GLOSSARY = [
     ('Lift', 'Change versus the paid-delivery group.'),
     ('Likely range', 'Where the true effect almost certainly lies (95%).'),
     ('Planning range', 'Low / expected / high demand. Estimates, not guarantees.'),
-    ('Peak workload (P95)', 'Orders per store-hour exceeded in only 5% of past store-hours.'),
+    ('Usual peak (P95)', 'Orders per store-hour exceeded in only about 5% of past store-hours. A benchmark, not a measured capacity.'),
     ('Actual · Forecast · Simulated', 'Recorded · projected · what-if.'),
 ]
