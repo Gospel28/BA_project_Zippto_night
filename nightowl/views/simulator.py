@@ -7,8 +7,10 @@ from ..scenario import (CASES,RECOMMENDED_PLAN,TODAY_PLAN,assumptions,base_of,de
                         expected_baseline,factors,fee_basis,fee_needs,is_custom,load_per_hour,needs_input,plan_of,same,totals)
 from ..scenario import run as calculate
 from ..ui import cards,money,download,lakh,signed,steps,callout,note,section,table
+from ..ui import kept as _v,kept_at as _at      # every control starts at its stored value
 from ..explain import PRESET_HELP,PLAN_NAME,SIM_STEPS,SIM_GUIDE,INPUT_HELP
 from ..charts import show
+from .decision import decision_panel
 from .planning import VIEWS,risk_panel,screening_panel,workload_panel
 from .. import theme as T
 
@@ -17,14 +19,6 @@ PERIODS=['Next 4 weeks (forecast)','Last 8 weeks (recorded)']
 PERIOD_LABEL={PERIODS[0]:'Forecast period · 23 Nov – 20 Dec 2026 (28 nights)',PERIODS[1]:'Recorded period · 28 Sep – 22 Nov 2026 (56 nights)'}
 SHORT='shortlist'          # saved plans for this browser session
 MAX_PLANS=3
-
-def _v(key,default):
-    """Start the control at its stored value, so it always shows what the results use, even when it is drawn again after an interrupted run."""
-    return {'value':st.session_state.get(key,default)}
-
-def _at(key,options,default=None):
-    """The same for a list of choices: the position of the stored choice."""
-    return {'index':list(options).index(st.session_state.get(key,default or list(options)[0]))}
 
 def render(df):
     steps(SIM_STEPS)
@@ -64,9 +58,9 @@ def render(df):
         with st.expander('More settings · leave as they are unless you have evidence'):
             period=st.radio('Demand period',PERIODS,key='sim_period',**_at('sim_period',PERIODS),format_func=PERIOD_LABEL.get,help=INPUT_HELP['period'])
             closing=any(x<4 for x in sites)          # as in Stage 8, closure losses apply only in cities where a store closes
-            keep=st.slider('Orders kept after store closures (%)',0,100,keep0 if closing else 100,
-                           key=preset+outlook+('c' if closing else 'o')+'keep',help=INPUT_HELP['keep'])/100
-            avoid=st.slider('Closed-store cost actually saved (%)',0,100,avoid0,key=preset+outlook+'avoid',help=INPUT_HELP['avoid'])/100
+            kkey,akey=preset+outlook+('c' if closing else 'o')+'keep',preset+outlook+'avoid'
+            keep=st.slider('Orders kept after store closures (%)',0,100,key=kkey,help=INPUT_HELP['keep'],**_v(kkey,keep0 if closing else 100))/100
+            avoid=st.slider('Closed-store cost actually saved (%)',0,100,key=akey,help=INPUT_HELP['avoid'],**_v(akey,avoid0))/100
             basket=st.slider('Basket value change (%)',-40,50,key=preset+'basket',help=INPUT_HELP['basket'],**_v(preset+'basket',0))/100+1
             discount=st.slider('Extra discount per order (₹)',0,150,key=preset+'disc',help=INPUT_HELP['discount'],**_v(preset+'disc',0))
             hours=st.slider('Hours open from midnight',1,4,key=preset+'hours',help=INPUT_HELP['hours'],**_v(preset+'hours',4))
@@ -142,6 +136,9 @@ def render(df):
         return
     if view==VIEWS[3]:
         screening_panel(base,load)
+        return
+    if view==VIEWS[4]:
+        decision_panel(base,load,_saved(),describe)
         return
     l,r=st.columns(2,gap='large')
     with l:

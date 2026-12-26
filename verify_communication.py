@@ -473,8 +473,8 @@ def files():
     """Nothing in the project reads the reworded download columns except the dashboard that writes them and the checks."""
     hits = subprocess.run(['git', 'grep', '-lE', r'scenario\.csv|plan_shortlist|fee_basis|set_up', '--', '*.py', '*.ipynb', '*.toml', '*.yml', '*.json'],
                           cwd=HERE, capture_output=True, text=True).stdout.split()
-    ok(set(hits) <= {'nightowl/scenario.py', 'nightowl/views/planning.py', 'nightowl/views/simulator.py', 'verify_communication.py',
-                     'verify_financials.py', 'verify_operations.py'}, f'another file uses the downloads: {hits}')
+    ok(set(hits) <= {'nightowl/scenario.py', 'nightowl/views/planning.py', 'nightowl/views/simulator.py', 'nightowl/views/decision.py',
+                     'verify_communication.py', 'verify_financials.py', 'verify_operations.py', 'verify_simulator.py', 'verify_priority4.py'}, f'another file uses the downloads: {hits}')
 
 
 def limits():
@@ -566,8 +566,8 @@ def pages():
     for p in PAGES:
         main, full = go(nav(p), p)
         if p == 'Executive Overview':
-            for t in ('What happened', 'Why it happened', 'What free delivery changed', 'What demand was forecast', 'What to consider'):
-                ok(t in main, 'Overview tile: ' + t)
+            for t in ('What happened?', 'Why are nights losing money?', 'What did free delivery achieve?', 'What should management do?', 'What could go wrong?'):
+                ok(t in main, 'Overview question: ' + t)
         else:
             ok(f'Page summary · {VIEW[p]}' in main and all(k in main for k in ('Business question', 'Evidence', 'Implication')), p + ' page summary')
             ok(main.count('Page summary') == 1, p + ' has one summary')
@@ -576,13 +576,15 @@ def pages():
 
     # Pilot monitoring
     main, full = go(nav('Executive Overview'), 'Executive Overview')
-    table = main[main.index('Pilot monitoring'):]
+    table = full[full.index('Pilot monitoring'):]          # the full list is folded since Priority 4; three indicators stay visible
+    for v in ('at least 415 a night', 'at least 89.8%', '80.3% recorded', 'Stop and review'):
+        ok(v in main, 'visible monitoring shows ' + v)
     for v in ('439 a night', '415 a night', '95%', '89.8%', '5%', '10.2%', '75%', '56%', '80.3% recorded (reference)', 'No tested limit: agree one before launch',
               'conditional estimate', 'all others stay at plan', 'Management should reassess if'):
         ok(v in table, 'monitoring shows ' + v)
-    ok('10.3%' not in full and 'more than 10.2% of orders lost to closures' in main and main.count('rounded to the safe side') == 2, 'closure limit is rounded down')
-    ok('5 of 1,024' in main and 'not a chance of success' in main and 'Positive in 2 of 7' in main, 'counts are not chances')
-    ok('controlled 4-week pilot' in main and 'better in 6 of 7 tests' in main and 'ends ₹1.30 L worse' in main, 'pilot and downside')
+    ok('10.3%' not in full and 'more than 10.2% of orders lost to closures' in full and full.count('rounded to the safe side') == 2, 'closure limit is rounded down')
+    ok('5 of 1,024' in full and 'not a chance of success' in full and 'Positive in 2 of 7' in full, 'counts are not chances')
+    ok('Controlled 4-week pilot' in main and 'better in 6 of 7 tests' in full and 'ends ₹1.30 L worse' in full, 'pilot and downside')
 
     # Hours wording on the four filtered pages
     for p in list(PAGES)[:4]:
@@ -756,7 +758,7 @@ def snapshot(out):
         for o in ('Cautious', 'Optimistic', 'Expected'):
             shot(f'Simulator {preset} {o}', at.radio(key='sim_outlook').set_value(o))
     at.selectbox(key='sim_preset').set_value(rec).run()
-    for v in VIEWS[1:] + VIEWS[:1]:
+    for v in VIEWS[1:4] + VIEWS[:1]:          # the views both versions have; verify_priority4.py covers the fifth
         shot(f'Simulator view {v}', at.radio(key='sim_view').set_value(v))
     at.radio(key='sim_view').set_value(VIEWS[2]).run()
     at.slider(key='risk_loss').set_value(4).run()

@@ -1,3 +1,4 @@
+from contextlib import nullcontext
 import streamlit as st
 from nightowl.data import read,OUT
 from nightowl.metrics import calculate,select,drill
@@ -47,13 +48,13 @@ else:
     f=filters(df)
     band='Night' if page is overview else f['band']       # the Overview's own message is always about the night service
     headline(title,'OBSERVED   /   28 SEP – 22 NOV 2026',band)
-    if page is overview:
-        verdict(df)
-        st.divider()
-        st.subheader('Explore recorded results by city, hours and week')
     chips([('City',label('city',f['city'])),('Hours',label('band',f['band'])),('Week',label('wk',f['wk'])),
            ('Group',label('arm',f['arm']))])
     row=select(df,**f)
+    if page is overview:
+        if not row.empty:
+            overview.kpis(row.iloc[0])
+        verdict(df)
     if row.empty:
         st.info('No deliveries match this selection. Set one or more filters to All.')
         with st.sidebar:
@@ -66,7 +67,8 @@ else:
     if not key:
         key='city'
         st.caption('Single selection. Set any filter to All to compare categories.')
-    page.render(row.iloc[0],detail,key)
+    with st.expander('Explore recorded results by city, hours and week') if page is overview else nullcontext():
+        page.render(row.iloc[0],detail,key)
     with st.expander('Data table and definitions'):
         st.write('Repeat customers placed at least two orders within this selection. On time includes orders delivered '
                  'exactly at the promised minute. Night store costs include nights with zero orders and are shared '

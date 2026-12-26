@@ -18,8 +18,7 @@ def fill(text, band='Night'):
 
 # sub = one-line statement shown under the page name in the header band
 PAGES = {
-    'Executive Overview': dict(sub='Night delivery did not cover its costs over the 8 weeks studied. Recommended: a controlled 4-week pilot with '
-                                   '3 stores per city and a ₹35 delivery fee.'),
+    'Executive Overview': dict(sub='Night delivery did not cover its costs. Recommended: a controlled pilot, not a rollout.'),
     'Demand and Customer Intelligence': dict(sub='{Orders}, basket size and repeat customers by city and week.'),
     'Operational Performance': dict(sub='How long orders take against the promised time, how often they are late, and by how much.'),
     'Financial Intelligence': dict(sub='What {an_order} earns, what it costs, and the contribution left.'),
@@ -62,6 +61,9 @@ TIPS = {
     'Break-even order loss': 'Further share of orders the plan can lose before it reaches zero, at the further cost you set. Rounded down.',
     'Max extra per order': 'Further cost per order the plan can carry before it reaches zero, at the further loss you set. Rounded down.',
     'Max extra spend': 'The same limit as one amount for the whole period, for example for extra riders or support. Rounded down.',
+    'Stressed result': 'The plan’s contribution over 4 weeks with every value set on the left.',
+    'Unchanged': 'Contribution with today’s 16 stores and fees, at the same number of orders in the market.',
+    'Vs break-even': 'How far the plan’s orders are above (+) or below (−) the number needed to cover its costs.',
     'Set-ups screened': 'Every mix of 1 to 4 stores in each city, with each of 4 fee policies.',
     'Positive contribution': 'Set-ups with a contribution above zero in the expected outlook.',
     'Within usual peak': 'Set-ups where the average busiest hour stays within the busiest 5% of past store-hours in every city.',
@@ -176,7 +178,8 @@ def stress_terms(r):
 
 INPUT_HELP = {
     'view': 'Key drivers = what moves the result. Store workload = how busy stores get. Service risk = room for lost orders and '
-            'extra cost. Plan screening = every set-up checked against two rules.',
+            'extra cost. Plan screening = every set-up checked against two rules. Compare plans and risks = '
+            'downside cases, your own limits and a combined stress test.',
     'stores': 'Night stores open in this city. Today: 4.',
     'observed': 'Use the fees customers actually paid.',
     'flat': 'One delivery fee on every night order.',

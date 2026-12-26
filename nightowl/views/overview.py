@@ -2,22 +2,25 @@ import streamlit as st
 from ..ui import cards,money,callout,note,label,scope
 from ..charts import bars
 
-def render(r,detail,key):
+def kpis(r):
+    """The six cards at the top and one line that reads them, both for the selected filters."""
     count={'Night':'Night orders delivered','Day':'Day orders delivered','All':'Orders delivered, all hours'}[r.band]
     cards([(count,f'{r.orders:,.0f}'),('Sales (GMV)',money(r.gmv,0)),('Average basket',money(r.aov))])
     cards([('Average contribution per order',money(r.unit)),('Repeat customers',f'{r.repeat_rate:.2%}'),('Delivered on time',f'{r.service:.2%}')])
     costs=('after rider pay and packaging (daytime store costs are not in this data)' if r.band=='Day' else
            'after rider pay, packaging and night store costs')
     if r.cm<0:
-        callout(f'This selection lost {money(-r.cm,0)} {costs}, an average of {money(-r.unit)} per order. '
-                f'To break even at today’s volume, orders need to earn {money(-r.unit)} more on average, '
-                f'through a higher fee, lower costs or fewer night stores. Fix this before expanding.',
-                'bad','Below break-even')
+        callout(f'This selection lost {money(-r.cm,0)} {costs}: {money(-r.unit)} per order on average.','bad','Below break-even')
     else:
         more={'Day':'This is not the full daytime result.','All':'Day orders outweigh the night result here: set Hours to Night to see it.',
               'Night':'Check delivery times and repeat customers before expanding.'}[r.band]
         callout(f'This selection has a contribution of {money(r.cm,0)} {costs}, an average of {money(r.unit)} per order. {more}',
                 'good','Costs shown are covered')
+
+def render(r,detail,key):
+    if r.cm<0:
+        note(f'At today’s volume, orders need to earn {money(-r.unit)} more on average, through a higher fee, lower costs or fewer night '
+             'stores. Fix this before expanding.','To break even')
     if len(detail)>1:
         lo,hi=detail.loc[detail.unit.idxmin()],detail.loc[detail.unit.idxmax()]
         st.subheader(f'{label(key,lo[key])} loses most: {money(lo.unit)} per order on average' if lo.unit<0 else

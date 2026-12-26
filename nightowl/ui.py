@@ -26,6 +26,14 @@ def signed(x,fn=None):
     fn=fn or lakh
     return ('+' if x>0 else '')+fn(x)
 
+def kept(key,default):
+    """value= for a control: its stored value, so it always shows what the results use, even when it is drawn again after an interrupted run."""
+    return {'value':st.session_state.get(key,default)}
+
+def kept_at(key,options,default=None):
+    """The same for a list of choices: the position of the stored choice."""
+    return {'index':list(options).index(st.session_state.get(key,default or list(options)[0]))}
+
 def cards(items):
     """items: (title, value) or (title, value, tooltip). Tooltip defaults to explain.TIPS."""
     for col,item in zip(st.columns(len(items)),items):
@@ -130,10 +138,10 @@ def steps(items):
     body=''.join(f'<span><em>{i}</em><b>{html.escape(t)}</b>{html.escape(h)}</span>' for i,(t,h) in enumerate(items,1))
     st.html(f'<div class="no-steps"><b>How to use</b>{body}</div>')
 
-def table(head,rows,total=None):
-    """Small read-only HTML table. rows: lists of already-formatted strings."""
+def table(head,rows,total=None,cls=''):
+    """Small read-only HTML table. rows: lists of already-formatted strings. cls: extra style, e.g. 'plans' (rows become cards on phones)."""
     th=''.join(f'<th>{h}</th>' for h in head)
     tr=''.join('<tr>'+''.join(f'<td>{c}</td>' for c in r)+'</tr>' for r in rows)
     if total:
         tr+='<tr class="total">'+''.join(f'<td>{c}</td>' for c in total)+'</tr>'
-    st.html(f'<div style="overflow-x:auto"><table class="no-table"><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table></div>')
+    st.html(f'<div style="overflow-x:auto"><table class="no-table{" "+cls if cls else ""}"><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table></div>')

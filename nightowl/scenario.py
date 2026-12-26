@@ -24,6 +24,8 @@ from .model import CITIES, PRESETS, simulate
 STAGE8 = ROOT / 'reports' / 'scenarios' / RUNS['scenarios']
 # Dashboard outlook -> Stage 8 stress case
 CASES = {'Cautious': 'Conservative', 'Expected': 'Planning', 'Optimistic': 'Optimistic'}
+# Extra planning case, not a Stage 8 result: every assumption sits halfway between Expected and Cautious
+MODERATE = 'Moderate'
 NIGHTS = 28
 WINDOWS = {1: '00-01', 2: '00-02', 3: '00-03', 4: '00-04'}
 
@@ -61,8 +63,16 @@ def base_of(df):
 
 
 def assumptions(outlook):
-    """The Stage 8 stress case behind an outlook: demand, retention, avoidable, service, extra, transfer, response35."""
-    return config()['stress'].loc[CASES[outlook]]
+    """The assumptions behind an outlook: demand, retention, avoidable, service, extra, transfer, response35.
+
+    outlook: a dashboard outlook, 'Moderate', or the name of any Stage 8 stress case such as 'Severe'.
+    Moderate is the midpoint of the Expected and Cautious assumptions. Its results are simulated from those
+    assumptions like any other case; they are never an average of two results.
+    """
+    stress = config()['stress']
+    if outlook == MODERATE:
+        return (stress.loc[CASES['Expected']] + stress.loc[CASES['Cautious']]) / 2
+    return stress.loc[CASES.get(outlook, outlook)]
 
 
 def is_custom(fee):
@@ -114,24 +124,30 @@ def same(a, b):
 
 # ---------- Calculation ----------
 
-def factors(plan, outlook, keep=None, avoid=None, loss=0.0, cost=0.0):
+def is_changed(plan):
+    """True once a plan changes stores or fees. Service loss and extra cost apply only then, as in Stage 8."""
+    return plan['fee'] is not None or any(x < 4 for x in plan['sites'])
+
+
+def factors(plan, outlook, keep=None, avoid=None, loss=0.0, cost=0.0, replace=None):
     """Every assumption applied to a plan. Service loss and extra cost apply once stores or fees change.
 
     loss, cost: the user's own service-risk inputs, on top of what the outlook already includes. Neutral at 0.
+    replace: values that take the place of the outlook's own (never added to them), by the names returned here.
     """
     a = assumptions(outlook)
     policy, response = demand_effect(plan['fee'], outlook, plan.get('response'))
-    changed = plan['fee'] is not None or any(x < 4 for x in plan['sites'])
+    changed = is_changed(plan)
     return {'policy_factor': policy, 'price_response': response,
             'retention': float(a.retention) if keep is None else keep,
             'avoidable': float(a.avoidable) if avoid is None else avoid,
             'service_retention': (float(a.service) if changed else 1.0) * (1 - loss),
-            'extra_cost': (float(a.extra) if changed else 0.0) + cost}
+            'extra_cost': (float(a.extra) if changed else 0.0) + cost, **(replace or {})}
 
 
-def run(base, plan, outlook='Expected', volume=None, forecast=True, keep=None, avoid=None, loss=0.0, cost=0.0):
+def run(base, plan, outlook='Expected', volume=None, forecast=True, keep=None, avoid=None, loss=0.0, cost=0.0, replace=None):
     """City results. forecast=True: next 28 nights and Stage 7 city split; False: replay of the 56 recorded nights."""
-    c, f = config(), factors(plan, outlook, keep, avoid, loss, cost)
+    c, f = config(), factors(plan, outlook, keep, avoid, loss, cost, replace)
     if volume is None:
         volume = assumptions(outlook).demand if forecast else base.orders.sum()
     hours = plan['hours']
@@ -218,16 +234,22 @@ def describe_stores(sites):
     return f'{sites[0]} per city' if len(set(sites)) == 1 else ', '.join(f'{c} {n}' for c, n in zip(CITIES, sites))
 
 
+def _pc(v):
+    """Share as a percentage, with a decimal only when it needs one: 5%, 2.5%."""
+    return f'{round(100 * v, 1):g}%'
+
+
 def describe_outlook(name):
     a = assumptions(name)
-    t = [{'Cautious': 'Low demand', 'Expected': 'Expected demand', 'Optimistic': 'High demand'}[name],
+    t = [{'Cautious': 'Low demand', 'Expected': 'Expected demand', 'Optimistic': 'High demand', 'Severe': 'Low demand',
+          MODERATE: 'Demand halfway between expected and low'}[name],
          'no orders lost where a store closes' if a.retention >= 1 else
          f'{1 - a.retention:.0%} of orders lost where a store closes',
          'all of a closed store’s cost saved' if a.avoidable >= 1 else f'{a.avoidable:.0%} of a closed store’s cost saved']
     if a.service < 1:
-        t.append(f'{1 - a.service:.0%} fewer orders from slower delivery')
+        t.append(f'{_pc(1 - a.service)} fewer orders from slower delivery')
     if a.extra > 0:
-        t.append(f'₹{a.extra:.0f} extra cost per order')
+        t.append(f'₹{a.extra:.2f} extra cost per order'.replace('.00', ''))
     return ' · '.join(t)
 
 
@@ -244,7 +266,7 @@ def describe_fee(fee, outlook, response=None):
     if is_custom(fee):
         return f'Assumes {paid}, then {price:.0%} of the rest kept at ₹{fee} (your assumption).'
     if price < 1:
-        return f'Assumes {paid}, then {1 - price:.0%} fewer at ₹{fee} (planning assumption: ₹{fee} is not yet tested on customers).'
+        return f'Assumes {paid}, then {_pc(1 - price)} fewer at ₹{fee} (planning assumption: ₹{fee} is not yet tested on customers).'
     if fee == 35:
         return f'Assumes {paid} and no further loss at ₹{fee} (planning assumption: ₹{fee} is not yet tested on customers).'
     return f'Assumes {paid}. ₹{fee} is the fee used in the test.'

@@ -9,9 +9,9 @@ from .. import feasibility as F
 from .. import theme as T
 from ..charts import show
 from ..scenario import CASES,NIGHTS,RECOMMENDED,RECOMMENDED_PLAN,describe_stores,factors,plan_of,same,totals
-from ..ui import callout,cards,download,lakh,money,note,signed,table
+from ..ui import callout,cards,download,kept,kept_at,lakh,money,note,signed,table
 
-VIEWS=['Key drivers','Store workload','Service risk','Plan screening']
+VIEWS=['Key drivers','Store workload','Service risk','Plan screening','Compare plans and risks']
 BENCHMARK=('The usual peak is a benchmark from past demand, not a measured capacity. Past data cannot show whether delivery times would '
            'hold with fewer stores, so check riders, picking and store space in the pilot.')
 WORST,MID,BEST='#E08D83','#F3F5F8','#7FC4CC'      # tints of the dashboard's red–teal pair, light enough for dark text
@@ -80,8 +80,8 @@ def risk_panel(run,x,plan,outlook,applied,span):
     st.html(f'<div class="no-be"><b>Already in your result ({outlook.lower()} outlook):</b> {_included(plan,applied)}. '
             'The sliders add to this. Enter only what you expect on top, so nothing is counted twice.</div>')
     l,r=st.columns(2,gap='large')
-    loss=l.slider('Further orders lost to poor service (%)',0,20,0,key='risk_loss',help='On top of losses already in the outlook. 0 = no change.')/100
-    cost=r.slider('Further cost per order (₹)',0,20,0,key='risk_cost',help='For example extra rider pay or support. On top of costs already in the outlook. 0 = no change.')
+    loss=l.slider('Further orders lost to poor service (%)',0,20,key='risk_loss',**kept('risk_loss',0),help='On top of losses already in the outlook. 0 = no change.')/100
+    cost=r.slider('Further cost per order (₹)',0,20,key='risk_cost',**kept('risk_cost',0),help='For example extra rider pay or support. On top of costs already in the outlook. 0 = no change.')
     after=run(loss=loss,cost=cost).scenario.sum() if loss or cost else x['scenario']
     lim=F.risk_limits(x,loss,cost)
     st.subheader(('With these risks' if loss or cost else 'Before any further risk')+f' the plan {"makes" if after>=0 else "loses"} {lakh(abs(after))} over {span}')
