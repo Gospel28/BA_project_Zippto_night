@@ -2,16 +2,17 @@ import streamlit as st
 from ..ask import METRICS, answer, fmt, name
 from ..charts import bars
 from ..ui import cards, download
+from ..explain import ASK_LIMITS
 
 EXAMPLES = ['Which city has the lowest contribution per order?',
-            'Compare AOV in Mumbai and Hyderabad',
+            'Average order value: Mumbai vs Hyderabad',
             'Night orders by week in Bengaluru',
-            'On-time rate for free delivery vs control',
+            'On-time rate free delivery vs paid delivery',
             'What share of orders come at night?',
             'Rider cost per order day vs night']
-HELP = ('Ask about orders, GMV, AOV, revenue, fees, discounts, rider, packaging or store costs, contribution, '
-        'on-time and late deliveries, customers and repeat buyers. Filter by city, hour band (night or day), '
-        'week 1–8 and experiment group, or ask by city, by week, or for a ranking.')
+HELP = ('Ask about orders, sales, basket value, revenue, delivery fees, discounts, rider, packaging or '
+        'store costs, profit, on-time and late deliveries, and repeat customers. Narrow by city, night or day, '
+        'week 1–8, or free vs paid delivery. Or ask by city, by week, or for a ranking.')
 
 
 def _use(question):
@@ -35,12 +36,14 @@ def _display(table, key):
 
 
 def render(df):
-    st.caption('Plain-English questions · answers are read from the observed summary, 28 Sep – 22 Nov 2026 · '
-               'no forecasting, estimation or simulation')
-    question = st.text_input('Ask a question', key='ask_question', placeholder=EXAMPLES[0])
+    question = st.text_input('Ask a question', key='ask_question', placeholder=EXAMPLES[0],
+                             help='Type in plain English, or click an example below.')
+    st.caption('Try an example')
     cols = st.columns(3)
     for i, example in enumerate(EXAMPLES):
         cols[i % 3].button(example, key=f'ask_example_{i}', on_click=_use, args=(example,), width='stretch')
+    with st.expander('Limitations'):
+        st.markdown('\n'.join('- ' + x for x in ASK_LIMITS))
     if not question.strip():
         st.info(HELP)
         return

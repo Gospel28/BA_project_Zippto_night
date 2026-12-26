@@ -2,11 +2,15 @@ import streamlit as st
 from nightowl.data import read,OUT
 from nightowl.metrics import calculate,select,drill
 from nightowl.filters import filters
-from nightowl.ui import headline,download
+from nightowl.ui import headline,download,brand,glossary,chips,label,next_step
+from nightowl.theme import apply
+from nightowl.explain import FILTER_HELP
+from nightowl.executive import verdict
 from nightowl.views import overview,demand,operations,finance,experiment,forecast,simulator
 from nightowl.views import ask
 from nightowl.report_charts import render_report_charts
 st.set_page_config(page_title='Zippto · Night Owl',layout='wide')
+apply()
 @st.cache_data(show_spinner=False)
 def load(version):
     return calculate(read())
@@ -15,9 +19,21 @@ pages={'Executive Overview':overview,'Demand and Customer Intelligence':demand,
        'Operational Performance':operations,'Financial Intelligence':finance,
        'Experiment Analysis':experiment,'Demand Forecasting':forecast,
        'Interactive Decision Simulator':simulator,'Ask the Data':ask}
-st.sidebar.title('Night Owl')
-title=st.sidebar.radio('Workspace',list(pages))
+COLUMNS={'city':'City','band':'Hours','wk':'Week','arm':'Experiment group','orders':'Orders','gmv':'GMV (₹)',
+         'discounts':'Discounts (₹)','fees':'Delivery fees (₹)','riders':'Rider pay (₹)','ontime':'On-time orders',
+         'active':'Active customers','repeaters':'Repeat customers','fixed':'Night store costs (₹)',
+         'revenue':'Platform revenue (₹)','packaging':'Packaging (₹)','cm':'Contribution (₹)','aov':'Average basket (₹)',
+         'unit':'Contribution per order (₹)','service':'On-time share','repeat_rate':'Repeat-customer share'}
+with st.sidebar:
+    brand()
+title=st.sidebar.radio('Navigate',list(pages),key='nav')
 page=pages[title]
+if st.session_state.get('_shown')!=title:          # page changed: open it at the top, not where the last page was scrolled
+    st.session_state['_shown']=title
+    with st.sidebar:
+        st.iframe('<script>/*'+title+'*/const d=window.parent.document;'
+                        '[d.querySelector("[data-testid=stMain]"),d.querySelector("[data-testid=stAppViewContainer]"),'
+                        'd.querySelector("section.main"),d.scrollingElement].forEach(e=>e&&e.scrollTo&&e.scrollTo(0,0));</script>',height=1)
 if not OUT.exists():
     st.error('Build the local summary with uv run python -m nightowl.build')
     st.stop()
@@ -28,20 +44,33 @@ if page in (forecast,experiment,simulator,ask):
 else:
     f=filters(df)
     headline(title,'OBSERVED   /   28 SEP – 22 NOV 2026')
-    st.caption(f"{df.source.iloc[0]} · {f['city']} · {f['band']} · Week {f['wk'] or 'All'} · {f['arm']}")
+    if page is overview:
+        verdict(df)
+        st.divider()
+        st.subheader('Explore by city, hours and week')
+    chips([('City',label('city',f['city'])),('Hours',label('band',f['band'])),('Week',label('wk',f['wk'])),
+           ('Group',label('arm',f['arm']))])
     row=select(df,**f)
     if row.empty:
-        st.info('No matching deliveries. Broaden the selection.')
+        st.info('No deliveries match this selection. Set one or more filters to All.')
+        with st.sidebar:
+            glossary()
         st.stop()
     choices=[k for k,v in f.items() if v in ('All',0)]
-    key=st.sidebar.selectbox('Break down by',choices,format_func={'city':'City','wk':'Week','arm':'Experiment group','band':'Hour band'}.get) if choices else None
+    key=st.sidebar.selectbox('Compare by',choices,format_func={'city':'City','wk':'Week','arm':'Experiment group','band':'Hours'}.get,
+                             help=FILTER_HELP['breakdown']) if choices else None
     detail=drill(df,f,key) if key else row
     if not key:
         key='city'
-        st.caption('Single selection · select All in a filter to compare categories.')
+        st.caption('Single selection. Set any filter to All to compare categories.')
     page.render(row.iloc[0],detail,key)
-    with st.expander('Selection details and definitions'):
-        st.write('Repeat buyers placed at least two deliveries within this selection. On time includes equality with the promised minutes. Night store costs include zero-order nights and are allocated to groups by city-week night order share.')
-        st.dataframe(detail.round(4),hide_index=True)
+    with st.expander('Data table and definitions'):
+        st.write('Repeat customers placed at least two orders within this selection. On time includes orders delivered '
+                 'exactly at the promised minute. Night store costs include nights with zero orders and are shared '
+                 'between experiment groups by each group’s share of night orders in that city and week.')
+        st.dataframe(detail.round(4).rename(columns=COLUMNS),hide_index=True)
     download(row,'night_owl_summary')
 render_report_charts(title)
+next_step(title)
+with st.sidebar:
+    glossary()

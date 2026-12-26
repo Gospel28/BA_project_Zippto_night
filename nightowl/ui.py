@@ -1,4 +1,7 @@
+import html
 import streamlit as st
+from .explain import PAGES, TIPS, GLOSSARY, NEXT
+from .theme import KIND
 
 def money(x,d=2):
     a,*b=f'{abs(x):.{d}f}'.split('.')
@@ -9,13 +12,117 @@ def money(x,d=2):
         a=a[:-2]
     return ('−' if x<0 else '')+'₹'+','.join(parts)+('.'+b[0] if b else '')
 
-def cards(items):
-    for col,(title,value) in zip(st.columns(len(items)),items):
-        col.metric(title,value,border=True)
+def lakh(x):
+    """Compact Indian currency for headlines: ₹6.32 L, ₹1.46 Cr. Below ₹1 lakh shows the full amount."""
+    v=abs(x)
+    s='−' if x<0 else ''
+    if v>=1e7:
+        return f'{s}₹{v/1e7:,.2f} Cr'
+    if v>=1e5:
+        return f'{s}₹{v/1e5:,.2f} L'
+    return money(x,0)
 
-def download(df,name):
-    st.download_button('Download summary ↓',df.to_csv(index=False).encode('utf-8-sig'),name+'.csv','text/csv')
+def signed(x,fn=None):
+    fn=fn or lakh
+    return ('+' if x>0 else '')+fn(x)
+
+def cards(items):
+    """items: (title, value) or (title, value, tooltip). Tooltip defaults to explain.TIPS."""
+    for col,item in zip(st.columns(len(items)),items):
+        title,value,*tip=item
+        col.metric(title,value,help=tip[0] if tip else TIPS.get(title),border=True)
+
+def download(df,name,label='Download this data (CSV)'):
+    st.download_button(label,df.to_csv(index=False).encode('utf-8-sig'),name+'.csv','text/csv')
+
+def badge(kind):
+    fg,bg,_=KIND[kind]
+    return f'<span class="no-badge" style="color:{fg};background:{bg}"><i style="background:{fg}"></i>{kind}</span>'
 
 def headline(title,detail):
-    st.caption('ZIPPTO   /   NIGHT OWL     •     '+detail)
-    st.title(title)
+    """Page header band: data-type badge and period, page name, one-line statement."""
+    kind='Simulated' if 'SCENARIO' in detail else 'Forecast' if 'FORECAST' in detail else 'Actual'
+    with st.container(key='no_header'):
+        st.html(f'<div class="no-eyebrow">Zippto · Night Owl {badge(kind)}<span>{html.escape(KIND[kind][2])}</span></div>')
+        st.title(title)
+        sub=PAGES.get(title,{}).get('sub')
+        if sub:
+            st.html(f'<div class="no-sub">{html.escape(sub)}</div>')
+
+def intro(page):
+    """Kept for compatibility: the statement now sits inside the header band."""
+    return
+
+def _go(page):
+    def f():
+        st.session_state['nav']=page
+    return f
+
+def next_step(page):
+    """Card at the end of a page that opens the next page in the story."""
+    if page not in NEXT:
+        return
+    target,why=NEXT[page]
+    with st.container(key='no_next'):
+        st.html(f'<div class="no-next"><small>Next step</small><b>{html.escape(why)}</b></div>')
+        st.button(f'Open {target}  →',key='next_step',on_click=_go(target))
+
+def note(text,label='What this shows'):
+    """Short interpretation under a chart. text may contain <b> tags; pass trusted strings only."""
+    st.html(f'<div class="no-note"><b class="lbl">{label}:</b>{text}</div>')
+
+def callout(text,tone='info',title=None):
+    t=f'<span class="t">{title}</span>' if title else ''
+    st.html(f'<div class="no-call {tone}">{t}{text}</div>')
+
+def section(text):
+    st.html(f'<div class="no-section">{html.escape(text)}</div>')
+
+def tiles(items):
+    """Answer tiles: (question, answer, sentence, footnote, tone) with tone in good/warn/bad/info."""
+    body=''.join(f'<div class="no-tile {tone}"><div class="q">{q}</div><div class="a">{a}</div>'
+                 f'<div class="s">{s}</div><div class="f">{f}</div></div>' for q,a,s,f,tone in items)
+    st.html(f'<div class="no-tiles">{body}</div>')
+
+def chips(pairs):
+    """Read-only summary of the active filters. Plain text, so it never looks clickable."""
+    body=' · '.join(html.escape(str(v)) for _,v in pairs)
+    st.html(f'<div class="no-showing"><b>Showing</b>{body}<span>Change in the sidebar filters</span></div>')
+
+def brand():
+    st.html('<div class="no-brand"><div class="n">Night Owl</div>'
+            '<div class="s">Zippto night delivery · decision intelligence</div></div>')
+
+def glossary():
+    with st.expander('Glossary'):
+        st.markdown('\n'.join(f'**{k}** — {v}  ' for k,v in GLOSSARY))
+
+ARM_LABEL={'All':'Both groups','control':'Paid delivery (control)','free_delivery':'Free delivery'}
+BAND_LABEL={'Night':'Night (00–04)','Day':'Day (04–24)','All':'All hours'}
+
+def label(key,v):
+    """Display name for a filter value. Display only; data values are unchanged."""
+    if key=='wk':
+        return 'All weeks' if not v else f'Week {int(v)}'
+    if key=='arm':
+        return ARM_LABEL.get(v,v)
+    if key=='band':
+        return BAND_LABEL.get(v,v)
+    return 'All four cities' if v=='All' else str(v)
+
+def scope(r):
+    """Plain-English description of the selected row, used to keep interpretations in step with filters."""
+    return ', '.join(label(k,r[k]) for k in ('city','band','wk','arm'))
+
+def steps(items):
+    """One-line how-to strip: (title, short hint)."""
+    body=''.join(f'<span><em>{i}</em><b>{html.escape(t)}</b>{html.escape(h)}</span>' for i,(t,h) in enumerate(items,1))
+    st.html(f'<div class="no-steps"><b>How to use</b>{body}</div>')
+
+def table(head,rows,total=None):
+    """Small read-only HTML table. rows: lists of already-formatted strings."""
+    th=''.join(f'<th>{h}</th>' for h in head)
+    tr=''.join('<tr>'+''.join(f'<td>{c}</td>' for c in r)+'</tr>' for r in rows)
+    if total:
+        tr+='<tr class="total">'+''.join(f'<td>{c}</td>' for c in total)+'</tr>'
+    st.html(f'<table class="no-table"><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table>')

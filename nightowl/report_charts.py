@@ -86,15 +86,15 @@ def render_report_charts(page_title):
 
     st.divider()
 
-    st.subheader("Analytical Deep Dive")
+    st.subheader("Supporting analysis")
 
     st.caption(
-        f"{len(charts)} interactive visualisations "
-        "from the original analytical run."
+        f"{len(charts)} interactive charts from the validated study "
+        "(recorded results). Choose a chart, then hover for exact values."
     )
 
     selected_chart = st.selectbox(
-        "Select visualisation",
+        "Choose a chart",
         options=charts,
         format_func=lambda x: (
             x.stem[3:].replace("_", " ").title()
@@ -117,7 +117,7 @@ def render_report_charts(page_title):
         )
 
         st.download_button(
-            "Download interactive chart",
+            "Download this chart (HTML)",
             data=html,
             file_name=selected_chart.name,
             mime="text/html",
