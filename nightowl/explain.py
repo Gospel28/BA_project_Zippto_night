@@ -2,28 +2,40 @@
 
 Text only. No numbers are calculated here; validated figures are read on each page.
 Style: short, scannable, no abbreviations a business reader would have to look up.
+{Orders}, {orders} and {an_order} follow the Hours filter, so night wording never appears over daytime figures.
 """
+
+HOURS_WORDS = {
+    'Night': dict(Orders='Night orders', orders='night orders', an_order='an average night order'),
+    'Day': dict(Orders='Day orders', orders='day orders', an_order='an average day order'),
+    'All': dict(Orders='Orders at all hours', orders='orders', an_order='an average order'),
+}
+
+
+def fill(text, band='Night'):
+    """Put the words for the selected hours into a text."""
+    return text.format(**HOURS_WORDS[band])
 
 # sub = one-line statement shown under the page name in the header band
 PAGES = {
-    'Executive Overview': dict(sub='Night delivery lost money over the 8 weeks studied. Recommended: a 4-week pilot with '
+    'Executive Overview': dict(sub='Night delivery did not cover its costs over the 8 weeks studied. Recommended: a controlled 4-week pilot with '
                                    '3 stores per city and a ₹35 delivery fee.'),
-    'Demand and Customer Intelligence': dict(sub='Night orders, basket size and repeat customers by city and week.'),
+    'Demand and Customer Intelligence': dict(sub='{Orders}, basket size and repeat customers by city and week.'),
     'Operational Performance': dict(sub='How long orders take against the promised time, how often they are late, and by how much.'),
-    'Financial Intelligence': dict(sub='How each order’s revenue turns into profit or loss.'),
-    'Experiment Analysis': dict(sub='Free vs paid delivery, tested on 42,000 customers chosen at random.'),
-    'Demand Forecasting': dict(sub='Night orders expected over the next 4 weeks, with a low and high case.'),
+    'Financial Intelligence': dict(sub='What {an_order} earns, what it costs, and the contribution left.'),
+    'Experiment Analysis': dict(sub='Free vs paid delivery at night, tested on 42,000 customers split at random.'),
+    'Demand Forecasting': dict(sub='Night orders forecast for 23 Nov – 20 Dec 2026, from orders recorded up to 22 Nov.'),
     'Interactive Decision Simulator': dict(sub='Test fees, store numbers and costs before committing.'),
     'Ask the Data': dict(sub='Quick answers from recorded results.'),
 }
 
 # "Next step" card at the end of each page: (page to open, why)
 NEXT = {
-    'Executive Overview': ('Financial Intelligence', 'See where each order loses money'),
-    'Demand and Customer Intelligence': ('Operational Performance', 'Check whether night orders arrive on time'),
-    'Operational Performance': ('Financial Intelligence', 'See what the night service costs'),
-    'Financial Intelligence': ('Experiment Analysis', 'See whether free delivery paid for itself'),
-    'Experiment Analysis': ('Demand Forecasting', 'See how many orders to expect next'),
+    'Executive Overview': ('Financial Intelligence', 'See what each night order earns and costs'),
+    'Demand and Customer Intelligence': ('Operational Performance', 'Check whether {orders} arrive on time'),
+    'Operational Performance': ('Financial Intelligence', 'See what {orders} earn and cost'),
+    'Financial Intelligence': ('Experiment Analysis', 'See whether free delivery at night paid for itself'),
+    'Experiment Analysis': ('Demand Forecasting', 'See what night demand was forecast'),
     'Demand Forecasting': ('Interactive Decision Simulator', 'Test the recommended plan against this demand'),
     'Interactive Decision Simulator': ('Executive Overview', 'Back to the recommendation'),
     'Ask the Data': ('Executive Overview', 'Back to the recommendation'),
@@ -31,7 +43,9 @@ NEXT = {
 
 # KPI tooltips, keyed by the card title shown on screen
 TIPS = {
-    'Night orders delivered': 'Orders delivered in the selected cities, hours, weeks and group.',
+    'Night orders delivered': 'Orders delivered between midnight and 4 am in the selected cities, weeks and group.',
+    'Day orders delivered': 'Orders delivered between 4 am and midnight in the selected cities, weeks and group.',
+    'Orders delivered, all hours': 'Day and night orders in the selected cities, weeks and group.',
     'Sales (GMV)': 'Total value of goods bought, before discounts.',
     'Average basket': 'Average value of goods in one order.',
     'Average basket value': 'Average value of goods in one order.',
@@ -58,20 +72,16 @@ TIPS = {
                                             'and daytime store costs are not included.',
     'Customers in the test': 'Customers split at random between paid delivery and free delivery.',
     'Extra orders per customer': 'How many more orders free-delivery customers placed than paid-delivery customers.',
-    'Profit change per customer': 'Free-delivery profit per customer minus paid-delivery profit per customer, '
-                                  'before store costs.',
-    'Lower': 'Low-demand planning case for the next 28 nights.',
-    'Central': 'Expected demand for the next 28 nights.',
-    'Upper': 'High-demand planning case for the next 28 nights.',
-    'Expected deliveries per night': 'Selected 28-night case ÷ 28.',
-    'Today (baseline)': 'Profit if nothing changes: 16 stores, current fees, same demand.',
-    'Your scenario': 'Simulated profit with your chosen settings.',
-    'Change vs today': 'Your scenario minus today. Positive = better.',
+    'Contribution change per customer': 'Free-delivery contribution per customer minus paid-delivery contribution per customer, '
+                                        'over 56 nights, before store costs.',
+    'Low demand': 'Low-demand planning case for the 28 nights from 23 Nov to 20 Dec 2026.',
+    'Expected demand': 'Expected orders for the 28 nights from 23 Nov to 20 Dec 2026.',
+    'High demand': 'High-demand planning case for the 28 nights from 23 Nov to 20 Dec 2026.',
     'Orders in scenario': 'Orders after your demand, hours and store settings.',
     'Break-even orders': 'Orders needed to cover all night store costs.',
     'Orders needed per store-hour': 'Break-even orders ÷ nights ÷ open stores ÷ open hours.',
-    'Today': 'Profit if nothing changes: 16 stores, current fees, same demand and nights.',
-    'Scenario': 'Simulated profit with your settings.',
+    'Today': 'Contribution if nothing changes: 16 stores, current fees, same demand and nights.',
+    'Your plan': 'Simulated contribution with your settings, after rider pay, packaging and night store costs. Company overheads are not included.',
     'Change': 'Your plan minus today, both in the same outlook. Positive = better.',
     # Ask the Data metric labels
     'Delivered orders': 'Orders delivered in the selection.',
@@ -105,7 +115,7 @@ PRESET_HELP = {
     'Observed policy': '4 stores in every city. Fees as customers actually paid.',
     'Universal free delivery': '4 stores in every city. No customer pays a delivery fee.',
     'Universal paid delivery': '4 stores in every city. Every customer pays ₹25, the fee tested on customers.',
-    '3333 stores with ₹35 fee': '3 stores in every city (12 in total). Every customer pays ₹35.',
+    '3333 stores with ₹35 fee': 'Bengaluru, Gurugram, Hyderabad and Mumbai keep 3 stores each (12 in total). Every customer pays ₹35.',
     '3223 stores with ₹35 fee': 'Bengaluru 3 · Gurugram 2 · Hyderabad 2 · Mumbai 3. Higher projected contribution, but busier stores.',
 }
 
@@ -115,6 +125,28 @@ SIM_STEPS = [
     ('Move stores or fee', 'They change the result most'),
     ('Read the verdict', 'Right-hand panel updates live'),
 ]
+
+# Simulator guide: (setting, what it means, what it trades off)
+SIM_GUIDE = [
+    ('Starting plan', 'A ready-made mix of stores and fee. Load one, then change it.', 'None: it only fills in the settings.'),
+    ('Night stores per city', 'Stores kept open from midnight. Today every city has 4.',
+     'Fewer stores cut cost, but lose some orders and make the rest busier.'),
+    ('Delivery fee', 'What each customer pays per order. ₹25 was tested; ₹35 is a planning assumption.',
+     'A higher fee earns more per order, but fewer customers may order.'),
+    ('Orders kept after closures (retention)', 'Share of a city’s orders that stay when a store there closes.',
+     'If too few stay, the saving from closing the store is lost.'),
+    ('Closed-store cost saved (avoidability)', 'Share of a closed store’s cost that Zippto really stops paying.',
+     'Rent or contracts may continue, so confirm it with finance.'),
+    ('Service risk', 'Orders lost and costs added if delivery gets worse. Set it under “Look closer”.',
+     'Slower delivery can cancel out what the plan gains.'),
+    ('Break-even', 'Orders at which contribution is exactly zero.', 'The closer the plan is to it, the less can go wrong.'),
+    ('Store workload', 'Orders per open store per hour, against the busiest 5% of past hours.',
+     'Past workload is a benchmark, not proof of what a store can handle.'),
+]
+
+# Names of the stress tests on screen (keys as in the Stage 8 files)
+STRESS_NAME = {'Conservative': 'Cautious', 'Planning': 'Expected', 'Demand stress': 'Weak demand', 'Service stress': 'Poor service',
+               'No fixed savings': 'No store savings'}
 
 # Stage 8 decision recommendation (docs/Zippto_Stage_8_Scenario_Simulation.md), ₹35 fee
 STAGE8_RANK = {
@@ -157,10 +189,9 @@ INPUT_HELP = {
     'response': 'Of the orders left once everyone pays for delivery, the share that stays at this fee. 90% = 1 in 10 is lost. '
                 'The same share is used in all three outlooks.',
     'outlook': 'Cautious, Expected or Optimistic: sets demand, how customers react to fees and closures, and cost risks.',
-    'period': 'Next 4 weeks uses the demand forecast. Last 8 weeks replays recorded demand.',
+    'period': 'Forecast period uses the demand forecast for 28 nights. Recorded period replays the 56 nights of the study.',
     'hours': 'Hours open from midnight. 4 = midnight to 4 am. Shorter hours keep the share of orders recorded in those hours.',
     'avoid': 'Share of a closed store’s cost actually saved. 100% = all of it.',
-    'horizon': 'Observed = 56 recorded nights. Lower / Central / Upper = 28-night forecast.',
 }
 
 ASK_LIMITS = [
@@ -168,7 +199,7 @@ ASK_LIMITS = [
     'Answers recorded results only (28 Sep – 22 Nov 2026): no forecasts and no what-ifs. '
     'Use Demand Forecasting or the Simulator for those.',
     'One city, week, hour band or customer group at a time, or a comparison across one of them.',
-    'Planned for a later stage: a conversational assistant for free-form, follow-up questions.',
+    'It does not explain causes or recommend actions, and it does not remember earlier questions.',
 ]
 
 GLOSSARY = [
@@ -183,8 +214,11 @@ GLOSSARY = [
     ('Paid delivery (control)', 'Test customers who paid the usual fee.'),
     ('Free delivery (test)', 'Test customers who paid no fee.'),
     ('Lift', 'Change versus the paid-delivery group.'),
-    ('Likely range', 'Where the true effect almost certainly lies (95%).'),
-    ('Planning range', 'Low / expected / high demand. Estimates, not guarantees.'),
+    ('Likely range (95%)', 'Values that fit the data well. Built so that about 19 in 20 such ranges contain the true value.'),
+    ('Reliable difference', 'Larger than chance alone would usually produce. Strong evidence, not proof.'),
+    ('Planning range', 'Low / expected / high demand. Estimates, not limits.'),
+    ('Orders kept (retention)', 'Share of orders that stay after a store closes or a fee changes.'),
+    ('Closed-store cost saved (avoidability)', 'Share of a closed store’s nightly cost that Zippto really stops paying.'),
     ('Usual peak (P95)', 'Orders per store-hour exceeded in only about 5% of past store-hours. A benchmark, not a measured capacity.'),
     ('Actual · Forecast · Simulated', 'Recorded · projected · what-if.'),
 ]

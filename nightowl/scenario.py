@@ -212,6 +212,12 @@ def limits(x, plan, base):
 
 # ---------- Plain-language descriptions, built from the figures above ----------
 
+def describe_stores(sites):
+    """Store numbers with city names: '3 per city', or 'Bengaluru 3, Gurugram 2, Hyderabad 2, Mumbai 3'."""
+    sites = [int(n) for n in sites]
+    return f'{sites[0]} per city' if len(set(sites)) == 1 else ', '.join(f'{c} {n}' for c, n in zip(CITIES, sites))
+
+
 def describe_outlook(name):
     a = assumptions(name)
     t = [{'Cautious': 'Low demand', 'Expected': 'Expected demand', 'Optimistic': 'High demand'}[name],
@@ -251,5 +257,5 @@ def fee_basis(fee):
     if is_custom(fee):
         return 'User assumption, not validated'
     if fee == 35:
-        return 'Stage 8 planning assumption, not tested on customers'
-    return 'Observed in the delivery-fee test, carried over using a Stage 8 planning assumption'
+        return 'Planning assumption, not tested on customers'
+    return 'Observed in the delivery-fee test, carried over using a planning assumption'

@@ -102,9 +102,11 @@ def _compare(r,detail,key):
     else:
         callout(f'{span} A gap of {x["gap"]:.1f} points is within what chance alone can produce, so this data does not single out '
                 f'any {ONE[by]} as better or worse.','info',f'No reliable difference between {MANY[by]}')
+    st.caption('Dots show the recorded share and lines its likely range. A difference is called reliable when chance alone would produce one '
+               'this large less than 1 time in 20.')
     p='below 0.001' if x['p']<.001 else f'{x["p"]:.2f}' if x['p']>=.01 else f'{x["p"]:.3f}'
-    st.caption(f'Dots show the recorded share; lines show its likely range (95%). Chi-square test of equal shares: p = {p}; '
-               'below 0.05 counts as a reliable difference.'.replace('p = below','p is below'))
+    with st.expander('Statistical test'):
+        st.markdown(f'Chi-square test of equal on-time shares: p = {p}. Below 0.05 counts as reliable. Lines are 95% intervals.'.replace('p = below','p is below'))
     download(d.assign(on_time_pct=100*d.share,likely_low_pct=100*d.low,likely_high_pct=100*d.high).drop(columns=['share','low','high']),
              'on_time_by_'+by,'Download this comparison (CSV)')
 
@@ -116,5 +118,7 @@ def _busy(r):
           [[LOAD[k],f'{v.orders:,}',f'{1-v.late/v.orders:.1%}',f'{v.average:.1f} min',f'{v.late_minutes/v.late:.1f} min'] for k,v in d.iterrows()])
     note('This covers only workloads already recorded, with today’s 16 stores and riders. It does not show that delivery times would hold '
          'with fewer, busier stores: that needs a pilot.','What it does not show')
-    st.caption(f'Night orders, {label("city",r.city)}, all 8 weeks. Usual peak = the busiest 5% of past store-hours in each city. '
-               f'Chi-square test: p = {x["p"]:.2f}.')
+    st.caption(f'Night orders, {"all four cities" if r.city=="All" else r.city}, all 8 weeks and both customer groups, whatever the week and group filters. '
+               'Usual peak = the busiest 5% of past store-hours in each city.')
+    with st.expander('Statistical test for workload'):
+        st.markdown(f'Chi-square test of equal on-time shares across the three workloads: p = {x["p"]:.2f}. Below 0.05 counts as reliable.')

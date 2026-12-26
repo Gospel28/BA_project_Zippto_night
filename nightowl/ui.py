@@ -1,6 +1,6 @@
 import html
 import streamlit as st
-from .explain import PAGES, TIPS, GLOSSARY, NEXT
+from .explain import PAGES, TIPS, GLOSSARY, NEXT, fill
 from .theme import KIND
 
 def money(x,d=2):
@@ -39,15 +39,15 @@ def badge(kind):
     fg,bg,_=KIND[kind]
     return f'<span class="no-badge" style="color:{fg};background:{bg}"><i style="background:{fg}"></i>{kind}</span>'
 
-def headline(title,detail):
-    """Page header band: data-type badge and period, page name, one-line statement."""
+def headline(title,detail,band='Night'):
+    """Page header band: data-type badge and period, page name, one-line statement in the words of the selected hours."""
     kind='Simulated' if 'SCENARIO' in detail else 'Forecast' if 'FORECAST' in detail else 'Actual'
     with st.container(key='no_header'):
         st.html(f'<div class="no-eyebrow">Zippto · Night Owl {badge(kind)}<span>{html.escape(KIND[kind][2])}</span></div>')
         st.title(title)
         sub=PAGES.get(title,{}).get('sub')
         if sub:
-            st.html(f'<div class="no-sub">{html.escape(sub)}</div>')
+            st.html(f'<div class="no-sub">{html.escape(fill(sub,band))}</div>')
 
 def intro(page):
     """Kept for compatibility: the statement now sits inside the header band."""
@@ -58,13 +58,24 @@ def _go(page):
         st.session_state['nav']=page
     return f
 
-def next_step(page):
+def summary(label,question,evidence,implication):
+    """Closing summary of a page: business question, evidence and what it implies."""
+    body=''.join(f'<div><b>{k}</b>{html.escape(v)}</div>' for k,v in
+                 (('Business question',question),('Evidence',evidence),('Implication',implication)))
+    st.html(f'<div class="no-sum"><small>Page summary · {html.escape(label)}</small><div class="row">{body}</div></div>')
+
+def sources(items):
+    """Technical names, study files and run numbers, kept out of the main text."""
+    with st.expander('Sources and technical details'):
+        st.markdown('\n'.join('- '+x for x in items))
+
+def next_step(page,band='Night'):
     """Card at the end of a page that opens the next page in the story."""
     if page not in NEXT:
         return
     target,why=NEXT[page]
     with st.container(key='no_next'):
-        st.html(f'<div class="no-next"><small>Next step</small><b>{html.escape(why)}</b></div>')
+        st.html(f'<div class="no-next"><small>Next step</small><b>{html.escape(fill(why,band))}</b></div>')
         st.button(f'Open {target}  →',key='next_step',on_click=_go(target))
 
 def note(text,label='What this shows'):

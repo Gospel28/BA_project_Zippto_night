@@ -8,7 +8,7 @@ import streamlit as st
 from .. import feasibility as F
 from .. import theme as T
 from ..charts import show
-from ..scenario import CASES,NIGHTS,RECOMMENDED,RECOMMENDED_PLAN,factors,plan_of,same,totals
+from ..scenario import CASES,NIGHTS,RECOMMENDED,RECOMMENDED_PLAN,describe_stores,factors,plan_of,same,totals
 from ..ui import callout,cards,download,lakh,money,note,signed,table
 
 VIEWS=['Key drivers','Store workload','Service risk','Plan screening']
@@ -127,7 +127,7 @@ def screened(base):
     return F.screen(base)
 
 def _set_up(r):
-    return f'{r.stores} stores ({F.store_code(r.sites)}) · {F.FEE_NAME[r.fee]}'
+    return f'{r.stores} stores ({describe_stores(r.sites)}) · {F.FEE_NAME[r.fee]}'
 
 def _is_recommended(r):
     return same(plan_of(RECOMMENDED,r.sites,r.fee),RECOMMENDED_PLAN)
@@ -151,7 +151,7 @@ def screening_panel(base,open_plan):
     if good.empty:
         callout('No set-up passes both checks.','bad','Nothing qualifies')
     else:
-        _qualifying(good,open_plan)
+        _qualifying(good,open_plan,d)
     st.subheader(f'{len(d)-len(good):,} set-ups rejected')
     why=d[~d.passes].result.value_counts()
     pick=st.selectbox('Reason',['All reasons',*why.index],format_func=lambda k:f'{k} · {why.sum() if k=="All reasons" else why[k]:,}',key='screen_reason')
@@ -161,7 +161,7 @@ def screening_panel(base,open_plan):
         'Why rejected':[_why_not(r) for r in bad.itertuples()]}),hide_index=True,height=300)
     note('Many rejected set-ups project more money than those that pass, because closing stores saves cost. They were rejected because the '
          'remaining stores would be busier than their usual peak. '+BENCHMARK,'Why higher figures were rejected')
-    st.caption(f'Simulated, next {NIGHTS} nights. Screened: 1 to 4 stores in each of 4 cities (256 mixes) × 4 fee policies: today’s fees, free delivery, ₹25 and ₹35. '
+    st.caption(f'Simulated, {NIGHTS} nights at forecast demand (23 Nov – 20 Dec 2026). Screened: 1 to 4 stores in each of 4 cities (256 mixes) × 4 fee policies: today’s fees, free delivery, ₹25 and ₹35. '
                'Other fees are left out because there is no evidence on how customers would react. The model loses the same share of a city’s orders '
                'whether one store closes or three, so results for 1 or 2 stores per city are likely too favourable. B, G, H, M = Bengaluru, Gurugram, Hyderabad, Mumbai.')
     download(pd.DataFrame({'stores':[F.store_code(x) for x in d.sites],'total_stores':d.stores,'fee':[F.FEE_NAME[f] for f in d.fee],
@@ -187,11 +187,11 @@ def _map(d):
     show(fig,height=400,legend=True)
     note('Each dot is one set-up. Only the top-left area passes: above zero and left of the usual peak. Hover for details.','How to read it')
 
-def _qualifying(good,open_plan):
+def _qualifying(good,open_plan,d):
     st.subheader('Why these plans qualify')
     rows=[]
     for r in good.itertuples():
-        rows.append([('★ ' if _is_recommended(r) else '')+f'<b>{r.stores} stores</b><br><small>{F.store_code(r.sites)} · {F.FEE_NAME[r.fee]}</small>',
+        rows.append([('★ ' if _is_recommended(r) else '')+f'<b>{r.stores} stores</b><br><small>{describe_stores(r.sites)} · {F.FEE_NAME[r.fee]}</small>',
                      f'<div style="min-width:200px">{lakh(r.earned)} earned from {r.orders:,.0f} orders covers {lakh(r.store_costs)} of store costs. '
                      f'Orders are {r.orders/r.break_even-1:.1%} above break-even.</div>',
                      f'<div style="text-align:left;min-width:170px">{r.tight_city} is busiest: {r.tight_busiest:.1f} orders an hour per store, usual peak {r.tight_peak:.1f}</div>',
@@ -208,7 +208,7 @@ def _qualifying(good,open_plan):
         t.append(('All' if busy.all() else f'{busy.sum()}')+' would go above the usual peak in at least one city if demand is high.')
     if (good.fee==35).all():
         t.append('All use the ₹35 fee, which has not been tested on customers.')
-    t.append('Passing the checks makes a plan worth piloting, not proven.')
+    t.append(f'{len(good)} of {len(d):,} is a count of set-ups, not a chance of success. Passing the checks makes a plan worth piloting, not proven.')
     callout(' '.join(t),'warn','What still could go wrong')
     l,r=st.columns([2,1],vertical_alignment='bottom')
     i=l.selectbox('Plan to open',range(len(good)),format_func=lambda k:_set_up(good.iloc[k]),key='screen_pick')

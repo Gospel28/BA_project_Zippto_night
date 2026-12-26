@@ -3,7 +3,8 @@ from ..ui import cards,money,callout,note,label,scope
 from ..charts import bars
 
 def render(r,detail,key):
-    cards([('Night orders delivered',f'{r.orders:,.0f}'),('Sales (GMV)',money(r.gmv,0)),('Average basket',money(r.aov))])
+    count={'Night':'Night orders delivered','Day':'Day orders delivered','All':'Orders delivered, all hours'}[r.band]
+    cards([(count,f'{r.orders:,.0f}'),('Sales (GMV)',money(r.gmv,0)),('Average basket',money(r.aov))])
     cards([('Average contribution per order',money(r.unit)),('Repeat customers',f'{r.repeat_rate:.2%}'),('Delivered on time',f'{r.service:.2%}')])
     costs=('after rider pay and packaging (daytime store costs are not in this data)' if r.band=='Day' else
            'after rider pay, packaging and night store costs')
@@ -13,8 +14,10 @@ def render(r,detail,key):
                 f'through a higher fee, lower costs or fewer night stores. Fix this before expanding.',
                 'bad','Below break-even')
     else:
-        callout(f'This selection made {money(r.cm,0)} {costs}, an average of {money(r.unit)} per order. '
-                f'Check delivery times and repeat customers before expanding.','good','Costs shown are covered')
+        more={'Day':'This is not the full daytime result.','All':'Day orders outweigh the night result here: set Hours to Night to see it.',
+              'Night':'Check delivery times and repeat customers before expanding.'}[r.band]
+        callout(f'This selection has a contribution of {money(r.cm,0)} {costs}, an average of {money(r.unit)} per order. {more}',
+                'good','Costs shown are covered')
     if len(detail)>1:
         lo,hi=detail.loc[detail.unit.idxmin()],detail.loc[detail.unit.idxmax()]
         st.subheader(f'{label(key,lo[key])} loses most: {money(lo.unit)} per order on average' if lo.unit<0 else
@@ -25,6 +28,8 @@ def render(r,detail,key):
     if len(detail)>1:
         note(f'<b>{label(key,lo[key])}</b> is weakest at {money(lo.unit)} per order; '
              f'<b>{label(key,hi[key])}</b> is strongest at {money(hi.unit)}. '
-             f'Red = negative on average; navy = positive on average. Night store costs are included; daytime store costs are not in this data.')
+             'Red = negative on average; navy = positive on average. '
+             +{'Night':'Night store costs are included.','Day':'Day orders carry no night store costs, and daytime store costs are not in this data.',
+               'All':'Night store costs are included; daytime store costs are not in this data.'}[r.band])
     else:
         note(f'{scope(r)}: {money(r.unit)} per order on average. Set a filter to All to compare categories.')

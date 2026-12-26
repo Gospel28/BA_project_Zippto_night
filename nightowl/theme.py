@@ -56,7 +56,7 @@ h2, h3 {{ color:var(--no-navy); font-weight:650 !important; letter-spacing:-0.01
 /* KPI cards (st.metric with border=True) */
 [data-testid="stMetric"] {{ background:#fff; border-radius:12px; padding:14px 16px 12px;
   box-shadow:0 1px 2px rgba(15,27,45,.05); }}
-[data-testid="stMetricLabel"] p {{ font-size:.74rem; font-weight:600; letter-spacing:.05em;
+[data-testid="stMetricLabel"] p {{ font-size:.74rem; font-weight:600; letter-spacing:.015em;
   text-transform:uppercase; color:var(--no-muted); }}
 [data-testid="stMetricValue"] {{ color:var(--no-navy); font-weight:700; font-size:1.65rem; }}
 
@@ -78,6 +78,12 @@ h2, h3 {{ color:var(--no-navy); font-weight:650 !important; letter-spacing:-0.01
 .no-next small {{ display:block; font-size:.68rem; font-weight:700; letter-spacing:.07em; text-transform:uppercase;
   color:var(--no-teal); }}
 .no-next b {{ color:var(--no-navy); font-size:1rem; }}
+/* Page summary: question, evidence, implication */
+.no-sum {{ background:#fff; border:1px solid var(--no-line); border-radius:12px; padding:14px 18px; margin:18px 0 0; }}
+.no-sum small {{ font-size:.68rem; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--no-teal); }}
+.no-sum .row {{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin-top:6px; }}
+.no-sum .row div {{ font-size:.9rem; line-height:1.5; color:var(--no-ink); }}
+.no-sum .row b {{ display:block; font-size:.78rem; color:var(--no-muted); font-weight:650; margin-bottom:2px; }}
 /* Recommended plan box */
 .no-plan {{ background:#fff; border:1px solid var(--no-line); border-top:4px solid var(--no-teal); border-radius:12px;
   padding:16px 20px 14px; margin:6px 0 0; }}
@@ -92,6 +98,7 @@ h2, h3 {{ color:var(--no-navy); font-weight:650 !important; letter-spacing:-0.01
 .no-card ul {{ margin:10px 0 0; padding-left:18px; font-size:.88rem; line-height:1.5; color:var(--no-ink); }}
 .no-card .no-table td.win {{ color:var(--no-green); font-weight:750; background:#EAF6EF; }}
 .no-card .no-table td.neg {{ color:var(--no-red); }}
+.no-card .no-table td.win, .no-card .no-table td.neg {{ white-space:nowrap; }}
 .no-eyebrow {{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:.74rem;
   font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--no-muted); margin-bottom:-6px; }}
 .no-badge {{ display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:999px;
@@ -166,7 +173,7 @@ h2, h3 {{ color:var(--no-navy); font-weight:650 !important; letter-spacing:-0.01
 .no-call.bad  {{ background:#FCEDEC; border-color:#F2C0BB; color:#5A1610; }}
 .no-call.info {{ background:#EEF3FA; border-color:#C9D7EA; color:#0B2545; }}
 .no-call .t {{ font-weight:700; display:block; margin-bottom:2px; }}
-.no-tiles {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin:6px 0 10px; }}
+.no-tiles {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(168px,1fr)); gap:12px; margin:6px 0 10px; }}
 .no-tile {{ background:#fff; border:1px solid var(--no-line); border-radius:12px; padding:14px 16px;
   border-top:4px solid var(--no-navy); display:flex; flex-direction:column; gap:4px; }}
 .no-tile.bad {{ border-top-color:var(--no-red); }} .no-tile.good {{ border-top-color:var(--no-green); }}
@@ -188,11 +195,15 @@ h2, h3 {{ color:var(--no-navy); font-weight:650 !important; letter-spacing:-0.01
 .no-table td, .no-table th {{ padding:7px 10px; border-bottom:1px solid var(--no-line); text-align:right; }}
 .no-table td:first-child, .no-table th:first-child {{ text-align:left; white-space:nowrap; }}
 .no-table th {{ font-size:.72rem; letter-spacing:.05em; text-transform:uppercase; color:var(--no-muted); }}
+.no-table td:has(> .l), .no-table th:has(> .l) {{ text-align:left; }}
 .no-table tr.total td {{ font-weight:700; color:var(--no-navy); border-top:2px solid var(--no-navy); }}
+.st-key-screen_width {{ display:none; }}
 @media (max-width: 1100px) {{ .no-why {{ grid-template-columns:1fr; }} }}
-@media (max-width: 700px) {{ .no-tiles, .no-plan .row {{ grid-template-columns:1fr; }}
+@media (max-width: 700px) {{ .no-tiles, .no-plan .row, .no-sum .row {{ grid-template-columns:1fr; }}
   .no-range-row {{ grid-template-columns:96px 1fr 70px; }} .no-range-row .as {{ display:none; }}
   .no-check {{ grid-template-columns:22px 1fr; }} .no-check span {{ grid-column:2; }}
+  .no-table td, .no-table th {{ padding:6px 6px; font-size:.82rem; }} .no-table th {{ font-size:.66rem; }}
+  .no-table td:first-child, .no-table th:first-child {{ white-space:normal; }} .no-table td:has(> .m), .no-table th:has(> .m) {{ display:none; }}
   [data-testid="stColumn"]:has(.st-key-sim_result) {{ position:static; }} }}
 </style>
 """

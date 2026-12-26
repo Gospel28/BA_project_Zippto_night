@@ -11,7 +11,7 @@ EXAMPLES = ['Which city has the lowest contribution per order?',
             'What share of orders come at night?',
             'Rider cost per order day vs night']
 HELP = ('Ask about orders, sales, basket value, revenue, delivery fees, discounts, rider, packaging or '
-        'store costs, profit, on-time and late deliveries, and repeat customers. Narrow by city, night or day, '
+        'store costs, contribution, on-time and late deliveries, and repeat customers. Narrow by city, night or day, '
         'week 1–8, or free vs paid delivery. Or ask by city, by week, or for a ranking.')
 
 

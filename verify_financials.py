@@ -312,7 +312,7 @@ def app():
         f = csv('scenario.csv')
         same_outlook = s.net_contribution - S.totals(S.run(base, S.TODAY_PLAN, o))['scenario']
         ok(cards()['Change'] == signed(same_outlook), f'Change card uses the same outlook {o}')
-        second = re.search(r'Change vs the Expected baseline \(Stage 8\): (.*?)\.</b>', page())
+        second = re.search(r'Change vs today at Expected demand: (.*?)\.</b>', page())
         ok((second is None) if o == 'Expected' else second.group(1) == signed(s.incremental_contribution), f'second measure {o}')
         near(f.improvement.sum(), same_outlook, f'download improvement {o}')
         near(f.improvement_vs_expected_baseline.sum(), s.incremental_contribution, f'download Stage 8 improvement {o}')
