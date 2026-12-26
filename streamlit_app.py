@@ -47,7 +47,7 @@ else:
     if page is overview:
         verdict(df)
         st.divider()
-        st.subheader('Explore by city, hours and week')
+        st.subheader('Explore recorded results by city, hours and week')
     chips([('City',label('city',f['city'])),('Hours',label('band',f['band'])),('Week',label('wk',f['wk'])),
            ('Group',label('arm',f['arm']))])
     row=select(df,**f)

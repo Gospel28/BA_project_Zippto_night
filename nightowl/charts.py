@@ -35,11 +35,11 @@ def waterfall(r):
            ('Packaging','₹7 per order',-r.packaging),
            ('Night stores','Fixed cost of keeping night stores open',-r.fixed)]
     total=sum(v for *_,v in steps)
-    x=[s[0] for s in steps]+['Profit']
+    x=[s[0] for s in steps]+['Contribution']
     y=[s[2] for s in steps]+[0]
     text=[('+' if v>0 else '')+lakh(v) for *_,v in steps]+[lakh(total)]
     hover=[f'{d}<br>{money(v,0)} · {money(v/r.orders)} per order' for _,d,v in steps]+\
-          [f'What is left after all costs<br>{money(total,0)} · {money(total/r.orders)} per order']
+          [f'What is left after these costs<br>{money(total,0)} · {money(total/r.orders)} per order']
     fig=go.Figure(go.Waterfall(x=x,y=y,measure=['relative']*5+['total'],text=text,textposition='outside',
         cliponaxis=False,customdata=hover,hovertemplate='<b>%{x}</b><br>%{customdata}<extra></extra>',
         textfont=dict(size=12,color=T.INK),connector=dict(line=dict(color='#B8C4D2',width=1,dash='dot')),

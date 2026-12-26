@@ -6,8 +6,8 @@ Style: short, scannable, no abbreviations a business reader would have to look u
 
 # sub = one-line statement shown under the page name in the header band
 PAGES = {
-    'Executive Overview': dict(sub='Night delivery loses money. Recommended: a 4-week pilot with 3 stores per city '
-                                   'and a ₹35 delivery fee.'),
+    'Executive Overview': dict(sub='Night delivery lost money over the 8 weeks studied. Recommended: a 4-week pilot with '
+                                   '3 stores per city and a ₹35 delivery fee.'),
     'Demand and Customer Intelligence': dict(sub='Night orders, basket size and repeat customers by city and week.'),
     'Operational Performance': dict(sub='How often night orders arrive on time, by city and week.'),
     'Financial Intelligence': dict(sub='How each order’s revenue turns into profit or loss.'),
@@ -35,7 +35,8 @@ TIPS = {
     'Sales (GMV)': 'Total value of goods bought, before discounts.',
     'Average basket': 'Average value of goods in one order.',
     'Average basket value': 'Average value of goods in one order.',
-    'Profit or loss per order': 'What each order leaves after all costs, including night stores. Negative = loss.',
+    'Average contribution per order': 'Average left per order after rider pay, packaging and night store costs. '
+                                      'An average: single orders can be above or below it.',
     'Repeat customers': 'Share of customers who ordered at least twice.',
     'Delivered on time': 'Share of orders delivered by the promised time.',
     'Orders': 'Delivered orders in this selection.',
@@ -43,7 +44,8 @@ TIPS = {
     'Late orders': 'Orders that arrived after the promised time.',
     'Earned before store costs': 'Commission + delivery fees − rider pay − packaging.',
     'Night store costs': 'Fixed cost of keeping night stores open, including nights with no orders.',
-    'Profit after all costs': 'What is left after every cost. Negative = the night service lost money.',
+    'Contribution after night store costs': 'What is left after rider pay, packaging and night store costs. Company overheads '
+                                            'and daytime store costs are not included.',
     'Customers in the test': 'Customers split at random between paid delivery and free delivery.',
     'Extra orders per customer': 'How many more orders free-delivery customers placed than paid-delivery customers.',
     'Profit change per customer': 'Free-delivery profit per customer minus paid-delivery profit per customer, '
@@ -60,15 +62,17 @@ TIPS = {
     'Orders needed per store-hour': 'Break-even orders ÷ nights ÷ open stores ÷ open hours.',
     'Today': 'Profit if nothing changes: 16 stores, current fees, same demand and nights.',
     'Scenario': 'Simulated profit with your settings.',
-    'Change': 'Scenario minus today. Positive = better.',
+    'Change': 'Your plan minus today, both in the same outlook. Positive = better.',
     # Ask the Data metric labels
     'Delivered orders': 'Orders delivered in the selection.',
     'Gross GMV': 'Total value of goods bought, before discounts.',
-    'Contribution per order': 'Profit or loss per order after all costs.',
+    'Contribution per order': 'Average left per order after rider pay, packaging and night store costs. Company overheads '
+                              'and daytime store costs are not included.',
     'Average order value': 'Average value of goods per order.',
     'On-time rate': 'Share of orders delivered by the promised time.',
     'Repeat-buyer rate': 'Share of customers who ordered at least twice.',
-    'Contribution': 'Profit or loss after all costs.',
+    'Contribution': 'What is left after rider pay, packaging and night store costs. Company overheads and daytime store '
+                    'costs are not included.',
 }
 
 FILTER_HELP = {
@@ -92,21 +96,13 @@ PRESET_HELP = {
     'Universal free delivery': '4 stores in every city. No customer pays a delivery fee.',
     'Universal paid delivery': '4 stores in every city. Every customer pays ₹25, the fee tested on customers.',
     '3333 stores with ₹35 fee': '3 stores in every city (12 in total). Every customer pays ₹35.',
-    '3223 stores with ₹35 fee': 'Bengaluru 3 · Gurugram 2 · Hyderabad 2 · Mumbai 3. More profit, but busier stores.',
-}
-
-# Outlook = demand case + how many customers stay when a store closes + how much of its cost is saved.
-# Values mirror the Stage 8 Conservative / Planning / Optimistic stress cases (metadata/stress_assumptions.csv).
-OUTLOOK = {
-    'Cautious': ('Lower', 85, 75, 'Low demand · 15% of a closed store’s customers lost · 75% of its cost saved'),
-    'Expected': ('Central', 95, 75, 'Expected demand · 5% of a closed store’s customers lost · 75% of its cost saved'),
-    'Optimistic': ('Upper', 100, 100, 'High demand · no customers lost · all of a closed store’s cost saved'),
+    '3223 stores with ₹35 fee': 'Bengaluru 3 · Gurugram 2 · Hyderabad 2 · Mumbai 3. Higher projected contribution, but busier stores.',
 }
 
 SIM_STEPS = [
     ('Pick a plan', 'Start from today or the recommendation'),
-    ('Pick an outlook', 'Expected is the fair test'),
-    ('Move stores or fee', 'They move profit most'),
+    ('Pick an outlook', 'Expected = the planning case'),
+    ('Move stores or fee', 'They change the result most'),
     ('Read the verdict', 'Right-hand panel updates live'),
 ]
 
@@ -124,7 +120,7 @@ DEMAND_WORD = {15012: 'High demand', 14110: 'Expected demand', 13208: 'Low deman
 def stress_terms(r):
     """Plain-English summary of one Stage 8 stress case (a row of stress_assumptions.csv). Text only."""
     t = [DEMAND_WORD.get(int(r.demand), f'{r.demand:,.0f} orders')]
-    t.append('all closed-store orders kept' if r.retention >= 1 else f'{1 - r.retention:.0%} of closed-store orders lost')
+    t.append('no orders lost where a store closes' if r.retention >= 1 else f'{1 - r.retention:.0%} of orders lost where a store closes')
     t.append('all closed-store costs saved' if r.avoidable >= 1 else 'no closed-store costs saved' if r.avoidable <= 0
              else f'{r.avoidable:.0%} of closed-store costs saved')
     if r.service < 1:
@@ -140,14 +136,17 @@ INPUT_HELP = {
     'stores': 'Night stores open in this city. Today: 4.',
     'observed': 'Use the fees customers actually paid.',
     'flat': 'One delivery fee on every night order.',
-    'keep': 'Share of night orders kept once any store closes. 100% = every customer switches to a nearby store.',
+    'keep': 'Share of a city’s night orders kept once a store there closes. 100% = every customer switches to a nearby store.',
     'basket': 'Change in basket value. +10% = customers spend 10% more.',
     'discount': 'Extra discount per order, paid by Zippto.',
     'rider': 'Change from today’s rider pay per order. +₹5 = riders cost ₹5 more per order.',
-    'fee': 'One delivery fee on every night order. ₹25 is the fee already tested on customers.',
-    'outlook': 'Cautious, Expected or Optimistic: sets demand and what happens when a store closes.',
+    'fee': 'One delivery fee on every night order. ₹25 is the fee already tested on customers. For ₹35 the study made a '
+           'planning assumption. For any other fee there is no result until you enter how many orders stay.',
+    'response': 'Of the orders left once everyone pays for delivery, the share that stays at this fee. 90% = 1 in 10 is lost. '
+                'The same share is used in all three outlooks.',
+    'outlook': 'Cautious, Expected or Optimistic: sets demand, how customers react to fees and closures, and cost risks.',
     'period': 'Next 4 weeks uses the demand forecast. Last 8 weeks replays recorded demand.',
-    'hours': 'Hours open from midnight. 4 = midnight to 4 am.',
+    'hours': 'Hours open from midnight. 4 = midnight to 4 am. Shorter hours keep the share of orders recorded in those hours.',
     'avoid': 'Share of a closed store’s cost actually saved. 100% = all of it.',
     'horizon': 'Observed = 56 recorded nights. Lower / Central / Upper = 28-night forecast.',
 }
@@ -167,13 +166,13 @@ GLOSSARY = [
     ('Rider pay', 'Paid to delivery riders per order.'),
     ('Packaging', '₹7 per order.'),
     ('Night store cost', '₹2,300 per store per night, even with no orders.'),
-    ('Contribution (CM)', 'Profit after rider pay, packaging and store costs.'),
-    ('Break-even', 'Orders needed for profit to reach zero.'),
+    ('Contribution (CM)', 'What is left after rider pay, packaging and night store costs. Company overheads are not included.'),
+    ('Break-even', 'Orders needed for contribution to reach zero, with the same costs and mix of cities.'),
     ('Paid delivery (control)', 'Test customers who paid the usual fee.'),
     ('Free delivery (test)', 'Test customers who paid no fee.'),
     ('Lift', 'Change versus the paid-delivery group.'),
     ('Likely range', 'Where the true effect almost certainly lies (95%).'),
     ('Planning range', 'Low / expected / high demand. Estimates, not guarantees.'),
-    ('Peak workload (P95)', 'Orders per store-hour exceeded on only 5% of past nights.'),
+    ('Peak workload (P95)', 'Orders per store-hour exceeded in only 5% of past store-hours.'),
     ('Actual · Forecast · Simulated', 'Recorded · projected · what-if.'),
 ]

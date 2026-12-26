@@ -11,6 +11,19 @@ ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / "reports"
 
 
+# What kind of figures each page's charts hold
+CHART_BASIS = {
+    "Financial Intelligence": "recorded results",
+    "Experiment Analysis": "experimental estimates",
+    "Demand Forecasting": "recorded demand and forecasts",
+    "Interactive Decision Simulator": (
+        "simulated results. Each chart tests its own assumptions, so figures "
+        "can differ from your plan; the delivery-fee chart assumes no further "
+        "orders are lost above ₹25"
+    ),
+}
+
+
 CHART_DIRECTORIES = {
     "Financial Intelligence":
         REPORTS / "economics" /
@@ -90,7 +103,7 @@ def render_report_charts(page_title):
 
     st.caption(
         f"{len(charts)} interactive charts from the validated study "
-        "(recorded results). Choose a chart, then hover for exact values."
+        f"({CHART_BASIS[page_title]}). Choose a chart, then hover for exact values."
     )
 
     selected_chart = st.selectbox(

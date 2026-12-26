@@ -19,7 +19,7 @@ def render(df):
     cards([('Customers in the test',f'{g.assigned.sum():,}'),
            ('Extra orders per customer',f"{g.orders_per_assigned.free_delivery/g.orders_per_assigned.control-1:+.2%}"),
            ('Profit change per customer',money(e.loc['margin','difference']))])
-    callout('Keep paid delivery. Free delivery brought more orders, but each customer became less profitable.',
+    callout('Keep paid delivery. Free delivery brought more orders, but a lower average contribution per customer.',
             'bad','Verdict')
     st.subheader('Free delivery: more orders, less profit per customer')
     p,f=g.loc['control'],g.loc['free_delivery']
