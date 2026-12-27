@@ -10,6 +10,7 @@ from .. import theme as T
 from ..charts import show
 from ..scenario import CASES,NIGHTS,RECOMMENDED,RECOMMENDED_PLAN,describe_stores,factors,plan_of,same,totals
 from ..ui import callout,cards,download,kept,kept_at,lakh,money,note,signed,table
+from .adaptive import follow
 from .decision import everything
 
 VIEWS=['Key drivers','Store workload','Service risk','Plan screening','Plan and risk comparison']
@@ -40,7 +41,7 @@ def workload_panel(t,hours,outlook):
         callout(f'On an average night, every city stays within its usual peak, even in the busiest hour.{more}',
                 'warn' if plan>past else 'info','Passes the workload check'+(', but peaks become more frequent' if plan>past else ''))
     fig=go.Figure([
-        go.Bar(name='Selected plan, busiest hour',y=w.city,x=w.busiest,orientation='h',width=.5,marker=dict(color=T.VIOLET,cornerradius=3),
+        go.Bar(name='Selected plan, busiest hour',y=w.city,x=w.busiest,orientation='h',width=.5,marker=dict(color=T.TEAL,cornerradius=3),
                text=[f'{v:.1f}' for v in w.busiest],textposition='inside',insidetextanchor='start',textfont=dict(color='white',size=12),
                customdata=[f'{v:.0%}' for v in w.of_peak],
                hovertemplate='<b>%{y}</b> · busiest hour<br>%{x:.1f} orders per store · %{customdata} of the usual peak<extra></extra>'),
@@ -81,8 +82,8 @@ def risk_panel(run,x,plan,outlook,applied,span):
     st.html(f'<div class="no-be"><b>Included in the result ({outlook} case):</b> {_included(plan,applied)}. '
             'The sliders add to this. Enter only what you expect on top, so nothing is counted twice.</div>')
     l,r=st.columns(2,gap='large')
-    loss=l.slider('Further orders lost to poor service (%)',0,20,key='risk_loss',**kept('risk_loss',0),help='On top of losses already in the case. 0 = no change.')/100
-    cost=r.slider('Further cost per order (₹)',0,20,key='risk_cost',**kept('risk_cost',0),help='For example extra rider pay or support. On top of costs already in the case. 0 = no change.')
+    loss=l.slider('Further orders lost to poor service (%)',0,20,key='risk_loss',on_change=follow('loss'),**kept('risk_loss',0),help='On top of losses already in the case. 0 = no change.')/100
+    cost=r.slider('Further cost per order (₹)',0,20,key='risk_cost',on_change=follow('cost'),**kept('risk_cost',0),help='For example extra rider pay or support. On top of costs already in the case. 0 = no change.')
     after=run(loss=loss,cost=cost).scenario.sum() if loss or cost else x['scenario']
     lim=F.risk_limits(x,loss,cost)
     st.subheader(('Contribution with these risks' if loss or cost else 'Contribution before further risk')+f': {lakh(after)} over {span}')
@@ -90,7 +91,7 @@ def risk_panel(run,x,plan,outlook,applied,span):
     cards([('Contribution with these risks',lakh(after)),
            ('Break-even order loss',none if lim['max_loss'] is None else f'{F.down(100*lim["max_loss"],1):.1f}%'),
            ('Maximum extra cost per order',none if lim['max_cost'] is None else money(F.down(lim['max_cost'],2))),
-           ('Maximum extra cost, total',none if lim['budget'] is None else money(F.down(lim['budget'],0),0))])
+           ('Maximum extra cost, total',none if lim['budget'] is None else money(F.down(lim['budget'],0),0))],'risk')
     if x['scenario']<0:
         callout(f'This plan is already below zero in the {outlook} case ({lakh(x["scenario"])}), before any further risk.','bad','No tolerance for service problems')
     elif after<0:
@@ -147,7 +148,7 @@ def screening_panel(base,open_plan):
     st.html('<div class="no-be"><b>Screening criteria, without scoring:</b> a positive contribution in the Expected case, and no city above its usual peak. '
             'Plans that pass are listed by expected contribution. These results do not depend on the sliders above.</div>')
     cards([('Set-ups screened',f'{len(d):,}'),('Positive contribution',f'{d.positive.sum():,}'),
-           ('Within usual peak',f'{d.within.sum():,}'),('Pass both checks',f'{len(good):,}')])
+           ('Within usual peak',f'{d.within.sum():,}'),('Pass both checks',f'{len(good):,}')],'screen')
     _map(d)
     if good.empty:
         callout('No set-up passes both checks.','bad','No qualifying plans')

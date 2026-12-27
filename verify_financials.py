@@ -6,6 +6,7 @@ Expected figures are always read from the saved exports, never typed in here, ex
 figures agreed in review, which are checked against those exports as well.
 """
 import io
+import json
 import math
 import re
 import sys
@@ -275,29 +276,51 @@ def app():
     def cards():
         return {m.label: m.value for m in at.metric}
 
+    def bars():
+        """Plotted values of the 'Contribution by plan' chart, at full precision."""
+        fig = next(f for f in (json.loads(c.proto.spec) for c in at.get('plotly_chart')) if f['layout'].get('meta') == 'contribution by plan')
+        return {re.sub('<.*?>', '', k): v for k, v in zip(fig['data'][0]['y'], fig['data'][0]['x'])}
+
     def csv(name):
         return pd.read_csv(io.BytesIO(files[name]))
     saved = {o: net.loc[('3333', 35, case)] for o, case in S.CASES.items()}
-    from nightowl.ui import signed, lakh
+    from nightowl.ui import lakh, money, signed
 
     # Overview and Compare Plans
     run(at)
     text = page()
-    box = re.search(r'no-plan.*?</div></div>', text, re.S).group()
-    ok(signed(saved['Expected'].net_contribution) in box and '11,608' in box and '12,292' in box, 'Overview plan box')
-    ok('Simulated' in box and 'all four cities' in box, 'plan box is labelled')
+    def decision():
+        """The recommendation box and the figures of its four rows, as shown."""
+        body = [e.proto.body for e in at.get('html')]
+        return next(b for b in body if 'no-plan"' in b), [b for b in body if b.startswith('<div class="no-row">')], next(b for b in body if 'no-say' in b)
+    box, four, said = decision()
+    ok('Controlled 4-week pilot' in box and 'Simulated, 23 Nov' in box and 'all four cities' in box and 'same demand' in text, 'the pilot and its basis are labelled')
+    ok('684 orders above break-even: 12,292 projected, 11,608 needed' in said, 'Overview break-even')
+    full = lambda v: signed(v, lambda z: money(z, 0))
+    ok(len(four) == 4, 'four cases')
+    for o, line in zip(('Expected', 'Moderate', 'Cautious', 'Severe'), four):
+        x = S.totals(S.run(base, S.RECOMMENDED_PLAN, o))
+        ok(at.button(key='ov_case_' + o).label == o and f'</em>{money(x["baseline"], 0)}<' in line and f'>{full(x["scenario"])}</b>' in line and f'</em>{full(x["improvement"])}<' in line, 'Overview case ' + o)
+        run(at.button(key='ov_case_' + o).click())
+        now, gap = decision()[2], x['orders'] - x['break_even']
+        ok(f'<b>{o}.</b> {abs(gap):,.0f} orders {"above" if gap >= 0 else "below"} break-even: {x["orders"]:,.0f} projected, {x["break_even"]:,} needed' in now, 'selected case ' + o)
+        ok(('stop the pilot' in now) == (x['improvement'] < 0) and ('less than the current operation' in now) == (x['scenario'] < 0 <= x['improvement']), 'verdict of case ' + o)
+    run(at.button(key='ov_case_Expected').click())
+    four = ' '.join(four)
+    severe = S.totals(S.run(base, S.RECOMMENDED_PLAN, 'Severe'))['improvement']
+    ok(severe < 0 and f'{lakh(-severe)} worse in the Severe case' in text, 'the severe downside is stated in words')
     row = re.search(r'<tr><td><b>★ Recommended</b>.*?</tr>', text).group()
     for o, s in saved.items():
         ok(signed(s.net_contribution) in row, f'Compare Plans {o}')
     today = re.search(r'<tr><td><b>Current operation</b>.*?</tr>', text).group()
-    ok(lakh(baseline.net_contribution.sum()) in box and lakh(baseline.net_contribution.sum()) in today, 'baselines agree')
+    ok(money(baseline.net_contribution.sum(), 0) in four and lakh(baseline.net_contribution.sum()) in today, 'baselines agree')
     ok('684' in text and '5.9%' in text and 'not a chance of success' in text, 'buffer and downside shown')
 
     ok(not re.search(r'\d,\d{3}\.0\b', text), 'whole orders are shown without decimals')
 
     # The network recommendation does not move with the filters
     run(at.selectbox(key='filter_city').set_value('Mumbai'))
-    ok(re.search(r'no-plan.*?</div></div>', page(), re.S).group() == box, 'recommendation ignores filters')
+    ok(decision()[0] == box and ' '.join(decision()[1]) == four, 'recommendation and its four cases ignore filters')
     run(at.selectbox(key='filter_band').set_value('Day'))
     ok('daytime store costs are not in this data' in page(), 'day scope stated')
     run(at.selectbox(key='filter_city').set_value('All'))
@@ -323,12 +346,12 @@ def app():
         ok(('usual peak' in ' '.join(e.proto.body for e in at.get('html') if 'no-call' in e.proto.body)) == bool(s.cities_above_p95),
            f'capacity warning {o}')
     run(at.radio(key='sim_outlook').set_value('Expected'))
-    ok(cards()['Current operation'] == lakh(baseline.net_contribution.sum()), 'Simulator baseline')
+    near(bars()['Current operation'], baseline.net_contribution.sum(), 'Simulator baseline')
 
     # Custom fee: control, label, effect, save, compare, download, reopen
     pre = S.RECOMMENDED
     ok(not [s for s in at.number_input if 'resp' in str(s.key)], 'no response control at ₹35')
-    ok(len(at.get('plotly_chart')) == 3 and len(at.dataframe) == 2, 'result charts and tables at ₹35')
+    ok(len(at.get('plotly_chart')) == 5 and len(at.dataframe) == 2, 'result charts and tables at ₹35')
     ok(S.fee_basis(35) in page() and '₹45 is left out' in page() and 'Requirements for a ₹' not in page(), '₹35 basis and untested neighbour')
     files.clear()
     run(at.slider(key=pre + 'flat').set_value(40))
@@ -402,7 +425,7 @@ def app():
     run(at.slider(key=pre + 'Expectedckeep').set_value(0))
     ok('This plan has no orders' in page(), 'zero-order message')
     run(at.radio(key='sim_period').set_value('Last 8 weeks (recorded)'))
-    ok(cards()['Current operation'] == lakh(select(data).iloc[0].cm), 'recorded period baseline')
+    near(bars()['Current operation'], select(data).iloc[0].cm, 'recorded period baseline')
     run(at.radio(key='sim_period').set_value('Next 4 weeks (forecast)'))
     for name in PRESETS:
         run(at.selectbox(key='sim_preset').set_value(name))

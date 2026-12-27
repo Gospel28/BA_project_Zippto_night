@@ -6,7 +6,7 @@ from nightowl.filters import filters
 from nightowl.ui import headline,download,brand,glossary,chips,label,next_step,sources,summary
 from nightowl.theme import apply
 from nightowl.explain import FILTER_HELP
-from nightowl.executive import recommendation,verdict
+from nightowl.executive import business_summary,conditions,decision
 from nightowl.views import overview,demand,operations,finance,experiment,forecast,simulator
 from nightowl.views import ask
 from nightowl.report_charts import render_report_charts
@@ -49,16 +49,17 @@ if page in (forecast,experiment,simulator,ask):
 else:
     f=filters(df)
     band='Night' if page is overview else f['band']       # the Overview's own message is always about the night service
-    headline(title,'RECORDED   /   28 SEP – 22 NOV 2026',band)
-    if page is overview:         # the decision comes first and does not follow the filters
-        recommendation(df)
-    chips([('City',label('city',f['city'])),('Hours',label('band',f['band'])),('Week',label('wk',f['wk'])),
-           ('Group',label('arm',f['arm']))])
+    headline(title,'SUMMARY' if page is overview else 'RECORDED   /   28 SEP – 22 NOV 2026',band)
     row=select(df,**f)
-    if page is overview:
+    said=[('City',label('city',f['city'])),('Hours',label('band',f['band'])),('Week',label('wk',f['wk'])),('Group',label('arm',f['arm']))]
+    if page is overview:         # only the recorded results follow the filters; the summary, the decision and its conditions never do
+        business_summary(df)
         if not row.empty:
-            overview.kpis(row.iloc[0])
-        verdict(df)
+            overview.history(row.iloc[0],', '.join(v for _,v in said))
+        decision(df)
+        conditions(df)
+    else:
+        chips(said)
     if row.empty:
         st.info('No deliveries match this selection. Set one or more filters to All.')
         with st.sidebar:
@@ -71,7 +72,7 @@ else:
     if not key:
         key='city'
         st.caption('Single selection. Set any filter to All to compare categories.')
-    with st.expander('Recorded results by city, hours and week') if page is overview else nullcontext():
+    with st.expander('Recorded results breakdown') if page is overview else nullcontext():
         page.render(row.iloc[0],detail,key)
     with st.expander('Data table and definitions'):
         st.write('Repeat customers placed at least two orders within this selection. On time includes orders delivered '

@@ -84,3 +84,19 @@ Wording and layout only. No calculation changed.
 - Headings, labels and page summaries use executive terms instead of questions, for example “Financial result” (was “What happened?”) and “Primary cost driver” (was “Why are nights losing money?”). The plan called “Today” or “Unchanged” is now “Current operation”, also in the `plan` column of the comparison download.
 
 Changed test expectations: the order of the Overview sections in `verify_priority4.py`, and the new wording in `verify_communication.py` and `verify_operations.py`. `verify_communication.py` lists each figure that is now written another way and requires the new form on screen. Later wording changes also updated labels in `verify_financials.py`. `verify_communication.py` now allows a function named `set_up` in `assistant.py` and checks separately that this file never reads the downloads.
+
+### Final layout and adaptive sensitivity
+
+No earlier calculation changed. Every new figure comes from `scenario.run`, the function behind the result cards and the download.
+
+- **Overview:** business summary, recorded results with the average order broken down, five recorded metrics, the recommended pilot with its key risks, pilot against current operation in four cases, saved plans, then the conditions for expanding the pilot. The sidebar filters change only the recorded results.
+- **Simulator:** settings on the left. On the right are the four results, projected against break-even orders, and the sensitivity chart. A table lists the original, adjusted and effective value of each setting, for example rider expenditure ₹58 + ₹5 = ₹63.
+- **Sensitivity chart:** `nightowl/sensitivity.py` calculates and `nightowl/views/adaptive.py` draws. The chart follows the setting changed last; any other variable can be picked. Continuous settings are lines with break-even marked. Stores, fees and hours are bars, because nothing lies between two options. A fee without evidence is never added. Delivery delay shows only the on-time share, because no data links minutes to money.
+- **Saved plans (up to three, per browser session):** a plan keeps its planning case, period, retention, cost saving and service risk, and reopens with all of them. The Overview rows compare every plan over the same 28 nights with each case’s standard assumptions. The result with the plan’s own settings is shown apart as “As saved”. A 56-night result carries a warning not to compare it with those rows.
+- `plan_shortlist.csv` keeps its columns and gains six at the end: two downside cases and four on the saved settings.
+
+Fixed: after Reset, the sliders for orders kept and cost saved could return to their old position with the next change.
+
+`verify_simulator.py` has three newer parts. `live` checks the cards, order bar and charts. `vary` works out every plotted value by hand, independently of `scenario.py`. `plans` checks saving, reopening, copying and removing.
+
+Changed test expectations: section order, labels and card names in `verify_priority4.py`, `verify_financials.py` and `verify_communication.py`. The figures are still compared with the version released as `ecb3a26`. The Overview word limits are unchanged; a row name that is both text and button counts once.

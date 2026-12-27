@@ -10,6 +10,7 @@ from .. import resilience as R
 from .. import scenario as S
 from ..browser import csv_button
 from ..model import PRESETS
+from .adaptive import PICK
 from ..ui import callout,cards,download,kept,kept_at,lakh,money,note,signed,table
 
 TABS=['Plan comparison','Decision limits','Rider cost and delays','Combined stress','Decision Thresholds']
@@ -20,6 +21,12 @@ SHOWN={'demand':lambda v:f'{v:,.0f} night orders','extra':lambda v:f'{money(v)} 
 @st.cache_data(show_spinner=False)
 def everything(base):
     return R.grid(base)
+
+def _delayed(key):
+    """The delay chosen last is also the one marked on the adaptive chart above."""
+    def f():
+        st.session_state['sim_delay'],st.session_state[PICK]=st.session_state[key],'delay'
+    return f
 
 def _money(v):
     return f'<span class="{"pos" if v>=0 else "neg"}" style="white-space:nowrap">{signed(v)}</span>'
@@ -182,7 +189,7 @@ def _limits(d,open_plan):
             minimum=st.slider('Minimum delivered on time (%)',50.0,95.0,step=.5,key='cmp_min',**kept('cmp_min',80.0))/100
         delay=0
         if minimum is not None:
-            delay=st.slider('Assumed extra delay for a changed plan (minutes)',0,10,key='cmp_delay',help='Hypothetical. No data shows how closures or riders change delivery times.',**kept('cmp_delay',0))
+            delay=st.slider('Assumed extra delay for a changed plan (minutes)',0,10,key='cmp_delay',on_change=_delayed('cmp_delay'),help='Hypothetical. No data shows how closures or riders change delivery times.',**kept('cmp_delay',0))
         st.caption(f'Recorded on time: {R.on_time():.2%} (reference, not a target). No limit is set unless you choose one.')
     chosen=dict(peak=peak,positive=positive,max_loss=max_loss,room=room,minimum=minimum,delay=delay)
     limits=R.rules(d,**chosen)
@@ -282,13 +289,13 @@ def _stress(base,mine,describe,minimum):
         c['extra']=st.slider('Extra rider cost per order (₹)',0.0,20.0,step=.5,key=k+'extra',**kept(k+'extra',a['extra']))
         hours=st.slider('Hours open from midnight',1,4,key=k+'hours',**kept(k+'hours',plan['hours']))
         c['hours']=None if hours>=plan['hours'] else hours
-        delay=st.slider('Extra delivery delay (minutes)',0,10,key=k+'delay',**kept(k+'delay',0))
+        delay=st.slider('Extra delivery delay (minutes)',0,10,key=k+'delay',on_change=_delayed(k+'delay'),**kept(k+'delay',0))
     parts=R.pressures(base,plan,c,start)
     x=parts['result']
     with r:
         s,b=x['scenario'],x['baseline']
         st.markdown(f'**{describe(plan)}**')
-        cards([('Contribution under stress',lakh(s)),('Current operation',lakh(b)),('Vs break-even','—' if not x['break_even'] else f'{x["orders"]/x["break_even"]-1:+.1%}'.replace('-','−'))])
+        cards([('Contribution under stress',lakh(s)),('Current operation',lakh(b)),('Vs break-even','—' if not x['break_even'] else f'{x["orders"]/x["break_even"]-1:+.1%}'.replace('-','−'))],'stress')
         gap=s-b
         callout(f'The plan ends {lakh(abs(gap))} {"better" if gap>=0 else "worse"} than the current operation at the same demand.'
                 +(f' Above the usual peak in {", ".join(x["above_peak"])}.' if x['above_peak'] else ''),

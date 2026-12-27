@@ -6,18 +6,20 @@ import plotly.graph_objects as go
 import plotly.io as pio
 import streamlit as st
 
-NAVY = '#0B2545'
-NAVY_2 = '#1D3B66'
-TEAL = '#0E7C86'
-TEAL_SOFT = '#E3F2F2'
-GREEN = '#1E7B4F'
+NAVY = '#133346'
+NAVY_2 = '#2B5065'
+TEAL = '#047563'
+TEAL_SOFT = '#E6F6F1'
+GREEN = '#047563'          # positive results share the brand teal
 AMBER = '#A86A12'
-RED = '#B42318'
-INK = '#0F1B2D'
-MUTED = '#5B6B7F'
-LINE = '#E3E8EF'
+RED = '#AD382A'            # losses, as text
+CORAL = '#D9604C'          # losses, as bars
+REFERENCE = '#91A7B7'      # the current operation
+INK = '#133346'
+MUTED = '#526B7D'
+LINE = '#DCE5E9'
 GRID = '#EDF1F5'
-SURFACE = '#F6F8FB'
+SURFACE = '#F4F6F8'
 VIOLET = '#5B4BC4'          # simulated values
 
 KIND = {  # how each data type is labelled everywhere
@@ -30,7 +32,7 @@ FONT = 'Inter, "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica,
 
 pio.templates['nightowl'] = go.layout.Template(layout=dict(
     font=dict(family=FONT, size=13, color=INK),
-    colorway=[NAVY, TEAL, '#8A9BB3', AMBER, GREEN, RED, VIOLET],
+    colorway=[NAVY, TEAL, '#8A9BB3', AMBER, '#5C8FA8', RED, VIOLET],
     paper_bgcolor='rgba(0,0,0,0)',
     plot_bgcolor='rgba(0,0,0,0)',
     hoverlabel=dict(bgcolor='white', bordercolor=LINE, font=dict(family=FONT, color=INK, size=13)),
@@ -48,14 +50,89 @@ CSS = f"""
 <style>
 :root {{
   --no-navy:{NAVY}; --no-teal:{TEAL}; --no-ink:{INK}; --no-muted:{MUTED}; --no-line:{LINE};
-  --no-green:{GREEN}; --no-amber:{AMBER}; --no-red:{RED}; --no-violet:{VIOLET}; --no-surface:{SURFACE};
+  --no-green:{GREEN}; --no-amber:{AMBER}; --no-red:{RED}; --no-violet:{VIOLET}; --no-surface:{SURFACE}; --no-teal-soft:{TEAL_SOFT};
 }}
 h1 {{ color:var(--no-navy); font-weight:700 !important; letter-spacing:-0.015em; }}
 h2, h3 {{ color:var(--no-navy); font-weight:650 !important; letter-spacing:-0.01em; }}
+h3 {{ font-size:1.35rem !important; }}
 
-/* KPI cards (st.metric with border=True) */
-[data-testid="stMetric"] {{ background:#fff; border-radius:12px; padding:14px 16px 12px;
-  box-shadow:0 1px 2px rgba(15,27,45,.05); container-type:inline-size; }}
+/* KPI panel: st.metric cards inside ui.cards. One white panel with fine dividers; it wraps to 3 or 2 columns when space is short */
+[data-testid="stMetric"] {{ background:#fff; border-radius:12px; padding:10px 16px; container-type:inline-size; }}
+[class*="st-key-no_kpis"] {{ background:#fff; border:1px solid var(--no-line); border-radius:12px; padding:14px 6px; container-type:inline-size; container-name:kpis; }}
+[class*="st-key-no_kpis"] [data-testid="stHorizontalBlock"] {{ display:grid; gap:12px 0; grid-template-columns:repeat(auto-fit,minmax(0,1fr)); grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); }}
+[class*="st-key-no_kpis"] [data-testid="stColumn"] {{ width:auto; min-width:0; border-left:1px solid var(--no-line); }}
+[class*="st-key-no_kpis"] [data-testid="stColumn"]:first-child {{ border-left:0; }}
+[class*="st-key-no_kpis"] [data-testid="stMetric"] {{ background:none; border:0; border-radius:0; padding:0 12px; }}
+[class*="st-key-no_kpis"] [data-testid="stColumn"] {{ display:flex; flex-direction:column; justify-content:flex-end; }} [class*="st-key-no_kpis"] [data-testid="stColumn"] > div {{ flex:0 0 auto; height:auto; }}
+[class*="st-key-no_kpis"] [data-testid="stMetricLabel"] p {{ text-transform:none; font-size:.8rem; letter-spacing:0; }}
+[class*="st-key-no_kpis_6"] [data-testid="stMetric"] {{ container-type:normal; }} [class*="st-key-no_kpis_6"] [data-testid="stMetricValue"] {{ font-size:clamp(1.15rem, 2.3cqi, 1.4rem); }}
+@container kpis (min-width: 761px) {{ [class*="st-key-no_kpis_6"] [data-testid="stHorizontalBlock"] {{ grid-auto-flow:row; grid-template-columns:1fr 1.15fr 1fr 1.4fr 1fr 1fr; }} }}
+@container kpis (max-width: 760px) {{ [class*="st-key-no_kpis_6"] [data-testid="stHorizontalBlock"] {{ grid-auto-flow:row; grid-template-columns:repeat(3,minmax(0,1fr)); }}
+  [class*="st-key-no_kpis_6"] [data-testid="stColumn"]:nth-child(3n+1) {{ border-left:0; }} }}
+@container kpis (max-width: 470px) {{ [class*="st-key-no_kpis"]:not([class*="_sim_"]) [data-testid="stHorizontalBlock"] {{ grid-auto-flow:row; grid-template-columns:repeat(2,minmax(0,1fr)); }}
+  [class*="st-key-no_kpis"]:not([class*="_sim_"]) [data-testid="stColumn"]:nth-child(n) {{ border-left:1px solid var(--no-line); }}
+  [class*="st-key-no_kpis"]:not([class*="_sim_"]) [data-testid="stColumn"]:nth-child(2n+1) {{ border-left:0; }} }}
+/* Result panel of the Simulator. The key carries the sign of each figure: a1n = first figure negative */
+[class*="st-key-no_kpis"][class*="_sim_"] {{ padding:14px 6px 12px; gap:.7rem; border-top:4px solid var(--no-teal); }}
+[class*="st-key-no_kpis"][class*="_sim_"] .no-cap {{ padding:0 12px; }}
+[class*="st-key-no_kpis"][class*="_sim_"] [data-testid="stMetricValue"] {{ font-size:clamp(1.1rem, 13cqi, 1.75rem); }}
+[class*="a1p"] [data-testid="stColumn"]:nth-child(1) [data-testid="stMetricValue"], [class*="a2p"] [data-testid="stColumn"]:nth-child(2) [data-testid="stMetricValue"],
+[class*="a3p"] [data-testid="stColumn"]:nth-child(3) [data-testid="stMetricValue"], [class*="a4p"] [data-testid="stColumn"]:nth-child(4) [data-testid="stMetricValue"] {{ color:var(--no-green); }}
+[class*="a1n"] [data-testid="stColumn"]:nth-child(1) [data-testid="stMetricValue"], [class*="a2n"] [data-testid="stColumn"]:nth-child(2) [data-testid="stMetricValue"],
+[class*="a3n"] [data-testid="stColumn"]:nth-child(3) [data-testid="stMetricValue"], [class*="a4n"] [data-testid="stColumn"]:nth-child(4) [data-testid="stMetricValue"] {{ color:var(--no-red); }}
+/* Orders against break-even: one bar, one marker */
+.no-orders {{ background:#fff; border:1px solid var(--no-line); border-radius:12px; padding:13px 18px 12px; font-variant-numeric:tabular-nums; }}
+.no-orders .r {{ display:flex; justify-content:space-between; gap:6px 18px; }} .no-orders .r span {{ font-size:.8rem; color:var(--no-muted); font-weight:600; }} .no-orders .r span:last-child {{ text-align:right; }}
+.no-orders .r b {{ display:block; font-size:1.2rem; color:var(--no-navy); line-height:1.3; }} .no-orders .r b.pos {{ color:var(--no-green); }} .no-orders .r b.neg {{ color:var(--no-red); }} .no-orders small {{ font-size:.85rem; font-weight:600; }}
+.no-orders .track {{ position:relative; height:16px; background:#EDF1F4; border-radius:4px; margin:12px 0 0; }}
+.no-orders .track i {{ position:absolute; left:0; top:0; bottom:0; border-radius:4px; background:var(--no-teal); }} .no-orders .track i.neg {{ background:{CORAL}; }}
+.no-orders .track u {{ position:absolute; top:-5px; bottom:-5px; width:3px; margin-left:-1px; background:var(--no-navy); }}
+.no-orders .at {{ position:relative; height:21px; font-size:.78rem; font-weight:650; color:var(--no-navy); }} .no-orders .at span {{ position:absolute; top:5px; transform:translateX(-82%); white-space:nowrap; }}
+.no-orders p {{ margin:7px 0 0; font-size:.86rem; line-height:1.45; }}
+.no-say {{ font-size:.92rem; line-height:1.5; color:var(--no-ink); }}
+/* White panels around charts and settings */
+[class*="st-key-no_panel"] {{ background:#fff; border:1px solid var(--no-line); border-radius:12px; padding:14px 16px 10px; gap:.6rem; }}
+.no-cap {{ display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:2px 14px; font-size:.82rem; color:var(--no-muted); line-height:1.4; }}
+.no-cap b {{ font-size:1.05rem; font-weight:700; color:var(--no-navy); }}
+.no-cap h3 {{ margin:0; padding:0; }} .no-cap.head {{ margin-top:8px; }}
+.no-cost {{ background:var(--no-teal-soft); color:#075F55; border-radius:8px; padding:9px 12px; font-size:.86rem; line-height:1.45; }}
+/* Overview: summary, recorded results and the decision */
+.no-brief {{ background:#fff; border:1px solid var(--no-line); border-radius:12px; padding:16px 22px; }} .no-brief p {{ margin:4px 0 12px; font-size:.98rem; }}
+.no-brief .g {{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px 26px; }} .no-brief .g div {{ font-size:.9rem; line-height:1.45; border-left:3px solid var(--no-teal); padding-left:12px; }}
+.no-brief small {{ display:block; font-size:.78rem; font-weight:700; color:var(--no-teal); }}
+.st-key-no_panel_history, .st-key-no_panel_decision {{ padding:16px 22px; }} .st-key-no_panel_decision {{ border-top:4px solid var(--no-teal); gap:.75rem; }}
+.no-loss {{ font-size:2rem; font-weight:700; letter-spacing:-.03em; line-height:1.2; }} .no-loss.neg {{ color:var(--no-red); }} .no-loss.pos {{ color:var(--no-green); }}
+.no-lead {{ margin:7px 0 0; font-size:.94rem; line-height:1.5; }}
+.no-ledger {{ border-left:1px solid var(--no-line); padding-left:26px; font-size:.9rem; font-variant-numeric:tabular-nums; }} .no-ledger > b {{ display:block; font-size:.98rem; margin-bottom:4px; }}
+.no-ledger div {{ display:flex; justify-content:space-between; gap:12px; padding:3px 0; }} .no-ledger strong {{ white-space:nowrap; }} .no-ledger div:last-child {{ border-top:1px solid var(--no-line); margin-top:4px; padding-top:7px; font-weight:700; }}
+.no-ledger .neg strong {{ color:var(--no-red); }} .no-ledger .pos strong {{ color:var(--no-green); }}
+.st-key-no_panel_history [class*="st-key-no_kpis"] {{ border:0; border-top:1px solid var(--no-line); border-radius:0; padding:14px 0 0; }} .st-key-no_panel_history [data-testid="stColumn"]:first-child [data-testid="stMetric"] {{ padding-left:0; }}
+@container kpis (max-width: 470px) {{ .st-key-no_panel_history [data-testid="stColumn"]:nth-child(2n+1) [data-testid="stMetric"] {{ padding-left:0; }} }}
+.no-cap .tag {{ font-size:.74rem; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--no-teal); }} .no-cap.end {{ justify-content:flex-end; }}
+.st-key-no_panel_decision .no-plan {{ border:0; padding:0; margin:0; }} .st-key-no_panel_decision .no-plan .h {{ margin:0; font-size:1.4rem; line-height:1.25; }}
+.no-risks {{ background:#FDF0D9; border-radius:9px; padding:8px 14px; color:#5F3C08; font-size:.86rem; line-height:1.45; display:flex; gap:4px 16px; }}
+.no-risks > b {{ white-space:nowrap; }} .no-risks div {{ display:flex; flex-wrap:wrap; gap:2px 18px; }}
+/* Comparison switch that looks like tabs */
+.st-key-ov_compare [role="radiogroup"] {{ background:#EFF3F6; border-radius:10px; padding:4px; gap:2px; width:fit-content; }}
+.st-key-ov_compare [data-testid="stRadioOption"] {{ margin:0; padding:6px 13px; border-radius:8px; min-height:34px; }} .st-key-ov_compare [data-testid="stRadioOption"] div:has(+ [data-testid="stMarkdownContainer"]) {{ display:none; }}
+.st-key-ov_compare [data-testid="stRadioOption"]:has(input:checked) {{ background:#fff; box-shadow:0 1px 3px #14334633; }} .st-key-ov_compare [data-testid="stRadioOption"]:has(input:checked) p {{ color:var(--no-teal); font-weight:700; }}
+.st-key-ov_compare [data-testid="stRadioOption"]:has(input:focus-visible) {{ outline:3px solid #3398CF; }}
+/* Rows that can be selected: the button holds the name and its click area covers the row */
+.st-key-no_panel_decision > div:has(> [class*="st-key-no_pick"]), .st-key-no_panel_decision [class*="st-key-no_pick"] {{ width:100%; }}
+[class*="st-key-no_pick"] {{ position:relative; border-bottom:1px solid #E2E9EB; border-left:4px solid transparent; padding:5px 10px 5px 8px; margin-top:-.75rem; }}
+[class*="st-key-no_pick"]:hover {{ background:#F4F8FA; }} [class*="st-key-no_pick"][class*="_on"] {{ background:#E8F6F2; border-left-color:var(--no-teal); }}
+[class*="st-key-no_pick"] [data-testid="stColumn"], [class*="st-key-no_pick"] [data-testid="stColumn"] div, [class*="st-key-no_pick"] [data-testid="stHorizontalBlock"], [class*="st-key-no_pick"] button {{ position:static !important; }}
+[class*="st-key-no_pick"] button {{ padding:0; min-height:2.1rem; justify-content:flex-start; text-align:left; background:none !important; }} [class*="st-key-no_pick"] button p {{ font-weight:700; color:var(--no-navy); }}
+[class*="st-key-no_pick"] button::after {{ content:""; position:absolute; inset:0; cursor:pointer; z-index:1; }} [class*="st-key-no_pick"] button:focus-visible::after {{ outline:3px solid #3398CF; outline-offset:-3px; }}
+.no-row {{ display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:14px; align-items:center; text-align:right; font-size:.92rem; font-variant-numeric:tabular-nums; }}
+.no-row em {{ display:none; font-style:normal; font-size:.74rem; color:var(--no-muted); }} .no-row b.pos {{ color:var(--no-green); }} .no-row b.neg {{ color:var(--no-red); }} .no-row b {{ white-space:nowrap; }}
+.no-row small {{ color:var(--no-muted); font-size:.78rem; white-space:nowrap; }}
+.no-row.hd {{ grid-auto-flow:row; background:#F4F7F9; color:var(--no-muted); font-size:.8rem; padding:8px 10px 8px 12px; }} .no-row.hd span:first-child {{ text-align:left; }}
+.no-row:has(.spark) {{ grid-template-columns:1fr 2fr 1fr; grid-auto-flow:row; }}
+.no-row .spark {{ position:relative; display:inline-block; vertical-align:middle; width:calc(100% - 112px); height:10px; margin-right:12px; background:#EFF1F4; border-radius:2px; }}
+.no-row .spark s {{ position:absolute; top:0; height:10px; border-radius:2px; }} .no-row .spark s.pos {{ background:var(--no-teal); }} .no-row .spark s.neg {{ background:{CORAL}; }} .no-row .spark u {{ position:absolute; top:-3px; bottom:-3px; width:1px; background:#5E7582; }}
+.no-row .spark + b {{ display:inline-block; min-width:92px; }}
+.st-key-no_panel_decision button[kind="tertiary"] {{ min-height:2rem; }}
 /* Labels and figures are never cut off: labels wrap, figures shrink with the card */
 [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] *, [data-testid="stMetricValue"], [data-testid="stMetricValue"] * {{
   white-space:normal !important; overflow:visible !important; text-overflow:clip !important; }}
@@ -64,7 +141,7 @@ h2, h3 {{ color:var(--no-navy); font-weight:650 !important; letter-spacing:-0.01
 [data-testid="stMetricValue"] {{ color:var(--no-navy); font-weight:700; font-size:1.65rem; font-size:clamp(1rem, 15cqi, 1.65rem); line-height:1.3; }}
 
 [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {{ color:var(--no-muted); opacity:1; }}
-[data-testid="stMainBlockContainer"] {{ padding-top:4rem; }}
+[data-testid="stMainBlockContainer"] {{ padding-top:3.9rem; }}
 /* Page menu: one row per page, current page highlighted */
 .st-key-nav [data-testid="stRadio"], .st-key-nav [role="radiogroup"], .st-key-nav [role="radiogroup"] > div {{ width:100%; }}
 .st-key-nav [role="radiogroup"] {{ gap:2px; }}
@@ -77,12 +154,12 @@ h2, h3 {{ color:var(--no-navy); font-weight:650 !important; letter-spacing:-0.01
 
 /* Own components: class names below are ours, not Streamlit's */
 /* Page header band (a keyed Streamlit container) */
-.st-key-no_header {{ background:var(--no-navy); border-radius:14px; padding:20px 26px 20px; margin:0 0 10px; gap:.55rem; }}
-.st-key-no_header h1 {{ color:#fff !important; margin:0; padding:0 0 .1rem; font-size:2.1rem; line-height:1.2; }}
+.st-key-no_header {{ background:var(--no-navy); border-radius:12px; padding:14px 22px 16px; margin:0; gap:.5rem; }}
+.st-key-no_header h1 {{ color:#fff !important; margin:0; padding:0 0 .1rem; font-size:1.75rem; line-height:1.2; }}
 .st-key-no_header h1 a {{ display:none !important; }}
 .st-key-no_header .no-eyebrow {{ color:#AFC0D6; margin:0; }}
 .st-key-no_header .no-badge {{ background:#fff !important; }}
-.no-sub {{ color:#DCE5F0; font-size:1rem; line-height:1.45; max-width:62rem; margin-top:.45rem; }}
+.no-sub {{ color:#DCE5F0; font-size:.95rem; line-height:1.4; max-width:62rem; margin-top:.4rem; }}
 /* Plan comparison values */
 .no-table span.pos {{ color:var(--no-green); }} .no-table span.neg {{ color:var(--no-red); }}
 .no-table td:nth-child(2) {{ text-align:left; color:var(--no-muted); }}
@@ -172,36 +249,21 @@ h2, h3 {{ color:var(--no-navy); font-weight:650 !important; letter-spacing:-0.01
 .no-range-row .v.pos {{ color:var(--no-green); }} .no-range-row .v.neg {{ color:var(--no-red); }}
 .no-strip {{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:2px 0 10px; }}
 .no-strip div {{ border:1px solid var(--no-line); border-radius:10px; padding:8px 12px; background:#fff; }}
-.no-strip div.on {{ border-color:var(--no-violet); box-shadow:inset 0 0 0 1px var(--no-violet); }}
+.no-strip div.on {{ border-color:var(--no-teal); box-shadow:inset 0 0 0 1px var(--no-teal); }}
 .no-strip small {{ display:block; font-size:.68rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--no-muted); }}
 .no-strip b {{ font-size:1.05rem; }} .no-strip b.pos {{ color:var(--no-green); }} .no-strip b.neg {{ color:var(--no-red); }}
 .no-be {{ font-size:.84rem; color:var(--no-ink); margin:2px 0 10px; }}
-.no-be .track {{ position:relative; height:10px; background:var(--no-surface); border:1px solid var(--no-line);
-  border-radius:6px; margin:6px 0 4px; }}
-.no-be .fill {{ position:absolute; left:0; top:0; bottom:0; border-radius:6px; background:var(--no-violet); }}
-.no-be .mark {{ position:absolute; top:-5px; bottom:-5px; width:2px; background:var(--no-navy); }}
-.no-be .lg {{ display:flex; justify-content:space-between; color:var(--no-muted); font-size:.76rem; }}
-/* Simulator: keep the result panel in view while the controls scroll */
+/* Simulator: the shorter of the two columns stays in view while the other one scrolls */
 [data-testid="stColumn"]:has(.st-key-sim_result) {{ position:sticky; top:3.75rem; align-self:flex-start; }}
 .no-note {{ font-size:.9rem; line-height:1.5; color:var(--no-ink); background:var(--no-surface);
   border-radius:10px; padding:10px 14px; margin:2px 0 14px; border:1px solid var(--no-line); }}
 .no-note b.lbl {{ color:var(--no-teal); font-weight:700; margin-right:4px; }}
 .no-call {{ border-radius:12px; padding:14px 18px; margin:6px 0 14px; border:1px solid; font-size:.95rem; line-height:1.5; }}
-.no-call.good {{ background:#EAF6EF; border-color:#B9E0C8; color:#123D27; }}
+.no-call.good {{ background:var(--no-teal-soft); border-color:#B4DDD3; color:#0B4239; }}
 .no-call.warn {{ background:#FDF4E4; border-color:#F0D29C; color:#4A3205; }}
 .no-call.bad  {{ background:#FCEDEC; border-color:#F2C0BB; color:#5A1610; }}
-.no-call.info {{ background:#EEF3FA; border-color:#C9D7EA; color:#0B2545; }}
+.no-call.info {{ background:#EDF3F6; border-color:#C9D9E1; color:var(--no-navy); }}
 .no-call .t {{ font-weight:700; display:block; margin-bottom:2px; }}
-.no-tiles {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(168px,1fr)); gap:12px; margin:6px 0 10px; }}
-.no-tile {{ background:#fff; border:1px solid var(--no-line); border-radius:12px; padding:14px 16px;
-  border-top:4px solid var(--no-navy); display:flex; flex-direction:column; gap:4px; }}
-.no-tile.bad {{ border-top-color:var(--no-red); }} .no-tile.good {{ border-top-color:var(--no-green); }}
-.no-tile.warn {{ border-top-color:var(--no-amber); }} .no-tile.info {{ border-top-color:var(--no-teal); }}
-.no-tile .q {{ font-size:.72rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--no-muted); }}
-.no-tile .a {{ font-size:1.18rem; font-weight:750; color:var(--no-navy); line-height:1.2; }}
-.no-tile.bad .a {{ color:var(--no-red); }} .no-tile.good .a {{ color:var(--no-green); }}
-.no-tile .s {{ font-size:.84rem; line-height:1.4; color:var(--no-ink); }}
-.no-tile .f {{ font-size:.74rem; color:var(--no-muted); margin-top:auto; padding-top:6px; }}
 .no-chip {{ display:inline-block; background:#fff; border:1px solid var(--no-line); border-radius:999px;
   padding:3px 11px; margin:0 6px 6px 0; font-size:.8rem; color:var(--no-ink); }}
 .no-chip b {{ color:var(--no-muted); font-weight:600; margin-right:4px; }}
@@ -236,7 +298,7 @@ h2, h3 {{ color:var(--no-navy); font-weight:650 !important; letter-spacing:-0.01
 .no-table.wrap td:first-child, .no-table.wrap td:has(> .l) {{ white-space:normal; text-align:left; min-width:110px; }} .no-table.wrap th:has(> .l) {{ text-align:left; }}
 [class*="st-key-no_ask_"] button, [class*="st-key-no_ask_"] button * {{ white-space:normal; overflow:visible; text-overflow:clip; }}
 @media (max-width: 1100px) {{ .no-why {{ grid-template-columns:1fr; }} }}
-@media (max-width: 700px) {{ .st-key-nav [data-testid="stRadioOption"] {{ min-height:46px; }} .no-tiles, .no-plan .row, .no-sum .row {{ grid-template-columns:1fr; }}
+@media (max-width: 700px) {{ .st-key-nav [data-testid="stRadioOption"] {{ min-height:46px; }} .no-plan .row, .no-sum .row {{ grid-template-columns:1fr; }}
   .no-range-row {{ grid-template-columns:96px 1fr 70px; }} .no-range-row .as {{ display:none; }}
   .no-check {{ grid-template-columns:22px 1fr; }} .no-check span {{ grid-column:2; }}
   .no-table td, .no-table th {{ padding:6px 6px; font-size:.82rem; }} .no-table th {{ font-size:.66rem; }}
@@ -247,6 +309,24 @@ h2, h3 {{ color:var(--no-navy); font-weight:650 !important; letter-spacing:-0.01
   .no-table.plans em {{ display:block; font-size:.7rem; font-weight:650; color:var(--no-muted); text-transform:uppercase; }}
   .no-table td:first-child, .no-table th:first-child {{ white-space:normal; }} .no-table td:has(> .m), .no-table th:has(> .m) {{ display:none; }}
   [data-testid="stColumn"]:has(.st-key-sim_result) {{ position:static; }} }}
+/* Tables of original, adjusted and effective values */
+.no-table.values {{ font-size:.84rem; }} .no-table.values td, .no-table.values th {{ padding:5px 6px; }} .no-table.values td:nth-child(2), .no-table.values th:nth-child(2) {{ text-align:right; }} .no-table.values td {{ white-space:nowrap; }}
+/* Simulator on phones: result and orders first (the figures stay in view), then the settings and the charts */
+@media (max-width: 640px) {{
+  .st-key-sim_split [data-testid="stColumn"]:has(.st-key-sim_top), .st-key-sim_split [data-testid="stColumn"] :has(.st-key-sim_top), .st-key-sim_split [data-testid="stColumn"] :has(.st-key-sim_rest),
+  .st-key-sim_top, .st-key-sim_top :has(> [class*="_sim_"]) {{ display:contents; }}
+  .st-key-sim_top > * {{ order:-1; width:100%; }} .st-key-sim_rest {{ order:1; width:100%; }}
+  .st-key-sim_top [class*="st-key-no_kpis"] {{ order:-2; position:sticky; top:3.75rem; z-index:5; padding:9px 2px 8px; gap:.35rem; }}
+  .st-key-sim_top [class*="st-key-no_kpis"] [data-testid="stHorizontalBlock"] {{ grid-auto-flow:row; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px 0; }} .st-key-sim_top [data-testid="stColumn"]:nth-child(3) {{ border-left:0; }}
+  .st-key-sim_top [class*="st-key-no_kpis"] [data-testid="stMetric"] {{ padding:0 10px; }} .st-key-sim_top [data-testid="stMetricLabel"] p {{ font-size:.72rem !important; }}
+  .st-key-sim_top [data-testid="stMetricValue"] {{ font-size:1.2rem !important; }} .st-key-sim_top [class*="_sim_"] .no-cap {{ padding:0 10px; }} .st-key-sim_top [class*="_sim_"] .no-cap span, .st-key-sim_top .no-cap.low {{ display:none; }}
+  .st-key-sim_top [data-testid="stMetricLabel"] [data-testid="stTooltipIcon"] {{ display:none; }}
+  .st-key-no_panel_settings [data-testid="stHorizontalBlock"] {{ flex-wrap:nowrap; }} .st-key-no_panel_settings [data-testid="stColumn"] {{ min-width:0; }}
+  .no-orders .r b {{ font-size:1.05rem; }} .no-orders {{ padding:12px 14px; }}
+  .no-brief .g {{ grid-template-columns:1fr; }} .no-brief, .st-key-no_panel_history, .st-key-no_panel_decision {{ padding:14px; }} .no-loss {{ font-size:1.6rem; }} .no-ledger {{ border-left:0; border-top:1px solid var(--no-line); padding:10px 0 0; }}
+  .no-risks {{ flex-direction:column; }} .no-row.hd {{ display:none; }} .no-row, .no-row:has(.spark) {{ grid-auto-flow:row; grid-template-columns:repeat(3,minmax(0,1fr)); text-align:left; align-items:start; font-size:.86rem; gap:6px 8px; }}
+  .no-row em {{ display:block; }} .no-row .spark {{ display:none; }} [class*="st-key-no_pick"] [data-testid="stHorizontalBlock"] {{ gap:0; }}
+  .st-key-ov_compare, .st-key-ov_compare [role="radiogroup"] {{ width:100%; }} .no-cap.end {{ justify-content:flex-start; }} }}
 </style>
 """
 

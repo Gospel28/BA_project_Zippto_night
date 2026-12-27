@@ -224,7 +224,7 @@ def calc():
 def app():
     import streamlit as st
     from streamlit.testing.v1 import AppTest
-    from nightowl.ui import lakh, signed
+    from nightowl.ui import lakh, money, signed
     from nightowl.views.planning import VIEWS
     from verify_communication import main_text
     files, button = {}, st.download_button
@@ -255,21 +255,24 @@ def app():
     found = main_text(at)
     open_ = [t for t, box in found if not box and t]
     story = [t for t in open_ if not re.match(r'Showing|Zippto ·|Next step', t)]
-    story = [t for t in story if t not in {m.label for m in at.metric}][1:]      # without header, filter line and the six card labels
+    story = [t for t in story if t not in {m.label for m in at.metric}][1:]      # without header, filter line and the five card labels
     approved = 'Each threshold assumes all other conditions remain at their planned values. Combined pressures may cause losses sooner.'
-    every = sum(len(t.split()) for t in open_)
+    once = lambda t: re.sub(r'Current operation (−₹[\d,]+) Pilot ([+−]₹[\d,]+) Change ', r'\1 \2 ', t)      # the names inside a row show only on phones, where the header row is hidden
+    every = sum(len(once(t).split()) for t in open_) + sum(len(b.label.split()) for b in at.main.get('button') if str(b.key).startswith('ov_case'))
     ok(sum(t.count(approved) for t in open_) == 1, 'the threshold statement is visible once')
     ok(every < 400, f'{every} visible words, labels included')
     labels = {e.label for e in at.expander}
-    words = sum(len(t.split()) for t in story if t not in labels)
+    words = sum(len(once(t).split()) for t in story if t not in labels)
     ok(words < 300, f'{words} words of narrative')
-    print(f'  Overview: {words} words of narrative, {sum(len(t.split()) for t in open_)} with every label')
+    print(f'  Overview: {words} words of narrative, {every} with every label')
     now = ' ¦ '.join(open_)
-    ok(len(at.metric) == 6 and now.index('Management recommendation') < now.index('Night orders delivered') < now.index('Financial Performance')
-       < now.index('Key risks'), 'the recommendation first, then the results and the questions in order')
-    for o in ('Expected', 'Moderate', 'Cautious'):
+    order = ('Executive business summary', 'Recorded results', 'Average per delivered order', 'Night orders delivered', 'Management recommendation', 'Key risks', 'Saved plans', 'Conditions for expanding')
+    ok(len(at.metric) == 5 and 'Contribution per order −₹21.52' in now and [now.index(t) for t in order] == sorted(now.index(t) for t in order), 'summary, recorded results, recommendation, comparison, conditions')
+    for o in R.OUTLOOKS:
         x = S.totals(S.run(base, S.RECOMMENDED_PLAN, o))
-        ok(re.search(rf'{o} {re.escape(signed(x["scenario"]))} current operation: {re.escape(lakh(x["baseline"]))}', now), o + ' next to the unchanged operation')
+        ok(at.button(key='ov_case_' + o) and f'Current operation {money(x["baseline"], 0)} Pilot {signed(x["scenario"], lambda v: money(v, 0))} Change {signed(x["improvement"], lambda v: money(v, 0))}' in now, o + ' next to the current operation')
+    ok('−₹98,741' in now and '+₹49,416' in now and '11,608' in now, 'approved checkpoints')
+    ok('12 stores combined' in now and '80.3% recorded' in now and 'target not set' in now, 'scope of the order limit; on-time delivery is history, not a target')
     for t in ('₹35 is untested', 'margin is thin', 'Capacity is unverified', 'None of the 32 set-ups', 'hypothetical', 'Not a network-wide rollout', 'Stop and review'):
         ok(t in now, 'warning: ' + t)
     box = lambda: next(e.proto.body for e in at.get('html') if 'no-plan"' in e.proto.body)
@@ -327,8 +330,9 @@ def app():
     run(at.selectbox(key='cmp_stress_plan').set_value('Plan A'))
     run(at.selectbox(key='cmp_versus').set_value('Plan A'))
     run(at.button(key='sim_compare_btn').click())
-    ok(at.title[0].value == 'Executive Overview' and next(e for e in at.expander if e.label.startswith('Plan comparison')).proto.expanded, 'saved plans open unfolded')
+    ok(at.title[0].value == 'Executive Overview' and at.radio(key='ov_compare').value == 'saved' and at.button(key='ov_plan_Plan A') and 'Plan A.' in text(), 'the saved plans open, with the last one selected')
     run(at.button(key='rm_Plan A').click())
+    run(at.radio(key='ov_compare').set_value('risk'))
     run(at.button(key='open_risks').click())
     ok(at.selectbox(key='cmp_stress_plan').value != 'Plan A', 'a removed plan is no longer selected')
     pages = at.sidebar.radio[0].options

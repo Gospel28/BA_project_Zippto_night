@@ -31,8 +31,6 @@ def render(df):
     st.html('<div class="no-showing"><b>Forecast</b>All four cities · night orders · '+DATES+' (28 nights)'
             '<span>method: average of the last 7 nights, recent nights count more</span></div>')
     cards([(LABEL[k],f'{v:,}') for k,v in RANGE.items()])
-    st.caption('Built from orders recorded up to 22 Nov 2026. These dates may already have passed: actual orders for them are not in this dashboard, '
-               'so compare the forecast with actual orders before using it for a pilot.')
     be=_break_even()
     st.subheader('High-demand case remains below break-even' if be and RANGE['Upper']<be else
                  f'Expected: {RANGE["Central"]:,} night orders in 28 nights')
@@ -46,6 +44,8 @@ def render(df):
     fig.update_yaxes(title_text='Night orders, '+DATES,rangemode='tozero')
     fig.update_xaxes(type='category')
     show(fig,height=320)
+    st.caption('Built from orders recorded up to 22 Nov 2026. These dates may already have passed: actual orders for them are not in this dashboard, '
+               'so compare the forecast with actual orders before using it for a pilot.')
     note('The low and high cases come from the largest past four-week forecast error. They are planning estimates, not limits, and they assume '
          'fees and stores stay as they were.','Interpretation')
     if be and RANGE['Upper']<be:

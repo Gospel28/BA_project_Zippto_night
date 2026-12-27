@@ -79,6 +79,7 @@ TIPS = {
     'Orders needed per store-hour': 'Break-even orders ÷ nights ÷ open stores ÷ open hours.',
     'Current operation': 'Contribution with the current 16 stores and fees, at the same demand and nights.',
     'Selected plan': 'Simulated contribution with your settings, after rider pay, packaging and night store costs. Company overheads are not included.',
+    'Change vs starting plan': 'Selected plan minus the starting plan as offered, both in the same case and period. Positive = better.',
     'Change vs current': 'Selected plan minus the current operation, both in the same case. Positive = better.',
     # Ask the Data metric labels
     'Delivered orders': 'Orders delivered in the selection.',

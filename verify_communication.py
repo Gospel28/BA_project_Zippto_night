@@ -569,7 +569,7 @@ def pages():
     for p in PAGES:
         main, full = go(nav(p), p)
         if p == 'Executive Overview':
-            for t in ('Financial Performance', 'Night Operations Cost Drivers', 'Free Delivery Experiment Results', 'Management recommendation', 'Key risks'):
+            for t in ('Executive business summary', 'Performance', 'Cause', 'Free delivery', 'Forecast demand', 'Decision', 'Pilot outlook', 'Recorded results', 'Management recommendation', 'Key risks'):
                 ok(t in main, 'Overview question: ' + t)
         else:
             ok(f'Page summary · {VIEW[p]}' in main and all(k in main for k in ('Topic', 'Evidence', 'Implication')), p + ' page summary')
@@ -718,7 +718,10 @@ def snapshot(out):
         text = ' '.join(plain(e.proto.body) for e in at.main.get('html') if ':root' not in e.proto.body)
         text += ' ' + ' '.join(plain(str(e.value)) for k in ('subheader', 'caption', 'markdown', 'info', 'warning') for e in at.main.get(k))
         tables = [{c: [None if pd.isna(v) else round(float(v), 9) for v in f[c]] for c in f.select_dtypes('number')} for f in (d.value for d in at.dataframe)]
-        charts = [[list(p) for p in numbers_in(json.loads(c.proto.spec)['data'])] for c in at.get('plotly_chart')]
+        drawn = [json.loads(c.proto.spec) for c in at.get('plotly_chart')]
+        charts = [[list(p) for p in numbers_in(f['data'])] for f in drawn if not f['layout'].get('meta')]
+        added = {f['layout']['meta']: {k: f['data'][0][k] for k in 'xy'} for f in drawn if f['layout'].get('meta')}      # charts of the visual update
+        added.pop('sensitivity: rider', None)                 # checked point by point in verify_simulator.py
         saved = {}
         for k, v in files.items():
             if k.endswith('.csv'):
@@ -727,7 +730,7 @@ def snapshot(out):
                 assert not RECORDS.search(v.decode('utf-8-sig')), (name, k, 'order, customer or rider records')
             else:                             # a chart: its plotted numbers, whichever way the file was written
                 saved[k] = [list(p) for p in numbers_in(chart_in(v)['data'])]
-        states[name] = dict(metrics=[m.value for m in at.metric], tables=tables, charts=charts, files=saved,
+        states[name] = dict(metrics=[m.value for m in at.metric], labels=[m.label for m in at.metric], added=added, tables=tables, charts=charts, files=saved,
                             figures=sorted(set(re.findall(r'[−+]?₹[\d,]+(?:\.\d+)?(?: L| Cr)?|[−+-]?\d[\d,]*(?:\.\d+)?%?', text))))
     nav = lambda p: at.sidebar.radio[0].set_value(p)
     pick = lambda k, v: at.selectbox(key='filter_' + k).set_value(v)
@@ -825,12 +828,29 @@ def numbers():
 
 
 def compare(a, b):
+    from nightowl.ui import lakh
     ok(list(a) == list(b), 'same clicks in both versions')
     count = dict(states=len(a), cards=0, charts=0, tables=0, downloads=0, values=0)
     problems = []
     for name in a:
         x, y = a[name], b[name]
         x['metrics'] = [CARD_FORMS.get(v, v) for v in x['metrics']]
+        if name.startswith(('start', 'Executive Overview', 'Compare saved plan')):       # contribution per order moved from the cards to the line below them
+            if x['metrics'][3] not in y['figures']:
+                problems.append(f'{name}: contribution per order {x["metrics"][3]}')
+            x['metrics'] = x['metrics'][:3] + x['metrics'][4:]
+        if y['added']:                    # Simulator: a fourth card, 'Change vs starting plan', and two charts are new
+            bars = y['added']['contribution by plan']
+            now = dict(zip((plain(k) for k in bars['y']), bars['x']))
+            if y['labels'][:4] != ['Current operation', 'Selected plan', 'Change vs current', 'Change vs starting plan']:
+                problems.append(f'{name}: result cards {y["labels"][:4]}')
+            y['metrics'] = y['metrics'][:3] + y['metrics'][4:]
+            if y['metrics'][:2] != [lakh(now['Current operation']), lakh(now['Selected plan'])]:
+                problems.append(f'{name}: cards and chart differ')
+            f = x['files'].get('scenario.csv')
+            if f and (abs(sum(f['baseline']) - now['Current operation']) > 1e-6 or abs(sum(f['scenario']) - now['Selected plan']) > 1e-6):
+                problems.append(f'{name}: the chart does not show the earlier result')
+            count['charts'] += len(y['added'])
         if x['metrics'] != y['metrics']:
             problems.append(f'{name}: cards {x["metrics"]} -> {y["metrics"]}')
         count['cards'] += len(x['metrics'])
@@ -850,7 +870,7 @@ def compare(a, b):
                 if not p or p != q:
                     problems.append(f'{name}: numbers in {f} differ')
                 continue
-            if list(p) != list(q):
+            if list(p) != list(q)[:len(p)] or (len(q) > len(p) and f != 'plan_shortlist.csv'):      # the shortlist has new columns after the earlier ones
                 problems.append(f'{name}: columns of {f}')
             for c in p:
                 count['values'] += len(p[c])
@@ -860,7 +880,8 @@ def compare(a, b):
                 if p[c] != q[c] and not words:
                     problems.append(f'{name}: {f} column {c}')
         forms = next((v for k, v in FORMS.items() if name.startswith(k)), {})
-        lost = {forms.get(v, v) for v in x['figures']} - set(y['figures']) - next((v for k, v in GONE.items() if name.startswith(k)), set())
+        true = lambda v: v.replace('-', '−')                   # a hyphen or a true minus sign is the same number
+        lost = {true(forms.get(v, v)) for v in x['figures']} - {true(v) for v in y['figures']} - {true(g) for k, v in GONE.items() if name.startswith(k) for g in v}
         if lost:
             problems.append(f'{name}: figures no longer on screen {sorted(lost)}')
     ok(not problems, '\n'.join(problems[:60]) + f'\n{len(problems)} differences')

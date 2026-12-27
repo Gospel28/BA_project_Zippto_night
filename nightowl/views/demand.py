@@ -7,10 +7,6 @@ def render(r,detail,key):
     cards([('Orders',f'{r.orders:,.0f}'),('Average order value',money(r.aov)),('Repeat customers',f'{r.repeat_rate:.2%}')])
     word={'Night':'night orders','Day':'day orders','All':'orders'}[r.band]
     daytime='daytime ' if r.band=='Day' else ''
-    st.caption(f'About {per_clock_hour(r):,.0f} {word} per {daytime}clock hour, all selected stores together ({7 if r.wk else NIGHTS} days × '
-               f'{CLOCK_HOURS[r.band]} clock hours).'
-               +('' if r.band=='Night' else f' Or {per_recorded_hour(r):,.0f} per hour across the {recorded_hours(r.band)} {daytime}hour-of-day slots '
-                 'with recorded demand: no orders were recorded between 4 am and 6 am. Whether stores were closed then is not confirmed.'))
     y=st.radio('Measure',['Orders','Repeat customers (%)','Average order value (₹)'],horizontal=True,
                help='Choose the measure shown in the chart.')
     col={'Orders':'orders','Repeat customers (%)':'repeat_pct','Average order value (₹)':'aov'}[y]
@@ -20,6 +16,10 @@ def render(r,detail,key):
         hi=d.loc[d[col].idxmax()]
         st.subheader(f'Highest {y.split(" (")[0].lower()}: {label(key,hi[key])}, {fmt(hi[col])}')
     bars(d,key,col,y)
+    st.caption(f'About {per_clock_hour(r):,.0f} {word} per {daytime}clock hour, all selected stores together ({7 if r.wk else NIGHTS} days × '
+               f'{CLOCK_HOURS[r.band]} clock hours).'
+               +('' if r.band=='Night' else f' Or {per_recorded_hour(r):,.0f} per hour across the {recorded_hours(r.band)} {daytime}hour-of-day slots '
+                 'with recorded demand: no orders were recorded between 4 am and 6 am. Whether stores were closed then is not confirmed.'))
     if len(d)>1:
         hi,lo=d.loc[d[col].idxmax()],d.loc[d[col].idxmin()]
         note(f'Highest: <b>{label(key,hi[key])}</b> ({fmt(hi[col])}). Lowest: <b>{label(key,lo[key])}</b> ({fmt(lo[col])}).'

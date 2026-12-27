@@ -34,11 +34,35 @@ def kept_at(key,options,default=None):
     """The same for a list of choices: the position of the stored choice."""
     return {'index':list(options).index(st.session_state.get(key,default or list(options)[0]))}
 
-def cards(items):
-    """items: (title, value) or (title, value, tooltip). Tooltip defaults to explain.TIPS."""
-    for col,item in zip(st.columns(len(items)),items):
-        title,value,*tip=item
-        col.metric(title,value,help=tip[0] if tip else TIPS.get(title),border=True)
+def cards(items,name='main',head=''):
+    """items: (title, value) or (title, value, tooltip). Tooltip defaults to explain.TIPS. name: tells two panels on one page apart. head: HTML line above the figures."""
+    with st.container(key=f'no_kpis_{len(items)}_{name}'):
+        if head:
+            st.html(head)
+        for col,item in zip(st.columns(len(items)),items):
+            title,value,*tip=item
+            col.metric(title,value,help=tip[0] if tip else TIPS.get(title))
+
+def caption_html(title,right='',below=''):
+    return f'<div class="no-cap"><b>{title}</b><span>{right}</span></div>'+(f'<div class="no-cap low">{below}</div>' if below else '')
+
+def caption_row(title,right='',below=''):
+    """Heading of a chart panel: title on the left, scope or unit on the right, one line below."""
+    st.html(caption_html(title,right,below))
+
+def pick_rows(head,items,chosen,key,on_pick):
+    """A small comparison table whose rows can be selected. head: column titles. items: [(id, name, [cells as HTML])].
+
+    The button carries the row name; the style sheet stretches its click area over the row, so it also works with a keyboard.
+    """
+    wide=[1,2,1] if 'spark' in ''.join(items[0][2]) else [1]*(len(head)-1)
+    unit=3.3/sum(wide)
+    st.html(f'<div class="no-row hd" style="grid-template-columns:1fr {" ".join(f"{unit*w:.3f}fr" for w in wide)}">'+''.join(f'<span>{h}</span>' for h in head)+'</div>')
+    for i,(ident,name,cells) in enumerate(items):
+        with st.container(key=f'no_pick_{key}_{i}_{"on" if ident==chosen else "off"}'):
+            a,b=st.columns([1,3.3],gap='small',vertical_alignment='center')
+            a.button(name,key=f'{key}_{ident}',type='tertiary',on_click=on_pick(ident))
+            b.html('<div class="no-row">'+''.join(f'<span><em>{h}</em>{c}</span>' for h,c in zip(head[1:],cells))+'</div>')
 
 def download(df,name,label='Download this data (CSV)'):
     """on_click='ignore': a rerun on click can interrupt a run in progress, and Streamlit then deletes the file before the browser fetches it."""
@@ -52,6 +76,8 @@ def headline(title,detail,band='Night'):
     """Page header band: data-type badge and period, page name, one-line statement in the words of the selected hours."""
     kind='Simulated' if 'SCENARIO' in detail else 'Forecast' if 'FORECAST' in detail else 'Recorded'
     said='<span>Each answer is labelled: recorded, experiment, forecast or simulated</span>' if 'QUESTION' in detail else f'{badge(kind)}<span>{html.escape(KIND[kind][2])}</span>'
+    if 'SUMMARY' in detail:                      # recorded and simulated figures on one page: each section names its own kind
+        said=''
     with st.container(key='no_header'):
         st.html(f'<div class="no-eyebrow">Zippto · Night Owl {said}</div>')
         st.title(title)
@@ -98,12 +124,6 @@ def callout(text,tone='info',title=None):
 
 def section(text):
     st.html(f'<div class="no-section">{html.escape(text)}</div>')
-
-def tiles(items):
-    """Answer tiles: (question, answer, sentence, footnote, tone) with tone in good/warn/bad/info."""
-    body=''.join(f'<div class="no-tile {tone}"><div class="q">{q}</div><div class="a">{a}</div>'
-                 f'<div class="s">{s}</div><div class="f">{f}</div></div>' for q,a,s,f,tone in items)
-    st.html(f'<div class="no-tiles">{body}</div>')
 
 def chips(pairs):
     """Read-only summary of the active filters. Plain text, so it never looks clickable."""

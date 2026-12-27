@@ -12,8 +12,8 @@ def render(df):
     a=df.query("city=='All' and band=='Night' and wk==0 and arm!='All'").set_index('arm')
     g['orders_per_assigned']=a.orders/g.assigned
     g['variable_cm_per_assigned']=(a.cm+a.fixed)/g.assigned
-    st.html(f'<div class="no-showing"><b>Groups</b><b style="color:#0B2545">{PAID}</b> customers paid the usual fee · '
-            f'<b style="color:#0E7C86">{FREE}</b> customers paid nothing<span>chosen at random · all cities · 56 nights</span></div>')
+    st.html(f'<div class="no-showing"><b>Groups</b><b style="color:#133346">{PAID}</b> customers paid the usual fee · '
+            f'<b style="color:#047563">{FREE}</b> customers paid nothing<span>chosen at random · all cities · 56 nights</span></div>')
     if not ((g.orders_per_assigned-g.frequency).abs()<1e-7).all():
         st.error('Assignment totals do not match this snapshot.')
         return
