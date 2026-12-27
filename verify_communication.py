@@ -258,7 +258,7 @@ def facts(stem, t):
         top = cd()[0].astype(float)
         plan = saved_plan().net_contribution
         ok(round(y()[0] / plan) == 6, 'about 6 times')
-        ok(array(t[0].marker.color).astype(float).min() == 3, 'every candidate puts at least 3 cities above the usual peak')
+        ok(array(t[0].marker.color).astype(float).min() == 3, 'every candidate puts at least 3 cities above the historical peak workload')
         ok(top[6] == 1, 'highest bar assumes that all closed-store cost is saved')
         return [lakh(y()[0]), 'about 6 times', f'{top[1:5].sum():.0f} stores', 'at least 3 cities']
     if stem == '10_stress_test_heatmap':
@@ -275,7 +275,7 @@ def facts(stem, t):
         a = at(1)
         m = pd.read_csv(CHART_DIRECTORIES[S].parent / 'decisions' / 'final_decision_matrix.csv', dtype={'configuration': str})
         few = m[m.configuration.isin(['3223', '2223', '2222'])]
-        ok(few.cities_above_p95.min() == 2, 'cities above the usual peak with fewer than 12 stores')
+        ok(few.cities_above_p95.min() == 2, 'cities above the historical peak workload with fewer than 12 stores')
         return ['₹35', money(a['4444'], 0), '16 stores', signed(a['2222']), 'with 8', 'fewer than 12', 'at least 2 cities']
     raise AssertionError('no check for ' + stem)
 
@@ -496,7 +496,7 @@ def limits():
     ok(per * 415 * 28 >= x['fixed'] > per * 414 * 28, '415 a night is enough and 414 is not')
     fee = lambda share: x['variable'] * share / k['fee_plan'] - x['fixed']
     near(fee(k['fee_limit']), 0, 'fee limit')
-    ok(fee(.898) > 0 > fee(.897), '89.8% of orders kept is enough and 89.7% is not')
+    ok(fee(.898) > 0 > fee(.897), '89.8% of demand retained is enough and 89.7% is not')
     near(run(keep=1 - k['closure_limit']), 0, 'closure limit', 1)
     ok(run(keep=1 - .102) > 0 > run(keep=1 - .104) and 10.29 < 100 * k['closure_limit'] < 10.30, 'closure loss of 10.2% is safe; the exact limit is 10.29%')
     near(run(avoid=k['saving_limit']), 0, 'saving limit', 1)
@@ -569,7 +569,7 @@ def pages():
     for p in PAGES:
         main, full = go(nav(p), p)
         if p == 'Executive Overview':
-            for t in ('Current business verdict', 'Costs exceed earnings', 'Free delivery reduced earnings', 'Demand is too low', 'Recorded results', 'Proposed management strategy', 'Why test', 'Why not expand', 'Financial and operational risks'):
+            for t in ('Current business verdict', 'Store costs exceed contribution', 'Free delivery reduced contribution', 'Demand is too low', 'Recorded results', 'Proposed management strategy', 'Why test', 'Why not expand', 'Financial and operational risks'):
                 ok(t in main, 'Overview question: ' + t)
         else:
             seen = full if p == 'Ask the Data' else main          # folded there, with the scope and limitations
@@ -665,10 +665,10 @@ def pages():
 
     # Simulator: guide, plain names, and a positive result is not called workable
     main, full = go(nav('Interactive Decision Simulator'), 'Simulator')
-    for t in ('Starting plan', 'Night stores per city', 'Delivery fee', 'Orders kept after closures', 'Closed-store cost saved', 'Service risk', 'Break-even',
+    for t in ('Starting plan', 'Night stores per city', 'Delivery fee', 'Demand retained after closures', 'Closed-store cost saved', 'Service risk', 'Break-even',
               'Store workload', 'A positive result does not confirm feasibility', 'Cautious', 'Optimistic'):
         ok(t in full, 'Simulator guide: ' + t)
-    ok('Bengaluru 3 · Gurugram 2 · Hyderabad 2 · Mumbai 3' in full, 'city names for store set-ups')
+    ok('Bengaluru 3 · Gurugram 2 · Hyderabad 2 · Mumbai 3' in full, 'city names for operating plans')
     main, _ = go(at.selectbox(key='sim_preset').set_value('3333 stores with ₹35 fee'), 'Simulator recommended')
     ok('that needs a pilot' in main and '12 stores' in main, 'positive result needs a pilot')
     for o in ('Cautious', 'Optimistic', 'Expected'):
@@ -806,6 +806,17 @@ OVERVIEW_FORMS = {'−₹6.32 L': '₹6.32 L', '+14.9%': '14.855%', '−₹12.48
 FORMS = {'start': OVERVIEW_FORMS, 'Executive Overview': OVERVIEW_FORMS, 'Compare saved plan': OVERVIEW_FORMS,
          'Experiment': {'-0.43': '−0.43'}, 'Chart Experiment Analysis': {'-0.43': '−0.43'}}
 FORMS['Simulator risk'] = {'₹21,450': '−₹21,450'}      # 'the plan loses ₹21,450' is now 'Contribution with these risks: −₹21,450'
+# Agreed terms of the final communication patch. The earlier words are translated and must then match exactly.
+TERMS = (('Above usual peak', 'Above historical peak workload'), ('Within usual peak', 'Within historical peak workload'), ('above usual peak', 'above historical peak workload'),
+         ('Usual peak', 'Historical peak workload'), ('Orders kept', 'Demand retained'), ('Today’s fees', 'Existing delivery-fee policy'))
+
+
+def term(v):
+    for old, new in TERMS if isinstance(v, str) else ():
+        v = v.replace(old, new)
+    return v
+
+
 PLAN_NAMES = {'Today': 'Current operation'}      # the only plan name that changed in plan_shortlist.csv
 CARD_FORMS = {'+14.85%': '+14.9%'}          # the lift card, now rounded as everywhere else
 
@@ -855,7 +866,7 @@ def compare(a, b):
         if x['metrics'] != y['metrics']:
             problems.append(f'{name}: cards {x["metrics"]} -> {y["metrics"]}')
         count['cards'] += len(x['metrics'])
-        x['tables'] = [{RENAMED.get(c, c): v for c, v in t.items()} for t in x['tables']]
+        x['tables'] = [{term(RENAMED.get(c, c)): [term(i) for i in v] if isinstance(v, list) else v for c, v in t.items()} for t in x['tables']]
         for kind in ('charts', 'tables'):
             if x[kind] != y[kind]:
                 problems.append(f'{name}: {kind} differ')
@@ -875,6 +886,7 @@ def compare(a, b):
                 problems.append(f'{name}: columns of {f}')
             for c in p:
                 count['values'] += len(p[c])
+                p[c] = [term(v) for v in p[c]]
                 if (f, c) == ('plan_shortlist.csv', 'plan'):
                     p[c] = [PLAN_NAMES.get(v, v) for v in p[c]]
                 words = (f, c) in REWORDED and len(p[c]) == len(q[c]) and all(isinstance(i, str) for i in p[c] + q[c])

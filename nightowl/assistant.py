@@ -43,7 +43,7 @@ MAX_WORDS = 60
 PAST_DATES = ('These dates may already have passed. Actual orders for them are not in this dashboard, so the forecast cannot be checked here.')
 UNTESTED = 'The ₹35 fee has not been tested on customers. ₹25 is the only paid fee they have tried.'
 ONE_AT_A_TIME = 'Each limit moves one assumption and holds all others at plan. Smaller misses on several at once can also bring contribution to zero.'
-NOT_CAPACITY = 'The usual peak is a benchmark from past demand (the busiest 5% of store-hours), not a measured capacity.'
+NOT_CAPACITY = 'The historical peak workload is a benchmark from past demand (the busiest 5% of store-hours), not a measured capacity.'
 FEW_STORES = ('The model loses the same share of a city’s orders whether one store closes or three, so results with 1 or 2 stores per city are '
               'likely too favourable.')
 
@@ -154,7 +154,7 @@ def words_of(names):
 
 
 def fee_name(fee):
-    return 'today’s fees' if fee is None else 'free delivery for all' if fee == 0 else f'₹{fee} fee'
+    return 'the existing delivery-fee policy' if fee is None else 'free delivery for all' if fee == 0 else f'₹{fee} fee'
 
 
 def plan_name(p):
@@ -163,8 +163,8 @@ def plan_name(p):
 
 def plan_words(p):
     """A plan as a question the assistant itself understands."""
-    fee = 'today’s fees' if p['fee'] is None else f'a ₹{p["fee"]} fee'
-    return f'{"".join(map(str, p["sites"]))} at {fee}'
+    fee = 'the existing delivery-fee policy' if p['fee'] is None else f'a ₹{p["fee"]} fee'
+    return f'{"".join(map(str, p["sites"]))} {"under" if p["fee"] is None else "at"} {fee}'
 
 
 SOURCE = {
@@ -273,7 +273,10 @@ def number(text):
     return float(NUM[text]) if text in NUM else float(text)
 
 
-PHRASES = [
+PHRASES = [      # the dashboard's own terms come first, so the rules below read them like the shorter words people use
+    (r'\b(?:the\s*)?existing\s*delivery[\s-]*fee\s*policy\b', "today's fees"), (r'\bhistorical\s*peak\s*workloads?\b', 'usual peak'),
+    (r'\boperating\s*plan(s?)\b', r'set-up\1'), (r'\bdemand\s*retained\b', 'orders kept'), (r'\b(?:the\s*)?current\s*operation\b', "today's set-up"),
+   
     (r"\b(?:do\s*not|don't)\s*(?:include|count|show)\b|\bnot\s*(?:counting|including|considering)\b|\bleav(?:e|ing)\s*out\b", 'excluding'),
     (r'\b(except|excluding|but\s*not)\s*(?:in|for|on|during)\s+', r'\1 '),
     (r'\boutside\s*(?:of\s*)?(?=(?:' + '|'.join(A.CITY_ALIASES) + r')\b)', 'excluding '),
@@ -866,13 +869,13 @@ def best_fee(lab, t, slots, q):
     r = stores_only(lab, p, slots)
     d = r.table
     a = d.loc[d.contribution.idxmax()]
-    return replace(r, headline=f'With 3 stores per city, the {a.fee} projects the most of the fees with evidence: {pm(a.contribution)}. It has not been tested on customers', reading={**r.reading, 'Question type': 'Which fee', 'Set-up': '3 stores per city (not stated, so the recommended set-up is used)'},
+    return replace(r, headline=f'With 3 stores per city, the {a.fee} projects the most of the fees with evidence: {pm(a.contribution)}. It has not been tested on customers', reading={**r.reading, 'Question type': 'Which fee', 'Operating plan': '3 stores per city (not stated, so the recommended operating plan is used)'},
                    follow=['What is the contribution of 4444 at a ₹35 fee?', 'Did free delivery pay for itself?', 'What could invalidate the recommended pilot?'], topic='best_fee')
 
 
 def retention(lab, t, slots, q):
     k = slots['percent']
-    return clarify('Orders kept after stores close, or orders kept at the ₹35 fee?', [('After stores close', f'What if {k:g}% of orders stay after closures?'), ('At the ₹35 fee', f'What if {k:g}% of orders stay with 3333 at a ₹35 fee?')], topic='retention')
+    return clarify('Demand retained after stores close, or demand retained at the ₹35 fee?', [('After stores close', f'What if {k:g}% of orders stay after closures?'), ('At the ₹35 fee', f'What if {k:g}% of orders stay with 3333 at a ₹35 fee?')], topic='retention')
 
 
 # ---------- Answers: delivery delay ----------
@@ -953,7 +956,7 @@ def _outlook(slots):
 def _bad_plan(p):
     """Limits of the evidence for a plan. Returns a reply to give instead of a result, or None."""
     if any(n < 1 or n > 4 for n in p['sites']):
-        return decline('Every city has 4 night stores today. Set-ups from 1 to 4 stores per city can be tested; there is no evidence for more, or for closing a city.', ['Which plan performs best under Moderate Downside?'])
+        return decline('Every city has 4 night stores today. Operating plans from 1 to 4 stores per city can be tested; there is no evidence for more, or for closing a city.', ['Which plan performs best under Moderate Downside?'])
     if p['fee'] is not None and not 0 <= p['fee'] <= 100:
         return decline(f'A ₹{p["fee"]} fee is far outside anything tried or modelled, so there is no sensible result. ₹25 was tested on customers and ₹35 was modelled.', ['What is the contribution of 3333 at a ₹35 fee?'])
     return None
@@ -969,7 +972,7 @@ def _needs_response(lab, p, outlook='Expected'):
     if state == 'ok' and sum(p['sites']) != 16:
         ev.append(f'To match the recommended pilot, about {up(100 * level):.1f}% would have to stay.')
     return clarify(f'₹{p["fee"]} has not been tested, so I need your assumption: what share of orders would stay at that fee?', [(f'{share_}% stay at a ₹{p["fee"]} fee', f'What if {share_}% of orders stay with {code}?') for share_ in (95, 90, 80)],
-                   evidence=ev, labels=[SIMULATED], reading={'Question type': 'What-if on the delivery fee', 'Set-up': plan_name(p), 'Missing': 'Share of orders that stay'}, topic='response',
+                   evidence=ev, labels=[SIMULATED], reading={'Question type': 'What-if on the delivery fee', 'Operating plan': plan_name(p), 'Missing': 'Share of orders that stay'}, topic='response',
                    limits=['The buttons are examples to try, not estimates.'])
 
 
@@ -1025,7 +1028,7 @@ def plan(lab, t, slots, q):
     ev = [f'Changing nothing gives {pm(e.unchanged)} in the {first} case, so the difference is {pm(e.difference)}.']
     if e.break_even and not pd.isna(e.break_even):
         ev.append(f'{first} orders are {e.orders:,.0f}; break-even is {e.break_even:,.0f} ({e.orders / e.break_even - 1:+.1%}).'.replace('-', '−'))
-    ev.append(f'Busiest hour: above the usual peak in {words_of(above)}.' if above else 'Busiest hour: within the usual peak' + (' in every city.' if not city else '.'))
+    ev.append(f'Busiest hour: above the historical peak workload in {words_of(above)}.' if above else 'Busiest hour: within the historical peak workload' + (' in every city.' if not city else '.'))
     turn = [c for c in CASES if v.contribution[c] < 0]
     say = ('It stays positive in all four cases.' if not turn else 'It loses money in every case shown.' if len(turn) == 4 else f'It turns negative in the {words_of(turn)} case{"s" if len(turn) > 1 else ""}: worth a controlled pilot at most, not a rollout.')
     if S.same({**clean(p), 'preset': ''}, {**S.TODAY_PLAN, 'preset': ''}):
@@ -1039,7 +1042,7 @@ def plan(lab, t, slots, q):
         lim.insert(0, f'It uses your assumption that {p["response"]:.0%} of orders stay at a ₹{p["fee"]} fee. That is not validated.')
     own = [ASSUMED] if p.get('response') is not None else []
     return Reply('answer', head, [SIMULATED, *own], ev, say, lim, d, PACK_COLUMNS, dict(kind='bars', x='case', y='contribution', label='Contribution, 4 weeks (₹)', color='sim'),
-                 {'Question type': 'Result of a plan', 'Set-up': plan_name(p), 'City': city or 'All four cities', 'Planning case': words_of(named) if named else 'Not stated, so Expected is shown first'},
+                 {'Question type': 'Result of a plan', 'Operating plan': plan_name(p), 'City': city or 'All four cities', 'Planning case': words_of(named) if named else 'Not stated, so Expected is shown first'},
                  source=source('risk', city or 'All four cities, night orders', 'Orders × contribution per order − store costs, for each case’s own assumptions. No results are averaged.'),
                  follow=['Why recommend 3333 instead of 3223?', 'What could invalidate the recommended pilot?', 'What does Moderate Downside assume?'], file='plan_result', topic='plan')
 
@@ -1057,9 +1060,9 @@ def stores_only(lab, p, slots):
     return Reply('answer', f'It depends on the fee. With {sum(p["sites"])} stores ({S.describe_stores(p["sites"])}), the expected result runs from {pm(d.contribution.min())} to {pm(hi.contribution)} ({hi.fee})', [SIMULATED],
                  [f'Orders to break even: {min(d.break_even):,.0f} at the {d.loc[d.break_even.idxmin()].fee}, {max(d.break_even):,.0f} with {d.loc[d.break_even.idxmax()].fee[0].lower() + d.loc[d.break_even.idxmax()].fee[1:]}.'],
                  'No fee was stated, so every fee with evidence is shown.', [UNTESTED, NOT_CAPACITY, *([FEW_STORES] if min(p['sites']) < 3 else [])], d,
-                 [('fee', 'Delivery fee', 'text'), ('contribution', 'Expected, 4 weeks', 'signed'), ('moderate', 'Moderate downside', 'signed'), ('orders', 'Orders', 'count'), ('break_even', 'Orders to break even', 'count'), ('above', 'Above usual peak', 'text')],
-                 dict(kind='bars', x='fee', y='contribution', label='Expected contribution, 4 weeks (₹)', color='sim'), {'Question type': 'Result of a store set-up', 'Set-up': f'{sum(p["sites"])} stores ({S.describe_stores(p["sites"])})', 'Delivery fee': 'Not stated: all four shown', 'Planning case': 'Expected and Moderate'},
-                 source=source('risk', 'All four cities, night orders', 'The same store set-up simulated at each fee.'), follow=[f'What is the contribution of {code} at a ₹35 fee?', f'Is workload within the usual peak with {code}?', 'Which plan performs best under Moderate Downside?'], file='store_set_up', topic='plan')
+                 [('fee', 'Delivery fee', 'text'), ('contribution', 'Expected, 4 weeks', 'signed'), ('moderate', 'Moderate downside', 'signed'), ('orders', 'Orders', 'count'), ('break_even', 'Orders to break even', 'count'), ('above', 'Above historical peak workload', 'text')],
+                 dict(kind='bars', x='fee', y='contribution', label='Expected contribution, 4 weeks (₹)', color='sim'), {'Question type': 'Result of an operating plan', 'Operating plan': f'{sum(p["sites"])} stores ({S.describe_stores(p["sites"])})', 'Delivery fee': 'Not stated: all four shown', 'Planning case': 'Expected and Moderate'},
+                 source=source('risk', 'All four cities, night orders', 'The same stores simulated at each fee.'), follow=[f'What is the contribution of {code} at a ₹35 fee?', f'Is workload within the historical peak workload with {code}?', 'Which plan performs best under Moderate Downside?'], file='store_set_up', topic='plan')
 
 
 def fee(lab, t, slots, q):
@@ -1069,13 +1072,13 @@ def fee(lab, t, slots, q):
         return clarify(f'₹{x} more than which fee? Customers in the test paid ₹25 or nothing.', [(f'₹{25 + x} fee with 3 stores per city', f'What is the contribution of 3333 at a ₹{25 + x} fee?'), (f'₹{25 + x} fee with today’s 16 stores', f'What is the contribution of 4444 at a ₹{25 + x} fee?')], topic='fee')
     f = slots['fee']
     if f == 'today':
-        return clarify('With how many stores? The result depends on it.', [('Today’s 16 stores', 'What does today’s set-up earn?'), ('3 stores per city', 'What is the contribution of 3333 at today’s fees?')], topic='fee')
+        return clarify('With how many stores? The result depends on it.', [('Today’s 16 stores', 'What does the current operation earn?'), ('3 stores per city', 'What is the contribution of 3333 under the existing delivery-fee policy?')], topic='fee')
     bad = _bad_plan({'sites': [4] * 4, 'fee': f})
     if bad:
         return bad
     show = 'free delivery for all' if f == 0 else f'a ₹{f} fee'
     at = 'with free delivery for all' if f == 0 else f'at a ₹{f} fee'
-    return clarify(f'The result {at} depends on the number of stores. Which set-up should I use?', [('3 stores per city (the recommended set-up)', f'What is the contribution of 3333 {at}?'), ('Today’s 16 stores', f'What is the contribution of 4444 {at}?'),
+    return clarify(f'The result {at} depends on the number of stores. Which operating plan should I use?', [('3 stores per city (the recommended operating plan)', f'What is the contribution of 3333 {at}?'), ('Today’s 16 stores', f'What is the contribution of 4444 {at}?'),
                    ('10 stores (Bengaluru 3, Gurugram 2, Hyderabad 2, Mumbai 3)', f'What is the contribution of 3223 {at}?')], reading={'Question type': 'What-if on the delivery fee', 'Fee': show, 'Missing': 'Number of stores'}, labels=[SIMULATED], topic='fee')
 
 
@@ -1136,11 +1139,11 @@ def rider(lab, t, slots, q):
 
     inside = R.conditions(outlook)['extra']
     if inside and x > 0 and not re.search(r'\bin\s*(all|total)\b', t) and S.is_changed(clean(p)):
-        code = ''.join(map(str, p['sites'])) + (' at today’s fees' if p['fee'] is None else ' with free delivery' if p['fee'] == 0 else f' at a ₹{p["fee"]} fee')
+        code = ''.join(map(str, p['sites'])) + (' under the existing delivery-fee policy' if p['fee'] is None else ' with free delivery' if p['fee'] == 0 else f' at a ₹{p["fee"]} fee')
         return clarify(f'The {outlook} case already includes {rs(inside, 2 if inside % 1 else 0)} extra rider cost per order. Which total should I test?', [(f'{rs(k, 2 if k % 1 else 0)} per order {words}', f'What happens to {code} if rider costs rise ₹{k:g} in total in the {outlook} case{f" in {city}" if city else ""}?') for k, words in ((inside + x, f'in total: the case and your {rs(x, 2 if x % 1 else 0)}'), (x, 'in total: yours replaces the case'))], topic='rider')
     own = R.conditions(outlook)['extra']                   # extra cost already inside the case: 0 in Expected
     if own and not S.is_changed(clean(p)):
-        return clarify('For today’s set-up I can test rider cost in the Expected case only. Which one should I use?', [('Today’s set-up, Expected', f'What happens to today’s set-up if rider costs {"rise" if x > 0 else "fall"} ₹{abs(x):g}?'),
+        return clarify('For the current operation I can test rider cost in the Expected case only. Which one should I use?', [('Current operation, Expected', f'What happens to the current operation if rider costs {"rise" if x > 0 else "fall"} ₹{abs(x):g}?'),
                        (f'Recommended pilot, {outlook}', f'What happens to the recommended pilot if rider costs {"rise" if x > 0 else "fall"} ₹{abs(x):g} in the {outlook} case?')])
 
     def result(amount):
@@ -1206,7 +1209,7 @@ def conditions_change(lab, t, slots, q, what):
         value = 1 - pct / 100 if lost else pct / 100
         key, words, was = 'keep', f'{value:.1%} of orders stay where a store closes, instead of {c["keep"]:.0%}', c['keep']
         if min(p['sites']) == 4:
-            return clarify('No store closes in that set-up, so this has no effect. Which set-up should I use?', [('3 stores per city, ₹35 fee', f'What if {pct:g}% of orders {"are lost" if lost else "stay"} after closures with 3333 at a ₹35 fee?')])
+            return clarify('No store closes in that operating plan, so this has no effect. Which operating plan should I use?', [('3 stores per city, ₹35 fee', f'What if {pct:g}% of orders {"are lost" if lost else "stay"} after closures with 3333 at a ₹35 fee?')])
     elif what == 'saving':
         value, key = pct / 100, 'avoid'
         words, was = f'{value:.0%} of closed-store cost is really saved, instead of {c["avoid"]:.0%}', c['avoid']
@@ -1242,8 +1245,8 @@ def _grid_row(name, r):
     return {'choice': name, 'set_up': set_up(r), 'expected': r.expected, 'moderate': r.moderate, 'cautious': r.cautious, 'severe': r.severe, 'of_peak': r.of_peak, 'above': ', '.join(r.above) or 'None'}
 
 
-GRID_COLUMNS = [('choice', 'Choice', 'text'), ('set_up', 'Set-up', 'text'), ('expected', 'Expected', 'signed'), ('moderate', 'Moderate', 'signed'), ('cautious', 'Cautious', 'signed'), ('severe', 'Severe', 'signed'), ('of_peak', 'Busiest hour vs usual peak', 'pct0'),
-                ('above', 'Above usual peak', 'text')]
+GRID_COLUMNS = [('choice', 'Choice', 'text'), ('set_up', 'Operating plan', 'text'), ('expected', 'Expected', 'signed'), ('moderate', 'Moderate', 'signed'), ('cautious', 'Cautious', 'signed'), ('severe', 'Severe', 'signed'), ('of_peak', 'Busiest hour vs historical peak workload', 'pct0'),
+                ('above', 'Above historical peak workload', 'text')]
 
 
 def best(lab, t, slots, q):
@@ -1257,20 +1260,20 @@ def best(lab, t, slots, q):
     good = d[d.passes]
     pilot = d[[S.same(S.plan_of('', a, b), {**S.RECOMMENDED_PLAN, 'preset': ''}) for a, b in zip(d.sites, d.fee)]].iloc[0]
     both = int((good.moderate > 0).sum())
-    keep = [('Best on money alone', top), ('Best with stores within their usual peak', safe)]
+    keep = [('Best on money alone', top), ('Best with stores within their historical peak workload', safe)]
     if (safe.sites, safe.fee) != (pilot.sites, pilot.fee):
         keep.append(('Recommended pilot', pilot))
     keep.append(('Change nothing', d[d.unchanged].iloc[0]))
     rows = pd.DataFrame([_grid_row(n, r) for n, r in keep])
     word = {'Moderate': 'a moderate downside'}.get(c, f'the {c} case')
-    head = f'In {word}, {set_up(safe)} is best among set-ups that keep stores within their usual peak: {pm(safe[k])}. On money alone it is {set_up(top)}: {pm(top[k])}'
-    ev = [f'The money-only leader would run its busiest stores at {top.of_peak:.0%} of the usual peak, so it is not a workable choice on this evidence.',
-          (f'No set-up of the {len(d):,} is within the usual peak, positive in Expected and positive in Moderate at the same time.' if not both else f'{both} set-ups are within the usual peak and positive in both Expected and Moderate.')]
-    say = ('No plan offers a safe fallback: if a moderate downside looks likely, wait or limit the pilot.' if not both and c != 'Expected' else 'The recommended pilot leads the set-ups that pass both checks. It is a pilot, not a rollout, because the margin is thin.' if c == 'Expected' else '')
-    return Reply('answer', head, [SIMULATED], ev, say, [NOT_CAPACITY, FEW_STORES, f'{len(d):,} set-ups were compared: 1 to 4 stores per city at four fees. Counts of set-ups are not chances of success.'], rows, GRID_COLUMNS, None,
+    head = f'In {word}, {set_up(safe)} is best among operating plans that keep stores within their historical peak workload: {pm(safe[k])}. On money alone it is {set_up(top)}: {pm(top[k])}'
+    ev = [f'The money-only leader would run its busiest stores at {top.of_peak:.0%} of the historical peak workload, so it is not a workable choice on this evidence.',
+          (f'No operating plan of the {len(d):,} is within the historical peak workload, positive in Expected and positive in Moderate at the same time.' if not both else f'{both} operating plans are within the historical peak workload and positive in both Expected and Moderate.')]
+    say = ('No plan offers a safe fallback: if a moderate downside looks likely, wait or limit the pilot.' if not both and c != 'Expected' else 'The recommended pilot leads the operating plans that pass both checks. It is a pilot, not a rollout, because the margin is thin.' if c == 'Expected' else '')
+    return Reply('answer', head, [SIMULATED], ev, say, [NOT_CAPACITY, FEW_STORES, f'{len(d):,} operating plans were compared: 1 to 4 stores per city at four fees. Counts of operating plans are not chances of success.'], rows, GRID_COLUMNS, None,
                  {'Question type': 'Best plan', 'Planning case': c + ('' if slots.get('cases') else ' (not stated)'), 'Ranking': 'Highest contribution, first without and then with the workload check'},
-                 source=source('risk', f'{len(d):,} store and fee set-ups, all four cities', 'Every set-up simulated in full under the case, then ranked by contribution. No score is used.'),
-                 follow=['Why recommend 3333 instead of 3223?', 'How many plans stay positive in Moderate and within the usual peak?', 'What does Moderate Downside assume?'], file='best_plans', topic='best')
+                 source=source('risk', f'{len(d):,} operating plans, all four cities', 'Every operating plan simulated in full under the case, then ranked by contribution. No score is used.'),
+                 follow=['Why recommend 3333 instead of 3223?', 'How many plans stay positive in Moderate and within the historical peak workload?', 'What does Moderate Downside assume?'], file='best_plans', topic='best')
 
 
 def compare(lab, t, slots, q):
@@ -1278,7 +1281,7 @@ def compare(lab, t, slots, q):
     ps = plans_from(slots)
     if len(ps) < 2:                                        # "what about 2222?" after a comparison: one plan named, so set it against the pilot
         if not ps or S.same({**clean(ps[0]), 'preset': '', 'fee': 35}, {**S.RECOMMENDED_PLAN, 'preset': ''}):
-            return clarify('Which two plans should I compare?', [('Pilot and today', 'Compare the pilot with today’s set-up'), ('Pilot and 10 stores', 'Why recommend 3333 instead of 3223?')])
+            return clarify('Which two plans should I compare?', [('Pilot and today', 'Compare the pilot with the current operation'), ('Pilot and 10 stores', 'Why recommend 3333 instead of 3223?')])
         ps = plans_from({'plans': [([3] * 4, 35, True)]}) + ps
     assumed = [p for p in ps if p['missing']]
     ps = [dict(clean(p), fee=35) if p['missing'] else clean(p) for p in ps][:4]
@@ -1294,10 +1297,10 @@ def compare(lab, t, slots, q):
     ev, busy = [], {}
     for i, p in enumerate(ps):
         w = F.workload(S.run(lab.base, p))
-        over = w[w.status != 'Within usual peak']
+        over = w[w.status != 'Within historical peak workload']
         busy[i] = over
         if len(over):
-            ev.append(f'{plan_name(p)}: ' + ', '.join(f'{r.city} at {r.of_peak:.0%} of its usual peak ({r.busiest:.1f} orders an hour per store against {r.usual_peak:g})' for r in over.itertuples()) + '.')
+            ev.append(f'{plan_name(p)}: ' + ', '.join(f'{r.city} at {r.of_peak:.0%} of its historical peak workload ({r.busiest:.1f} orders an hour per store against {r.usual_peak:g})' for r in over.itertuples()) + '.')
     lead = rows.expected.idxmax()
     gap = abs(x.expected - y.expected)
     asked = _outlook(slots)
@@ -1307,14 +1310,14 @@ def compare(lab, t, slots, q):
         o = rows.iloc[other]
         p = rows.iloc[rec]
         if k == 'expected' and o.expected > p.expected and len(busy[other]) and not len(busy[rec]):
-            head = f'The recommended set-up keeps every city within its usual peak. The alternative projects {rs(o.expected - p.expected)} more, but {words_of(busy[other].city)} would run above theirs'
+            head = f'The recommended operating plan keeps every city within its historical peak workload. The alternative projects {rs(o.expected - p.expected)} more, but {words_of(busy[other].city)} would run above theirs'
             say = 'This trades money for lower operating risk. The higher figure is only real if busier stores can keep up, and that has not been tested.'
         else:
-            head = f'The recommended set-up projects {pm(p[k])} against {pm(o[k])} in the {k.title()} case'
-            say = 'It is also within the usual peak in every city.' if not len(busy[rec]) else ''
+            head = f'The recommended operating plan projects {pm(p[k])} against {pm(o[k])} in the {k.title()} case'
+            say = 'It is also within the historical peak workload in every city.' if not len(busy[rec]) else ''
     else:
         head = f'{rows.plan[lead]} projects more in the Expected case, by {rs(gap)}' if len(ps) == 2 else f'{rows.plan[lead]} projects the most in the Expected case: {pm(rows.expected[lead])}'
-        say = 'Check workload before money: a plan above its usual peak may not keep its orders.' if any(len(v) for v in busy.values()) else 'All of these keep stores within their usual peak.'
+        say = 'Check workload before money: a plan above its historical peak workload may not keep its orders.' if any(len(v) for v in busy.values()) else 'All of these keep stores within their historical peak workload.'
     ev.insert(0, f'Moderate downside: ' + ', '.join(f'{pm(v)}' for v in rows.moderate) + ', in the order shown.')
     if rec is not None and len(ps) == 2:
         fewer, more = (a, b) if sum(a['sites']) < sum(b['sites']) else (b, a)
@@ -1322,7 +1325,7 @@ def compare(lab, t, slots, q):
         if v:
             ev.append(f'The lead reverses if fewer than about {v:.0%} of orders stay in {words_of(c_ for c_, m, n in zip(CITIES, fewer["sites"], more["sites"]) if m < n)}, where the smaller plan closes more stores (the plan assumes 95%).')
     lim = [NOT_CAPACITY] + ([FEW_STORES] if any(min(p['sites']) < 3 for p in ps) else []) + ([UNTESTED] if any(p['fee'] == 35 for p in ps) else [])
-    return Reply('answer', head, [SIMULATED], ev, say, lim, rows, [('plan', 'Plan', 'text'), ('expected', 'Expected', 'signed'), ('moderate', 'Moderate', 'signed'), ('cautious', 'Cautious', 'signed'), ('severe', 'Severe', 'signed'), ('of_peak', 'Busiest hour vs usual peak', 'pct0'), ('above', 'Above usual peak', 'text')],
+    return Reply('answer', head, [SIMULATED], ev, say, lim, rows, [('plan', 'Plan', 'text'), ('expected', 'Expected', 'signed'), ('moderate', 'Moderate', 'signed'), ('cautious', 'Cautious', 'signed'), ('severe', 'Severe', 'signed'), ('of_peak', 'Busiest hour vs historical peak workload', 'pct0'), ('above', 'Above historical peak workload', 'text')],
                  None, {'Question type': 'Plan comparison', 'Plans': '; '.join(plan_name(p) for p in ps), 'Delivery fee': '₹35 used where no fee was stated' if assumed else 'As stated', 'Planning case': 'All four shown'},
                  source=source('risk', 'All four cities, night orders, 4 weeks', 'Each plan simulated in full in each case. Workload = average busiest hour against the busiest 5% of past store-hours.'),
                  follow=['When would 3223 be better than 3333?', 'Which plan performs best under Moderate Downside?', 'What could invalidate the recommended pilot?'], file='plan_comparison', topic='compare')
@@ -1341,11 +1344,11 @@ def why_plan(lab, t, slots, q):
     fee_only, stores_only_ = S.totals(S.run(lab.base, S.plan_of('', '4444', 35))), S.totals(S.run(lab.base, S.plan_of('', '3333', 25)))
     rows = pd.DataFrame([{'plan': 'Change nothing', 'expected': today['scenario']}, {'plan': '16 stores, ₹35 fee', 'expected': fee_only['scenario']}, {'plan': '3 stores per city, ₹25 fee', 'expected': stores_only_['scenario']}, {'plan': '3 stores per city, ₹35 fee', 'expected': x['scenario']}])
     alone = 'Neither a higher fee nor fewer stores is enough alone; together the projection turns positive.' if max(fee_only['scenario'], stores_only_['scenario']) < 0 < x['scenario'] else ''
-    return Reply('answer', f'3 stores per city at a ₹35 fee has the highest expected result ({pm(r.expected)}) of the {len(good)} set-ups that pass both checks', [SIMULATED],
-                 [f'The two checks: a positive expected contribution, and no city above its usual peak. {len(good)} of {len(d):,} set-ups pass.', alone, f'₹35 is the next fee modelled above ₹25, the only paid fee tested on customers.'],
+    return Reply('answer', f'3 stores per city at a ₹35 fee has the highest expected result ({pm(r.expected)}) of the {len(good)} operating plans that pass both checks', [SIMULATED],
+                 [f'The two checks: a positive expected contribution, and no city above its historical peak workload. {len(good)} of {len(d):,} operating plans pass.', alone, f'₹35 is a modelled fee. ₹25 is the only paid fee tested on customers, and the study records no reason for choosing ₹35.'],
                  'It is a controlled pilot and not a rollout: ' + f'orders are only {x["orders"] / x["break_even"] - 1:.1%} above break-even, and a moderate downside gives {pm(r.moderate)}.', [UNTESTED, NOT_CAPACITY], rows,
-                 [('plan', 'Set-up', 'text'), ('expected', 'Expected, 4 weeks', 'signed')], dict(kind='bars', x='plan', y='expected', label='Expected contribution, 4 weeks (₹)', color='sim'), {'Question type': 'Reason for the recommendation', 'Plan': plan_name(S.RECOMMENDED_PLAN), 'Planning case': 'Expected'},
-                 source=source('risk', f'{len(d):,} set-ups, all four cities', 'Two pass-or-fail checks, then the highest expected contribution. No score is used.'), follow=['Why recommend 3333 instead of 3223?', 'What could invalidate the recommended pilot?', 'Which plan performs best under Moderate Downside?'], file='why_this_plan', topic='why_plan')
+                 [('plan', 'Operating plan', 'text'), ('expected', 'Expected, 4 weeks', 'signed')], dict(kind='bars', x='plan', y='expected', label='Expected contribution, 4 weeks (₹)', color='sim'), {'Question type': 'Reason for the recommendation', 'Plan': plan_name(S.RECOMMENDED_PLAN), 'Planning case': 'Expected'},
+                 source=source('risk', f'{len(d):,} operating plans, all four cities', 'Two pass-or-fail checks, then the highest expected contribution. No score is used.'), follow=['Why recommend 3333 instead of 3223?', 'What could invalidate the recommended pilot?', 'Which plan performs best under Moderate Downside?'], file='why_this_plan', topic='why_plan')
 
 
 def reject(lab, t, slots, q):
@@ -1361,24 +1364,24 @@ def reject(lab, t, slots, q):
     left = R.screen(d, limits)[1]
     r = d.iloc[0]
     w = F.workload(S.run(lab.base, p))
-    over = w[w.status != 'Within usual peak']
+    over = w[w.status != 'Within historical peak workload']
     why = []
     if r.expected <= 0:
         why.append(f'it is projected to lose {rs(abs(r.expected))} in the Expected case')
     if len(over):
-        why.append(f'{words_of(over.city)} would run above {"its" if len(over) == 1 else "their"} usual peak')
+        why.append(f'{words_of(over.city)} would run above {"its" if len(over) == 1 else "their"} historical peak workload')
     if len(left):
         head = f'{plan_name(p)} was not rejected: it passes both checks'
-        ev = [f'Expected: {pm(r.expected)}. Busiest hour: {r.of_peak:.0%} of the usual peak.']
+        ev = [f'Expected: {pm(r.expected)}. Busiest hour: {r.of_peak:.0%} of the historical peak workload.']
         first = lab.grid[lab.grid.passes].iloc[0]
         if first.expected > r.expected + .5:
             ev.append(f'It is not the recommendation because {set_up(first)} projects more ({pm(first.expected)}) and passes the same checks.')
     else:
         head = f'{plan_name(p)} fails: ' + ', and '.join(why)
-        ev = [f'Expected: {pm(r.expected)}. Moderate downside: {pm(r.moderate)}.'] + [f'{x.city}: {x.busiest:.1f} orders an hour per store in the busiest hour, against a usual peak of {x.usual_peak:g}.' for x in over.itertuples()]
+        ev = [f'Expected: {pm(r.expected)}. Moderate downside: {pm(r.moderate)}.'] + [f'{x.city}: {x.busiest:.1f} orders an hour per store in the busiest hour, against a historical peak workload of {x.usual_peak:g}.' for x in over.itertuples()]
     return Reply('answer', head, [SIMULATED], ev, 'A failed workload check means the plan is unproven, not impossible.' if len(over) else '', [NOT_CAPACITY] + ([FEW_STORES] if min(p['sites']) < 3 else []), w[['city', 'stores', 'busiest', 'usual_peak', 'highest', 'of_peak', 'status']], WORK_COLUMNS, None,
-                 {'Question type': 'Why a plan was rejected', 'Set-up': plan_name(p) + (' (fee not stated, so ₹35 is used)' if ps[0]['missing'] else ''), 'Checks': 'Positive in Expected; within the usual peak in every city'},
-                 source=source('risk', 'All four cities, night orders', 'The two standard checks of plan screening.'), follow=['How many set-ups pass both checks?', 'Which plan performs best under Moderate Downside?'], file='plan_check', topic='reject')
+                 {'Question type': 'Why a plan was rejected', 'Operating plan': plan_name(p) + (' (fee not stated, so ₹35 is used)' if ps[0]['missing'] else ''), 'Checks': 'Positive in Expected; within the historical peak workload in every city'},
+                 source=source('risk', 'All four cities, night orders', 'The two standard checks of plan screening.'), follow=['How many operating plans pass both checks?', 'Which plan performs best under Moderate Downside?'], file='plan_check', topic='reject')
 
 
 def screen(lab, t, slots, q):
@@ -1387,7 +1390,7 @@ def screen(lab, t, slots, q):
     has = lambda p: bool(re.search(p, t))
     positive = [c for c in slots.get('cases', []) if c in ('Expected', S.MODERATE, 'Cautious')]
     if 'Severe' in slots.get('cases', []) or 'Optimistic' in slots.get('cases', []):
-        return clarify('A plan can be required to stay positive in Expected, Moderate or Cautious. Which one?', [(f'How many plans stay positive in {c} and within the usual peak?',) * 2 for c in ('Expected', 'Moderate', 'Cautious')])
+        return clarify('A plan can be required to stay positive in Expected, Moderate or Cautious. Which one?', [(f'How many plans stay positive in {c} and within the historical peak workload?',) * 2 for c in ('Expected', 'Moderate', 'Cautious')])
     ignore = has(r'\b(ignor\w+|without|regardless\s*of)\b.{0,20}\b(peak|workload)')
     asked_peak = has(r'\bpeaks?\b|\bworkload\b|\bbusy\b|\bcapacity\b')
     peak = not ignore and (asked_peak or not positive)
@@ -1406,21 +1409,21 @@ def screen(lab, t, slots, q):
     if len(left):
         b = left.iloc[0]
         ev.append(f'The highest expected result among them is {set_up(b)}: {pm(b.expected)} in Expected, {pm(b.moderate)} in Moderate.')
-        head = f'{len(left):,} of {len(d):,} set-ups meet these limits'
+        head = f'{len(left):,} of {len(d):,} operating plans meet these limits'
     else:
         name, last = R.nearest(d, rules)
         b = last.loc[last.expected.idxmax()]
         ev.append(f'The last {len(last):,} fail on: {name[0].lower() + name[1:]}. The strongest of them is {set_up(b)}: {pm(b.expected)} in Expected, {pm(b.moderate)} in Moderate.')
-        head = f'None of the {len(d):,} set-ups meets all of these limits'
+        head = f'None of the {len(d):,} operating plans meets all of these limits'
     if re.search(r"\b(not|n't|cannot|never)\s*(pass|meet|satisfy|qualify)\b|\bfail\w*\b|\bviolat\w+|\bnot\s*(within|under|below|positive|profitable)\b|\b(above|over|exceed\w*|beyond|outside)\b.{0,24}\bpeak", t):
-        head = f'{len(d) - len(left):,} of {len(d):,} set-ups do not meet these limits. {len(left):,} do'
-    return Reply('answer', head, [SIMULATED], ev, 'Relax a limit, or keep today’s set-up while more is learned.' if left.empty else 'Passing makes a plan worth a pilot. It does not prove it.',
-                 ['This counts set-ups. It is not a chance of success.', NOT_CAPACITY], rows, [('limit', 'Limit, in order', 'text'), ('removed', 'Removed', 'count'), ('left', 'Left', 'count')], None,
-                 {'Question type': 'Plans that meet limits', 'Limits used': text + '.' + default}, source=source('risk', f'{len(d):,} set-ups: 1 to 4 stores per city at four fees', 'Limits are applied one after the other. No score is used.'),
-                 follow=['Which plan performs best under Moderate Downside?', 'How many plans stay positive in Moderate and within the usual peak?', 'Why recommend 3333 instead of 3223?'], file='plan_limits_count', topic='screen')
+        head = f'{len(d) - len(left):,} of {len(d):,} operating plans do not meet these limits. {len(left):,} do'
+    return Reply('answer', head, [SIMULATED], ev, 'Relax a limit, or keep the current operation while more is learned.' if left.empty else 'Passing makes a plan worth a pilot. It does not prove it.',
+                 ['This counts operating plans. It is not a chance of success.', NOT_CAPACITY], rows, [('limit', 'Limit, in order', 'text'), ('removed', 'Removed', 'count'), ('left', 'Left', 'count')], None,
+                 {'Question type': 'Plans that meet limits', 'Limits used': text + '.' + default}, source=source('risk', f'{len(d):,} operating plans: 1 to 4 stores per city at four fees', 'Limits are applied one after the other. No score is used.'),
+                 follow=['Which plan performs best under Moderate Downside?', 'How many plans stay positive in Moderate and within the historical peak workload?', 'Why recommend 3333 instead of 3223?'], file='plan_limits_count', topic='screen')
 
 
-WORK_COLUMNS = [('city', 'City', 'text'), ('stores', 'Open stores', 'int'), ('busiest', 'Busiest hour, orders per store', 'one'), ('usual_peak', 'Usual peak', 'one'), ('highest', 'Highest recorded', 'one'), ('of_peak', 'Of usual peak', 'pct0'), ('status', 'Check', 'text')]
+WORK_COLUMNS = [('city', 'City', 'text'), ('stores', 'Open stores', 'int'), ('busiest', 'Busiest hour, orders per store', 'one'), ('usual_peak', 'Historical peak workload', 'one'), ('highest', 'Highest recorded', 'one'), ('of_peak', 'Of historical peak workload', 'pct0'), ('status', 'Check', 'text')]
 
 
 def workload(lab, t, slots, q):
@@ -1431,13 +1434,13 @@ def workload(lab, t, slots, q):
     w = F.workload(S.run(lab.base, clean(p), o))
     city = slots.get('city')
     w = w[w.city.isin(city)] if city else w
-    over = w[w.status != 'Within usual peak']
+    over = w[w.status != 'Within historical peak workload']
     top = w.loc[w.of_peak.idxmax()]
-    head = (f'{words_of(over.city)} would run above {"its" if len(over) == 1 else "their"} usual peak' if len(over) else f'No city goes above its usual peak' if not city else f'{words_of(w.city)} stays within the usual peak') + f'. {top.city} is highest, at {top.of_peak:.0%}'
-    return Reply('answer', head, [SIMULATED], [f'{r.city}: {r.busiest:.1f} orders an hour per store in the average busiest hour, usual peak {r.usual_peak:g}, highest recorded {r.highest:.0f}.' for r in w.itertuples()][:2 if len(w) > 2 else None],
+    head = (f'{words_of(over.city)} would run above {"its" if len(over) == 1 else "their"} historical peak workload' if len(over) else f'No city goes above its historical peak workload' if not city else f'{words_of(w.city)} stays within the historical peak workload') + f'. {top.city} is highest, at {top.of_peak:.0%}'
+    return Reply('answer', head, [SIMULATED], [f'{r.city}: {r.busiest:.1f} orders an hour per store in the average busiest hour, historical peak workload {r.usual_peak:g}, highest recorded {r.highest:.0f}.' for r in w.itertuples()][:2 if len(w) > 2 else None],
                  'Test busier stores in a pilot before relying on them.' if len(over) else 'Single nights can still be busier than the average used here.', ['No store capacity has been measured. ' + NOT_CAPACITY, 'Past data cannot show whether delivery times would hold with fewer stores.'],
-                 w[['city', 'stores', 'busiest', 'usual_peak', 'highest', 'of_peak', 'status']], WORK_COLUMNS, dict(kind='bars', x='city', y='of_peak', label='Busiest hour, % of usual peak', scale=100, color='sim'),
-                 {'Question type': 'Store workload', 'Set-up': _plan_reading(p, slots), 'Planning case': o, 'City': ', '.join(city) if city else 'All four cities'},
+                 w[['city', 'stores', 'busiest', 'usual_peak', 'highest', 'of_peak', 'status']], WORK_COLUMNS, dict(kind='bars', x='city', y='of_peak', label='Busiest hour, % of historical peak workload', scale=100, color='sim'),
+                 {'Question type': 'Store workload', 'Operating plan': _plan_reading(p, slots), 'Planning case': o, 'City': ', '.join(city) if city else 'All four cities'},
                  source=source('scenario', 'Night orders per open store per hour', 'Average busiest hour of the plan against the busiest 5% of recorded store-hours.'), follow=['Why recommend 3333 instead of 3223?', 'What could invalidate the recommended pilot?'], file='store_workload', topic='workload')
 
 
@@ -1453,7 +1456,7 @@ def switch(lab, t, slots, q):
     lead = S.totals(S.run(lab.base, rec))['scenario'] - S.totals(S.run(lab.base, other))['scenario']
     a = S.assumptions('Expected')
     rows = []
-    for key, label, now, unit in (('closure', 'Orders kept where more stores close', a.retention, 'pct'), ('response', 'Orders kept at the ₹35 fee', a.response35, 'pct'), ('avoid', 'Closed-store cost saved', a.avoidable, 'pct'), ('demand', 'Night orders in 4 weeks', a.demand, 'n'), ('extra', 'Extra cost per order', a.extra, 'rs')):
+    for key, label, now, unit in (('closure', 'Demand retained where more stores close', a.retention, 'pct'), ('response', 'Demand retained at the ₹35 fee', a.response35, 'pct'), ('avoid', 'Closed-store cost saved', a.avoidable, 'pct'), ('demand', 'Night orders in 4 weeks', a.demand, 'n'), ('extra', 'Extra cost per order', a.extra, 'rs')):
         if key == 'closure' and not any(m < n for m, n in zip(fewer['sites'], more['sites'])):
             continue
         v = R.switch_point(lab.base, fewer, more, key)
@@ -1467,7 +1470,7 @@ def switch(lab, t, slots, q):
     head = f'The order changes if {first.assumption[0].lower() + first.assumption[1:]} goes {first.reverses_at} (plan: {first.plan_assumes}). Until then, {now_}' if first is not None else now_[0].upper() + now_[1:]
     ev = [f'The lead reverses if {r.assumption[0].lower() + r.assumption[1:]} goes {r.reverses_at} (plan: {r.plan_assumes}).' for r in list(moves.itertuples())[1:]] or ['No other single assumption reverses this within the range tested.']
     over = S.totals(S.run(lab.base, other))['above_peak']
-    say = f'The reason not to choose it is workload, not money: {words_of(over)} would run above the usual peak.' if over and lead < 0 else ''
+    say = f'The reason not to choose it is workload, not money: {words_of(over)} would run above the historical peak workload.' if over and lead < 0 else ''
     return Reply('answer', head, [SIMULATED], ev, say, [FEW_STORES, 'One assumption moves; all others stay as in the Expected case.'], d, [('assumption', 'Assumption', 'text'), ('plan_assumes', 'Expected case assumes', 'text'), ('reverses_at', 'Order reverses', 'text')], None,
                  {'Question type': 'When the order of two plans changes', 'Plans': f'{plan_name(rec)}; {plan_name(other)}', 'Planning case': 'Expected'}, source=source('risk', 'All four cities, night orders', 'The value of one assumption at which both plans give the same contribution.'),
                  follow=['Why recommend 3333 instead of 3223?', 'Which plan performs best under Moderate Downside?'], file='switching_points', topic='switch')
@@ -1482,11 +1485,11 @@ def invalidate(lab, t, slots, q):
     ontime = R.on_time(0)
     d = pd.DataFrame([
         {'indicator': 'Night orders', 'plan': f'{k["orders_plan"]:,.0f} a night', 'limit': f'at least {math.ceil(k["orders_limit"]):,} a night'},
-        {'indicator': 'Orders kept at the ₹35 fee', 'plan': f'{k["fee_plan"]:.0%}', 'limit': f'at least {up(100 * k["fee_limit"]):.1f}%'},
+        {'indicator': 'Demand retained at the ₹35 fee', 'plan': f'{k["fee_plan"]:.0%}', 'limit': f'at least {up(100 * k["fee_limit"]):.1f}%'},
         {'indicator': 'Orders lost where a store closes', 'plan': f'{k["closure_plan"]:.0%}', 'limit': f'at most {down(100 * k["closure_limit"]):.1f}%'},
         {'indicator': 'Closed-store cost really saved', 'plan': f'{k["saving_plan"]:.0%}', 'limit': f'at least {math.ceil(100 * k["saving_limit"])}%'},
         {'indicator': 'Delivered on time', 'plan': f'{ontime:.1%} recorded', 'limit': 'No tested limit: agree one before launch'}])
-    head = f'If all other assumptions hold, any one of these takes contribution to zero or below: fewer than about {math.ceil(k["orders_limit"]):,} orders a night, under {up(100 * k["fee_limit"]):.1f}% of orders kept at ₹35, more than {down(100 * k["closure_limit"]):.1f}% lost to closures, or under {math.ceil(100 * k["saving_limit"])}% of closed-store cost saved. These are estimates, not tested limits'
+    head = f'If all other assumptions hold, any one of these takes contribution to zero or below: fewer than about {math.ceil(k["orders_limit"]):,} orders a night, under {up(100 * k["fee_limit"]):.1f}% of demand retained at ₹35, more than {down(100 * k["closure_limit"]):.1f}% lost to closures, or under {math.ceil(100 * k["saving_limit"])}% of closed-store cost saved. These are estimates, not tested limits'
     if re.search(r'\b(safe|risky?|risks|confiden\w+|sure|certain)\b', t):
         head = f'It carries real risk: the margin is thin. {pm(x["scenario"])} is projected, but any one of four misses could bring it to zero, even if everything else goes to plan'
     room = F.risk_limits(x)['max_cost']
@@ -1507,7 +1510,7 @@ def expand(lab, t, slots, q):
                   f'Unchanged, the service is projected at {pm(now["scenario"])}. The pilot projects {pm(x["scenario"])}, but {pm(m["scenario"])} in a moderate downside.'],
                  'Demand alone does not justify more stores. The pilot tests whether fewer stores and a higher fee can close the gap before any wider decision.',
                  [UNTESTED, 'Adding stores or cities was not studied, so there is no estimate for it.', PAST_DATES], d, [('case', 'Demand', 'text'), ('orders', 'Forecast orders', 'count'), ('break_even', 'Needed with 16 stores', 'count'), ('shortfall', 'Short by', 'count')],
-                 dict(kind='bars', x='case', y='orders', label='Night orders in 28 nights', color='forecast', line=('break_even', 'Break-even with 16 stores')), {'Question type': 'Management decision', 'Service': 'Night operations, all four cities', 'Compared': 'Today’s set-up and the recommended pilot'},
+                 dict(kind='bars', x='case', y='orders', label='Night orders in 28 nights', color='forecast', line=('break_even', 'Break-even with 16 stores')), {'Question type': 'Management decision', 'Service': 'Night operations, all four cities', 'Compared': 'Current operation and the recommended pilot'},
                  source=source('scenario', 'All four cities, night orders', 'Break-even = store costs ÷ contribution per order before store costs, at the forecast city mix.'), follow=['What could invalidate the recommended pilot?', 'Which plan performs best under Moderate Downside?', 'How accurate is the forecast?'], file='expansion_check', topic='expand')
 
 
@@ -1537,14 +1540,14 @@ def which_stores(lab, t, slots, q):
     if n < 4:
         opts += [(f'{word} in {c}', f'What happens if we close {word} in {c}?') for c in ('Gurugram', 'Hyderabad', 'Mumbai')]
     if not opts:
-        return decline('Every city has 4 night stores, and at least one must stay open in each. Name a set-up from 1 to 4 stores per city.', ['What is the contribution of 3333?'])
+        return decline('Every city has 4 night stores, and at least one must stay open in each. Name an operating plan from 1 to 4 stores per city.', ['What is the contribution of 3333?'])
     return clarify(f'Which {"store" if n == 1 else "stores"} should close? Results differ by city.', opts, reading={'Question type': 'Store closure', 'Missing': 'Which city'}, labels=[SIMULATED], topic='which_stores')
 
 
 def which_close(lab, t, slots, q):
     x, _ = lab.pilot
     return decline(f'The data has no results for single stores, so I cannot name one. The recommended pilot closes one of the four night stores in every city, at a ₹35 fee, and projects {pm(x["scenario"])}. Choose the store with local knowledge of overlap and rider access.',
-                   ['Why is the pilot recommended?', 'Is workload within the usual peak with 3333?'], labels=[SIMULATED], topic='which_close')
+                   ['Why is the pilot recommended?', 'Is workload within the historical peak workload with 3333?'], labels=[SIMULATED], topic='which_close')
 
 
 def breakeven(lab, t, slots, q):
@@ -1564,7 +1567,7 @@ def breakeven(lab, t, slots, q):
             return replace(r, headline=head, evidence=[], topic='plan')
         x = d.set_index('case').loc[next((c for c in slots.get('cases', []) if c in set(d.case)), 'Expected')]
         gap = x.orders - x.break_even
-        return replace(r, headline=f'{r.reading["Set-up"]} needs {x.break_even:,.0f} orders in 28 nights to break even, about {math.ceil(x.break_even / 28):,} a night. {x.orders:,.0f} are projected in the {x.name} case, {abs(gap):,.0f} {"more" if gap >= 0 else "fewer"} than needed',
+        return replace(r, headline=f'{r.reading["Operating plan"]} needs {x.break_even:,.0f} orders in 28 nights to break even, about {math.ceil(x.break_even / 28):,} a night. {x.orders:,.0f} are projected in the {x.name} case, {abs(gap):,.0f} {"more" if gap >= 0 else "fewer"} than needed',
                        evidence=[f'Contribution: {pm(x.contribution)}.', *r.evidence[2:]])
     if q.values['wk'] or q.values['arm'] or 'Day' in q.values['band']:
         return decline('Break-even is worked out for the night service over the 28-night forecast period, for all customers. Ask again without the week, group or daytime.', ['Will demand be enough to break even?'])
@@ -1581,23 +1584,23 @@ def breakeven(lab, t, slots, q):
         near = d.loc[(d.orders / d.break_even).idxmax()]
         head = f'{near.city} is closest: forecast to get {near.orders:,.0f} orders in 28 nights and needs {near.break_even:,.0f}, {near.shortfall:,.0f} more' if len(d) > 1 and near.shortfall > 0 and re.search(r'\b(closest|nearest|best|least)\b', t) else f'{a.city} needs {a.break_even:,.0f} orders in 28 nights and is forecast to get {a.orders:,.0f}: {a.shortfall:,.0f} short' if len(d) == 1 else f'No city is forecast to break even with 4 stores. {a.city} is furthest away: {a.shortfall:,.0f} orders short' if (d.shortfall > 0).all() else f'{words_of(d[d.shortfall <= 0].city)} would break even; {a.city} is furthest away'
         return Reply('answer', head, [FORECAST, SIMULATED], [], 'Demand alone would not close these gaps.', ['Assumes today’s stores and fees.', PAST_DATES], d, [('city', 'City', 'text'), ('orders', 'Forecast orders', 'count'), ('break_even', 'Orders to break even', 'count'), ('shortfall', 'Short by', 'count')], None,
-                     {'Question type': 'Break-even', 'City': ', '.join(city) if city else 'All four, compared', 'Set-up': 'Today: 4 stores per city, current fees'}, source=source('scenario', 'Night orders by city', 'Store costs ÷ contribution per order before store costs.'), follow=['Will demand be enough to break even?', 'What is the break-even for 3 stores per city?'], file='break_even', topic='breakeven')
+                     {'Question type': 'Break-even', 'City': ', '.join(city) if city else 'All four, compared', 'Operating plan': 'Today: 4 stores per city, existing delivery-fee policy'}, source=source('scenario', 'Night orders by city', 'Store costs ÷ contribution per order before store costs.'), follow=['Will demand be enough to break even?', 'What is the break-even for 3 stores per city?'], file='break_even', topic='breakeven')
     x = S.totals(run.reset_index())
     be = x['break_even']
     d = pd.DataFrame([{'case': c, 'orders': v, 'break_even': be, 'shortfall': be - v, 'growth': be / v - 1} for c, v in (('Low demand', f['low']), ('Expected demand', f['mid']), ('High demand', f['high']))])
     p, k = lab.pilot
     return Reply('answer', f'No. Today’s 16 stores need {be:,} orders in 28 nights to break even, and {f["mid"]:,.0f} are forecast for 23 Nov – 20 Dec 2026: {be - f["mid"]:,.0f} short' if re.search(r'\bwill\b|\benough\b|\bcan\b', t) else f'Today’s 16 stores need {be:,} orders in 28 nights to break even. {f["mid"]:,.0f} are forecast for 23 Nov – 20 Dec 2026, {be - f["mid"]:,.0f} short', [FORECAST, SIMULATED],
                  [f'Even high demand ({f["high"]:,.0f}) is {be - f["high"]:,.0f} short. Expected demand would have to grow {be / f["mid"] - 1:.0%}.', f'The recommended pilot needs far fewer: {p["break_even"]:,} orders, against {p["orders"]:,.0f} projected.'],
-                 'Demand alone will not cover today’s store costs. Fees, store numbers or costs would also have to change.', ['Assumes today’s fees and costs. A chart in the forecast study shows 21,154, which uses the recorded city mix instead of the forecast one.', PAST_DATES], d,
+                 'Demand alone will not cover today’s store costs. Fees, store numbers or costs would also have to change.', ['Assumes the existing delivery-fee policy and costs. A chart in the forecast study shows 21,154, which uses the recorded city mix instead of the forecast one.', PAST_DATES], d,
                  [('case', 'Demand', 'text'), ('orders', 'Forecast orders', 'count'), ('break_even', 'Orders to break even', 'count'), ('shortfall', 'Short by', 'count'), ('growth', 'Growth needed', 'pct0')], dict(kind='bars', x='case', y='orders', label='Night orders in 28 nights', color='forecast', line=('break_even', 'Break-even with 16 stores')),
-                 {'Question type': 'Break-even', 'Set-up': 'Not stated, so today’s 16 stores and fees', 'Period': FORECAST_PERIOD}, source=source('scenario', 'All four cities, night orders', 'Store costs ÷ contribution per order before store costs.'), follow=['Break-even by city', 'What is the break-even for 3 stores per city?', 'Should management expand night operations?'], file='break_even', topic='breakeven')
+                 {'Question type': 'Break-even', 'Operating plan': 'Not stated, so today’s 16 stores and fees', 'Period': FORECAST_PERIOD}, source=source('scenario', 'All four cities, night orders', 'Store costs ÷ contribution per order before store costs.'), follow=['Break-even by city', 'What is the break-even for 3 stores per city?', 'Should management expand night operations?'], file='break_even', topic='breakeven')
 
 
 def cases(lab, t, slots, q):
     names = list(dict.fromkeys(['Expected', *slots.get('cases', []), *CASES]))
     names = [n for n in ('Optimistic', *CASES) if n in names]
     a = {n: S.assumptions(n) for n in names}
-    items = (('Night orders in 4 weeks', lambda r: f'{r.demand:,.0f}'), ('Orders kept where a store closes', lambda r: f'{100 * r.retention:g}%'), ('Orders kept at the ₹35 fee', lambda r: f'{100 * r.response35:g}%'), ('Closed-store cost saved', lambda r: f'{100 * r.avoidable:g}%'),
+    items = (('Night orders in 4 weeks', lambda r: f'{r.demand:,.0f}'), ('Demand retained where a store closes', lambda r: f'{100 * r.retention:g}%'), ('Demand retained at the ₹35 fee', lambda r: f'{100 * r.response35:g}%'), ('Closed-store cost saved', lambda r: f'{100 * r.avoidable:g}%'),
              ('Orders lost to slower delivery', lambda r: f'{round(100 * (1 - r.service), 2):g}%'), ('Extra cost per order', lambda r: rs(r.extra, 2)), ('Share of the test’s fee effect that carries over', lambda r: f'{100 * r.transfer:g}%'))
     d = pd.DataFrame([{'assumption': label, **{n: fn(a[n]) for n in names}} for label, fn in items])
     c = next((x for x in slots.get('cases', []) if x != 'Expected'), slots['cases'][0])
@@ -1711,7 +1714,7 @@ def forecasts(lab, t, slots, q):
         if set(q.metrics) & {'cm', 'unit'}:
             r = plan(lab, t, {'plans': [([4] * 4, None, True)], **({'city': slots['city']} if len(slots.get('city', [])) == 1 else {})}, q)
             return replace(r, topic='forecast', labels=[FORECAST, SIMULATED])
-        return decline('Only orders were forecast. Contribution can be simulated from them; sales and revenue forecasts are not available.', ['What does today’s set-up earn?', 'What is the demand forecast?'], topic='forecast')
+        return decline('Only orders were forecast. Contribution can be simulated from them; sales and revenue forecasts are not available.', ['What does the current operation earn?', 'What is the demand forecast?'], topic='forecast')
     others = set(q.metrics) - {'orders', 'per_day', 'store_night'} if 'metric' in q.named else set()
     if others:
         return decline(f'Only orders were forecast. There is no forecast of {A.METRICS[sorted(others)[0]][0].lower()}.', ['What is the demand forecast?'], topic='forecast')
@@ -1768,8 +1771,8 @@ EXAMPLES = {
     'Management recommendations': ['Should management expand night operations?', 'Which city needs the most attention?', 'What could invalidate the recommended pilot?'],
 }
 TERMS = {'gmv|gross merchandise value|sales': 0, 'aov|average order value|basket( value| size)?': 1, 'commission': 2, 'rider pay|rider cost': 3, 'packaging( cost)?': 4, 'night store costs?|store costs?|fixed costs?': 5, 'contribution( margin)?|cm': 6,
-         'break[ -]?even': 7, 'control( group)?|paid delivery': 8, 'treatment( group)?|test group': 9, 'lift|uplift': 10, 'likely range|confidence interval': 11, 'reliable difference|statistical significance': 12, 'planning range': 13, 'retention|orders kept': 14,
-         'avoidability|closed[ -]store cost saved': 15, 'usual peak|p95': 16}
+         'break[ -]?even': 7, 'control( group)?|paid delivery': 8, 'treatment( group)?|test group': 9, 'lift|uplift': 10, 'likely range|confidence interval': 11, 'reliable difference|statistical significance': 12, 'planning range': 13, 'retention|orders kept|demand retained': 14,
+         'avoidability|closed[ -]store cost saved': 15, 'usual peak|historical peak workload|p95': 16}
 
 
 MISSING = [
@@ -1797,7 +1800,7 @@ def not_in_data(t, lab):
         return decline('No likelihood can be given. The planning cases are what-ifs, and nothing in the data says how likely each one is.', ['What could invalidate the recommended pilot?', 'How many plans pass both checks?'], labels=[SIMULATED],
                        evidence=[f'What is known: the recommended pilot projects {pm(x["scenario"])} in the Expected case and {pm(m["scenario"])} in a moderate downside.'], topic='likelihood')
     if re.search(r'\b(when\s*(do|are|did)|what\s*time|which\s*hours?|busiest\s*(hour|time)|peak\s*(hours?|time))\b', t) and not plans_in(t):
-        return decline('This page answers for night (00:00–04:00) and day as a whole, not hour by hour. Results by hour are on the Operational Performance page.', ['Night vs day orders', 'Is workload within the usual peak with 3333?'], topic='missing')
+        return decline('This page answers for night (00:00–04:00) and day as a whole, not hour by hour. Results by hour are on the Operational Performance page.', ['Night vs day orders', 'Is workload within the historical peak workload with 3333?'], topic='missing')
     for pattern, what in MISSING:
         if re.search(pattern, t):
             return decline(f'{what} not in this data. It holds orders, sales, costs, delivery times and repeat buying by city, week, hours and test group.', ['Why are night operations losing money?', 'Orders by week'], topic='missing')
@@ -2007,11 +2010,11 @@ SCENARIO = {'best_fee', 'retention', 'plan', 'fee', 'rider', 'best', 'compare', 
 KEEPS = {'rider': ('plans', 'fee', 'cases', 'amount', 'percent', 'city'), 'delay': ('minutes', 'city', 'percent'), 'plan': ('plans', 'fee', 'cases', 'city'), 'fee': ('plans', 'fee', 'cases'), 'best': ('cases',), 'compare': ('plans', 'fee'), 'workload': ('plans', 'fee', 'cases', 'city'),
          'breakeven': ('plans', 'fee', 'city'), 'reject': ('plans', 'fee'), 'screen': ('cases', 'amount'), 'cases': ('cases',), 'forecast': ('city',), 'demand': ('plans', 'fee', 'cases', 'percent'), 'closure': ('plans', 'fee', 'cases', 'percent'), 'saving': ('plans', 'fee', 'cases', 'percent'),
          'response': ('plans', 'fee', 'cases', 'percent'), 'switch': ('plans', 'fee'), 'recommend': ('plans', 'fee', 'cases', 'city'), 'why_loss': ('city',), 'attention': ()}
-SAY = {'plans': lambda v: '; '.join(f'{sum(s)} stores ({S.describe_stores(s)})' for s, *_ in v), 'fee': lambda v: 'today’s fees' if v == 'today' else fee_name(v), 'cases': lambda v: words_of(v) + ' case', 'amount': lambda v: f'₹{v:g} per order', 'percent': lambda v: f'{v:g}%',
+SAY = {'plans': lambda v: '; '.join(f'{sum(s)} stores ({S.describe_stores(s)})' for s, *_ in v), 'fee': lambda v: 'the existing delivery-fee policy' if v == 'today' else fee_name(v), 'cases': lambda v: words_of(v) + ' case', 'amount': lambda v: f'₹{v:g} per order', 'percent': lambda v: f'{v:g}%',
        'minutes': lambda v: f'{v:g} minutes', 'city': words_of}
 CANONICAL = {'overview': 'Summarise the main findings', 'biggest_cost': 'What is the biggest cost at night?', 'best_fee': 'Which delivery fee is best?', 'rider': 'What happens if rider costs increase by ₹5?', 'delay': 'What happens if deliveries take two minutes longer?',
-             'invalidate': 'What could invalidate the recommended pilot?', 'plan': 'What does the recommended pilot earn?', 'fee': 'What is the contribution at a ₹35 fee?', 'best': 'Which plan performs best under Moderate Downside?', 'compare': 'Compare the pilot with today’s set-up',
-             'why_plan': 'Why is the pilot recommended?', 'reject': 'Why recommend 3333 instead of 3223?', 'screen': 'How many plans pass both checks?', 'workload': 'Is workload within the usual peak with 3333?', 'expand': 'Should management expand night operations?',
+             'invalidate': 'What could invalidate the recommended pilot?', 'plan': 'What does the recommended pilot earn?', 'fee': 'What is the contribution at a ₹35 fee?', 'best': 'Which plan performs best under Moderate Downside?', 'compare': 'Compare the pilot with the current operation',
+             'why_plan': 'Why is the pilot recommended?', 'reject': 'Why recommend 3333 instead of 3223?', 'screen': 'How many plans pass both checks?', 'workload': 'Is workload within the historical peak workload with 3333?', 'expand': 'Should management expand night operations?',
              'exit': 'Should we stop the night service?', 'breakeven': 'Will demand be enough to break even?', 'forecast': 'What is the demand forecast?', 'experiment': 'Did free delivery pay for itself?', 'why_loss': 'Why are night operations losing money?',
              'why_other': 'Why are night operations losing money?', 'attention': 'Which city needs the most attention?', 'better': 'Which city needs the most attention?', 'demand': 'What happens if demand falls 10%?', 'recommend': 'What should management do?'}
 TOPIC_NAME = {'rider': 'rider cost what-if', 'delay': 'delivery delay what-if', 'plan': 'plan result', 'fee': 'delivery fee what-if', 'best': 'best plan', 'compare': 'plan comparison', 'workload': 'store workload', 'breakeven': 'break-even', 'reject': 'plan check', 'screen': 'plans that meet limits',
@@ -2109,7 +2112,7 @@ def _topic(t, slots, topic, ctx, lab, carried, q=None):
         odd = unused_number(t, slots, topic)
         if odd:
             if re.fullmatch(r'\d{4}', odd):
-                return clarify(f'“{odd}” is not a store set-up I can test. The four digits are stores in Bengaluru, Gurugram, Hyderabad and Mumbai, from 1 to 4 each.', [('3 stores per city', 'What is the contribution of 3333?'), ('Today’s set-up', 'What does today’s set-up earn?')]), ctx
+                return clarify(f'“{odd}” is not an operating plan I can test. The four digits are stores in Bengaluru, Gurugram, Hyderabad and Mumbai, from 1 to 4 each.', [('3 stores per city', 'What is the contribution of 3333?'), ('Current operation', 'What does the current operation earn?')]), ctx
             return clarify(f'I did not understand what “{odd}” refers to, so I have not answered. Say what the number is, for example a ₹35 fee, 10% of orders or 2 minutes.', follow=['What does the recommended pilot earn?']), ctx
         closing = re.search(r'\bclos|\bshut|\bremov', t)
         if topic in ('plan', 'recommend') and len(slots.get('city', [])) > 1 and not closing:

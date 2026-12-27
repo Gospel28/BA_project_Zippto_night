@@ -41,7 +41,7 @@ def workload(t, hours=4):
                      'past_above': (past > r.p95_per_hour).mean(), 'reached': (past >= r.busiest_hour).mean(),
                      'plan_above': (scaled > r.p95_per_hour).mean(),
                      'status': 'Above highest recorded hour' if r.beyond_peak else
-                               'Above usual peak' if r.exceeds_p95 else 'Within usual peak'})
+                               'Above historical peak workload' if r.exceeds_p95 else 'Within historical peak workload'})
     return pd.DataFrame(rows)
 
 
@@ -79,7 +79,7 @@ def down(v, digits):
 # ---------- Plan screening ----------
 
 FEES = (None, 0, 25, 35)          # today's fees and every fee with a Stage 8 demand assumption
-FEE_NAME = {None: 'Today’s fees', 0: 'Free delivery', 25: '₹25 fee', 35: '₹35 fee'}
+FEE_NAME = {None: 'Existing delivery-fee policy', 0: 'Free delivery', 25: '₹25 fee', 35: '₹35 fee'}
 
 
 def store_code(sites):
@@ -127,6 +127,6 @@ def screen(base):
     d = pd.DataFrame(rows)
     d['fee'] = pd.Series([r['fee'] for r in rows], dtype=object)      # None = today's fees
     d['passes'] = d.positive & d.within
-    d['result'] = ['Qualifies' if p and w else 'Loss and above usual peak' if not p and not w else
-                   'Projected loss' if w else 'Above usual peak' for p, w in zip(d.positive, d.within)]
+    d['result'] = ['Qualifies' if p and w else 'Loss and above historical peak workload' if not p and not w else
+                   'Projected loss' if w else 'Above historical peak workload' for p, w in zip(d.positive, d.within)]
     return d.sort_values('expected', ascending=False, ignore_index=True)

@@ -60,10 +60,10 @@ TIPS = {
     'Maximum extra cost, total': 'The same limit as one amount for the whole period, for example for extra riders or support. Rounded down.',
     'Contribution under stress': 'The plan’s contribution over 4 weeks with every value set on the left.',
     'Vs break-even': 'How far the plan’s orders are above (+) or below (−) the number needed to cover its costs.',
-    'Set-ups screened': 'Every mix of 1 to 4 stores in each city, with each of 4 fee policies.',
-    'Positive contribution': 'Set-ups with a contribution above zero in the Expected case.',
-    'Within usual peak': 'Set-ups where the average busiest hour stays within the busiest 5% of past store-hours in every city.',
-    'Pass both checks': 'Set-ups that meet both conditions.',
+    'Operating plans screened': 'Every mix of 1 to 4 stores in each city, with each of 4 fee policies.',
+    'Positive contribution': 'Operating plans with a contribution above zero in the Expected case.',
+    'Within historical peak workload': 'Operating plans where the average busiest hour stays within the busiest 5% of past store-hours in every city.',
+    'Pass both checks': 'Operating plans that meet both conditions.',
     'Night store costs': 'Fixed cost of keeping night stores open, including nights with no orders.',
     'Contribution after store costs': 'What is left after rider pay, packaging and night store costs. Company overheads '
                                             'and daytime store costs are not included.',
@@ -77,7 +77,7 @@ TIPS = {
     'Orders in scenario': 'Orders after your demand, hours and store settings.',
     'Break-even orders': 'Orders needed to cover all night store costs.',
     'Orders needed per store-hour': 'Break-even orders ÷ nights ÷ open stores ÷ open hours.',
-    'Current operation': 'Contribution with the current 16 stores and fees, at the same demand and nights.',
+    'Current operation': 'Contribution with the current 16 stores and existing delivery-fee policy, from the same starting demand and nights.',
     'Selected plan': 'Simulated contribution with your settings, after rider pay, packaging and night store costs. Company overheads are not included.',
     'Change vs starting plan': 'Selected plan minus the starting plan as offered, both in the same case and period. Positive = better.',
     'Change vs current': 'Selected plan minus the current operation, both in the same case. Positive = better.',
@@ -112,7 +112,7 @@ FILTER_HELP = {
 
 # Simulator: starting plans (keys are the model's preset names; city order Bengaluru, Gurugram, Hyderabad, Mumbai)
 PLAN_NAME = {
-    'Observed policy': 'Current operation · 16 stores, current fees',
+    'Observed policy': 'Current operation · 16 stores, existing delivery-fee policy',
     'Universal free delivery': 'Free delivery for all · 16 stores',
     'Universal paid delivery': '₹25 fee for all · 16 stores',
     '3333 stores with ₹35 fee': 'Recommended · 3 stores per city, ₹35 fee',
@@ -140,7 +140,7 @@ SIM_GUIDE = [
      'Fewer stores cut cost, but lose some orders and make the rest busier.'),
     ('Delivery fee', 'What each customer pays per order. ₹25 was tested; ₹35 is a planning assumption.',
      'A higher fee earns more per order, but fewer customers may order.'),
-    ('Orders kept after closures (retention)', 'Share of a city’s orders that stay when a store there closes.',
+    ('Demand retained after closures (retention)', 'Share of a city’s orders that stay when a store there closes.',
      'If too few stay, the saving from closing the store is lost.'),
     ('Closed-store cost saved (avoidability)', 'Share of a closed store’s cost that Zippto really stops paying.',
      'Rent or contracts may continue, so confirm it with finance.'),
@@ -183,12 +183,12 @@ def stress_terms(r):
 
 INPUT_HELP = {
     'view': 'Key drivers = sensitivity of the result to each setting. Store workload = how busy stores get. Service risk = room for lost orders and '
-            'extra cost. Plan screening = every set-up checked against two rules. Plan and risk comparison = '
+            'extra cost. Plan screening = every operating plan checked against two rules. Plan and risk comparison = '
             'downside cases, your own limits and a combined stress test.',
     'stores': 'Night stores open in this city. Today: 4.',
     'observed': 'Use the fees customers actually paid.',
     'flat': 'One delivery fee on every night order.',
-    'keep': 'Share of a city’s night orders kept once a store there closes. 100% = every customer switches to a nearby store.',
+    'keep': 'Share of a city’s night demand retained once a store there closes. 100% = every customer switches to a nearby store.',
     'basket': 'Change in average order value. +10% = customers spend 10% more.',
     'discount': 'Extra discount per order, paid by Zippto.',
     'rider': 'Change from today’s rider pay per order. +₹5 = riders cost ₹5 more per order.',
@@ -224,8 +224,8 @@ GLOSSARY = [
     ('Likely range (95%)', 'Values that fit the data well. Built so that about 19 in 20 such ranges contain the true value.'),
     ('Reliable difference', 'Larger than chance alone would usually produce. Strong evidence, not proof.'),
     ('Planning range', 'Low / expected / high demand. Estimates, not limits.'),
-    ('Orders kept (retention)', 'Share of orders that stay after a store closes or a fee changes.'),
+    ('Demand retained (retention)', 'Share of orders that stay after a store closes or a fee changes.'),
     ('Closed-store cost saved (avoidability)', 'Share of a closed store’s nightly cost that Zippto really stops paying.'),
-    ('Usual peak (P95)', 'Orders per store-hour exceeded in only about 5% of past store-hours. A benchmark, not a measured capacity.'),
+    ('Historical peak workload (P95)', 'Orders per store-hour exceeded in only about 5% of past store-hours. A benchmark, not a measured capacity.'),
     ('Recorded · Forecast · Simulated', 'What happened · what was projected · what-if results.'),
 ]

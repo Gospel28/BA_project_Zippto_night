@@ -14,7 +14,7 @@ from .adaptive import PICK
 from ..ui import callout,cards,download,kept,kept_at,lakh,money,note,signed,table
 
 TABS=['Plan comparison','Decision limits','Rider cost and delays','Combined stress','Decision Thresholds']
-WHAT={'demand':'Demand','response':'Orders kept at the ₹35 fee','keep':'Orders kept after closures','avoid':'Closed-store cost saved',
+WHAT={'demand':'Demand','response':'Demand retained at the ₹35 fee','keep':'Demand retained after closures','avoid':'Closed-store cost saved',
       'loss':'Orders lost to poor service','extra':'Extra rider cost','hours':'Shorter opening hours'}
 SHOWN={'demand':lambda v:f'{v:,.0f} night orders','extra':lambda v:f'{money(v)} per order','hours':lambda v:f'Open until {v} am'}
 
@@ -57,8 +57,8 @@ def decision_panel(base,open_plan,saved,describe):
     d=everything(base)
     mine=plans(base,saved)
     results={k:R.outlooks(base,p) for k,p in mine.items()}
-    st.subheader('No plan within the usual peak has a positive contribution in a moderate downside'
-                 if not (d.within & (d.moderate>0)).any() else 'Some plans within the usual peak have a positive contribution in a moderate downside')
+    st.subheader('No plan within the historical peak workload has a positive contribution in a moderate downside'
+                 if not (d.within & (d.moderate>0)).any() else 'Some plans within the historical peak workload have a positive contribution in a moderate downside')
     st.caption('Moderate downside is a hypothetical planning case: each assumption sits halfway between Expected and Cautious. '
                'These panels do not use the settings above, apart from plans you saved.')
     tabs=st.tabs(TABS)
@@ -80,12 +80,12 @@ def decision_panel(base,open_plan,saved,describe):
 def _risks(x):
     t=[]
     if x['Expected']['above_peak']:
-        t.append(f'▲ Above usual peak in {", ".join(x["Expected"]["above_peak"])}')
+        t.append(f'▲ Above historical peak workload in {", ".join(x["Expected"]["above_peak"])}')
     if x['Expected']['scenario']<0:
         t.append('▲ Negative in the Expected case')
     elif x['Moderate']['scenario']<0:
         t.append('▲ Turns negative in a moderate downside')
-    return '<br>'.join(t) or '✓ Positive in both, within usual peak'
+    return '<br>'.join(t) or '✓ Positive in both, within historical peak workload'
 
 def _tag(name,plan,why,pilot):
     """The plan's standing under the limits management set: pilot, meets them, rejected with the reasons, or the reference."""
@@ -102,22 +102,33 @@ def _choices(d,left,chosen):
     c=R.choices(d,left)
     now,pilot,rows=c['unchanged'],c['pilot'],[]
     if left.empty:
-        callout('No set-up meets every limit you set, so none is recommended. The Overview’s pilot meets only the two standard checks: positive as '
-                'expected, and within the usual peak. See “Decision limits” for what ruled out the last set-ups.','bad','NO FEASIBLE PLAN')
+        callout('No operating plan meets every limit you set, so none is recommended. The Overview’s pilot meets only the two standard checks: positive as '
+                'expected, and within the historical peak workload. See “Decision limits” for what ruled out the last operating plans.','bad','NO FEASIBLE PLAN')
     else:
-        busy=lambda r:'' if r.within else '<br><small>▲ above the usual peak</small>'
+        busy=lambda r:'' if r.within else '<br><small>▲ above the historical peak workload</small>'
         for name,k in (('Highest expected contribution','expected'),('Highest contribution in a moderate downside','moderate'),('Smallest loss in the lowest stress test','worst')):
             rows.append([f'<b>{name}</b>',_set_up(c[k])+(' (current operation)' if c[k].unchanged else '')+busy(c[k]),_money(c[k][k])])
-        rows.append(['<b>Balanced controlled pilot</b>']+(['None: no changed set-up meets your limits and both standard checks','—'] if pilot is None else
+        rows.append(['<b>Balanced controlled pilot</b>']+(['None: no changed operating plan meets your limits and both standard checks','—'] if pilot is None else
                     [_set_up(pilot),f'{_money(pilot.expected)} expected<br>{_money(pilot.moderate)} moderate']))
     rows.append(['<b>Current operation</b>',_set_up(now),f'{_money(now.expected)} expected<br>{_money(now.moderate)} moderate<br>{_money(now.worst)} lowest test'])
-    table(['Selection','Set-up','Contribution, 4 weeks'],rows)
+    table(['Selection','Operating plan','Contribution, 4 weeks'],rows)
     a=c['any']['expected']
     less='' if left.empty or c['worst'].unchanged or now.worst<=c['worst'].worst else 'In the lowest stress test, the current operation loses less than any of them. '
-    note(('' if left.empty else f'Chosen from the {len(left):,} set-ups that meet your limits. {less}“Balanced” = also passes both standard checks and does best in a moderate downside; there is no score. ')
-         +f'Ignoring store workload, {_set_up(a)} would project {signed(a.expected)}, but its busiest hour would run at {a.of_peak:.0%} of the usual peak. '
+    note(('' if left.empty else f'Chosen from the {len(left):,} operating plans that meet your limits. {less}“Balanced” = also passes both standard checks and does best in a moderate downside; there is no score. ')
+         +f'Ignoring store workload, {_set_up(a)} would project {signed(a.expected)}, but its busiest hour would run at {a.of_peak:.0%} of the historical peak workload. '
          'The model loses the same share of orders whether one or three stores close in a city, so results with few stores are likely too favourable.',
          'Contribution and workload trade-off')
+
+def case_table():
+    """What each planning case assumes, read from the study. Also shown on the Overview."""
+    a={o:S.assumptions(o) for o in R.OUTLOOKS}
+    pc=lambda v:f'{100*v:.1f}%'.replace('.0%','%')
+    row=lambda name,f:[f'<div style="white-space:normal"><b>{name}</b></div>',*[f'<span class="l">{f(a[o])}</span>' if i==0 else f(a[o]) for i,o in enumerate(R.OUTLOOKS)]]
+    table(['Assumption',*R.OUTLOOKS],[
+        row('Night orders in 4 weeks',lambda r:f'{r.demand:,.0f}'),row('Demand retained where a store closes',lambda r:pc(r.retention)),
+        row('Demand retained at the ₹35 fee',lambda r:pc(r.response35)),row('Share of the test’s fee effect that carries over',lambda r:pc(r.transfer)),
+        row('Closed-store cost saved',lambda r:pc(r.avoidable)),row('Orders lost to slower delivery',lambda r:pc(1-r.service)),
+        row('Extra cost per order',lambda r:money(r.extra))],cls='cases')
 
 def _side_by_side(base,d,left,chosen,mine,results,describe):
     _choices(d,left,chosen)
@@ -142,22 +153,15 @@ def _side_by_side(base,d,left,chosen,mine,results,describe):
         be,room=x['Expected']['break_even'],F.risk_limits(x['Expected'])['max_cost']
         work_rows.append([f'<b>{k}</b><br>{tag}','<em>Orders vs break-even</em>'+('—' if be is None else f'{x["Expected"]["orders"]/be-1:+.1%}'.replace('-','−')),
                           '<em>Cost tolerance per order</em>'+('None' if room is None else money(F.down(room,2))),
-                          f'<em>Busiest hour vs usual peak</em>{c.of_peak:.0%}',f'<div class="l wide"><em>Main risk</em>{_risks(x)}</div>'])
+                          f'<em>Busiest hour vs historical peak workload</em>{c.of_peak:.0%}',f'<div class="l wide"><em>Main risk</em>{_risks(x)}</div>'])
     table(['Plan',*R.OUTLOOKS],money_rows,cls='plans')
-    st.caption('Projected contribution over 28 nights, simulated. Current operation = today’s 16 stores and fees at the same demand. As in the original '
+    st.caption('Projected contribution over 28 nights, simulated. In each case the plans start from the same demand, but fees and store closures retain different shares of it, so delivered volumes differ. Current operation = today’s 16 stores and existing delivery-fee policy. As in the original '
                'study, service losses and extra costs apply only to plans that change stores or fees. The ₹35 fee has not been tested on customers.')
     with st.expander('Operations: break-even, cost tolerance, workload and main risk'):
-        table(['Plan','Orders vs break-even','Cost tolerance per order','Busiest hour vs usual peak','<span class="l">Main risk</span>'],work_rows,cls='plans')
-        st.caption('Expected case. Cost tolerance = extra cost per order the plan can carry before it reaches zero. The usual peak is a benchmark, not a proven capacity.')
+        table(['Plan','Orders vs break-even','Cost tolerance per order','Busiest hour vs historical peak workload','<span class="l">Main risk</span>'],work_rows,cls='plans')
+        st.caption('Expected case. Cost tolerance = extra cost per order the plan can carry before it reaches zero. The historical peak workload is a benchmark, not a proven capacity.')
     with st.expander('Planning case assumptions'):
-        a={o:S.assumptions(o) for o in R.OUTLOOKS}
-        pc=lambda v:f'{100*v:.1f}%'.replace('.0%','%')
-        row=lambda name,f:[f'<div style="white-space:normal"><b>{name}</b></div>',*[f'<span class="l">{f(a[o])}</span>' if i==0 else f(a[o]) for i,o in enumerate(R.OUTLOOKS)]]
-        table(['Assumption',*R.OUTLOOKS],[
-            row('Night orders in 4 weeks',lambda r:f'{r.demand:,.0f}'),row('Orders kept where a store closes',lambda r:pc(r.retention)),
-            row('Orders kept at the ₹35 fee',lambda r:pc(r.response35)),row('Share of the test’s fee effect that carries over',lambda r:pc(r.transfer)),
-            row('Closed-store cost saved',lambda r:pc(r.avoidable)),row('Orders lost to slower delivery',lambda r:pc(1-r.service)),
-            row('Extra cost per order',lambda r:money(r.extra))])
+        case_table()
         st.caption('Moderate = midpoint of the Expected and Cautious assumptions, then simulated in full. It is not an average of two results, '
                    'not part of the original study and not a forecast. Expected, Cautious and Severe are the study’s own cases.')
     download(pd.DataFrame([{'plan':k.replace('★ ',''),'set_up':describe(p),'fee_basis':S.fee_basis(p['fee']),
@@ -176,7 +180,7 @@ def _limits(d,open_plan):
     """Limits chosen by management, how many set-ups are left after each, and why the rest were removed. Returns the settings and the set-ups left."""
     l,r=st.columns(2,gap='large')
     with l:
-        peak=st.checkbox('Stay within the usual peak in every city',key='cmp_peak',**kept('cmp_peak',True))
+        peak=st.checkbox('Stay within the historical peak workload in every city',key='cmp_peak',**kept('cmp_peak',True))
         positive=[o for o,start in (('Expected',True),(S.MODERATE,False),('Cautious',False))
                   if st.checkbox(f'Positive contribution in {o}'+(' (hypothetical)' if o==S.MODERATE else ''),key='cmp_pos_'+o,**kept('cmp_pos_'+o,start))]
         room=st.slider('Extra cost per order the plan must absorb (₹)',0,20,key='cmp_room',help='On top of today’s rider pay, in the Expected case. 0 = no limit.',**kept('cmp_room',0))
@@ -197,18 +201,18 @@ def _limits(d,open_plan):
     if left.empty:
         name,last=R.nearest(d,limits)
         best=last.loc[last.expected.idxmax()]
-        callout(f'None of the {len(d):,} set-ups meets every limit. The last {len(last):,} fail on: <b>{name[0].lower()+name[1:]}</b>. '
+        callout(f'None of the {len(d):,} operating plans meets every limit. The last {len(last):,} fail on: <b>{name[0].lower()+name[1:]}</b>. '
                 f'The strongest of them is {_set_up(best)}: {signed(best.expected)} expected, {signed(best.moderate)} in a moderate downside, '
-                f'{signed(best.worst)} in the lowest stress test. Relax a limit or keep today’s set-up while more is learned.','bad','NO FEASIBLE PLAN')
+                f'{signed(best.worst)} in the lowest stress test. Relax a limit or keep the current operation while more is learned.','bad','NO FEASIBLE PLAN')
     else:
         extra='' if S.MODERATE in positive else f' If a plan must also stay positive in a moderate downside, <b>{int((left.moderate>0).sum())}</b> remain.'
-        callout(f'{len(left):,} of {len(d):,} set-ups meet your limits.{extra} This is a count of set-ups, not a chance of success.','info','Remaining set-ups')
+        callout(f'{len(left):,} of {len(d):,} operating plans meet your limits.{extra} This is a count of operating plans, not a chance of success.','info','Remaining operating plans')
     table(['Limit, in order','<span class="l">Rejected</span>','Remaining'],[[f'<b>{a}</b>',f'<span class="l">{gone:,}</span>' if gone else '—',f'{n:,}'] for a,n,gone in stages])
     if len(left):
         top=left.head(5)
         eff=R.efficient(left)
-        table(['Remaining set-ups','Trade-off','Expected','Moderate','Lowest stress test','Busiest hour vs usual peak'],
-              [[f'<div style="white-space:normal"><b>{_set_up(r)}</b></div>','Best on at least one measure' if eff[r.Index] else 'Another set-up is at least as good on all',_money(r.expected),_money(r.moderate),_money(r.worst),
+        table(['Remaining operating plans','Trade-off','Expected','Moderate','Lowest stress test','Busiest hour vs historical peak workload'],
+              [[f'<div style="white-space:normal"><b>{_set_up(r)}</b></div>','Best on at least one measure' if eff[r.Index] else 'Another operating plan is at least as good on all',_money(r.expected),_money(r.moderate),_money(r.worst),
                 f'{r.of_peak:.0%}'] for r in top.itertuples()])
         if len(left)>len(top):
             st.caption(f'Top {len(top)} of {len(left):,} by expected contribution. The file below has all of them.')
@@ -218,11 +222,11 @@ def _limits(d,open_plan):
             st.session_state.pop('cmp_pick',None)
         i=a.selectbox('Plan to open',options,key='cmp_pick',format_func=lambda k:_set_up(d.loc[k]),**kept_at('cmp_pick',options))
         b.button('Open in the Simulator  →',key='cmp_open',on_click=open_plan(_plan(d.loc[i])))
-    st.caption('The usual peak is a benchmark from past demand, not a proven capacity: stores, pickers and riders still have to be checked.')
+    st.caption('The historical peak workload is a benchmark from past demand, not a proven capacity: stores, pickers and riders still have to be checked.')
     out=checked.assign(status=checked.reasons.map(lambda t:'Rejected' if t else 'Meets your limits'))
-    with st.expander(f'Rejection reasons: {len(d)-len(left):,} set-ups'):
+    with st.expander(f'Rejection reasons: {len(d)-len(left):,} operating plans'):
         bad=out[out.reasons!='']
-        st.dataframe(pd.DataFrame({'Set-up':[_set_up(r) for r in bad.itertuples()],'Reasons':bad.reasons,'Expected (₹)':bad.expected.round(),
+        st.dataframe(pd.DataFrame({'Operating plan':[_set_up(r) for r in bad.itertuples()],'Reasons':bad.reasons,'Expected (₹)':bad.expected.round(),
             'Moderate (₹)':bad.moderate.round(),'Lowest stress test (₹)':bad.worst.round()}),hide_index=True,height=280)
     csv_button(pd.DataFrame({'stores':[F.store_code(x) for x in out.sites],'fee':[F.FEE_NAME[f] for f in out.fee],'status':out.status,'reasons':out.reasons,
         'expected':out.expected.round(2),'moderate':out.moderate.round(2),'cautious':out.cautious.round(2),'severe':out.severe.round(2),
@@ -281,9 +285,9 @@ def _stress(base,mine,describe,minimum):
         c=dict(a)
         c['demand']=float(st.slider('Night orders in 4 weeks',8000,17000,key=k+'demand',**kept(k+'demand',round(a['demand']))))
         if plan['fee']==35:
-            c['response']=pc('Orders kept at the ₹35 fee (%)','response',50,100)
+            c['response']=pc('Demand retained at the ₹35 fee (%)','response',50,100)
         if any(n<4 for n in plan['sites']):
-            c['keep']=pc('Orders kept where a store closes (%)','keep',0,100)
+            c['keep']=pc('Demand retained where a store closes (%)','keep',0,100)
             c['avoid']=pc('Closed-store cost saved (%)','avoid',0,100)
         c['loss']=pc('Orders lost to poor service (%)','loss',0,30)
         c['extra']=st.slider('Extra rider cost per order (₹)',0.0,20.0,step=.5,key=k+'extra',**kept(k+'extra',a['extra']))
@@ -297,8 +301,8 @@ def _stress(base,mine,describe,minimum):
         st.markdown(f'**{describe(plan)}**')
         cards([('Contribution under stress',lakh(s)),('Current operation',lakh(b)),('Vs break-even','—' if not x['break_even'] else f'{x["orders"]/x["break_even"]-1:+.1%}'.replace('-','−'))],'stress')
         gap=s-b
-        callout(f'The plan ends {lakh(abs(gap))} {"better" if gap>=0 else "worse"} than the current operation at the same demand.'
-                +(f' Above the usual peak in {", ".join(x["above_peak"])}.' if x['above_peak'] else ''),
+        callout(f'The plan ends {lakh(abs(gap))} {"better" if gap>=0 else "worse"} than the current operation, from the same starting demand.'
+                +(f' Above the historical peak workload in {", ".join(x["above_peak"])}.' if x['above_peak'] else ''),
                 'info' if s>=0 else 'warn' if gap>=0 else 'bad','Positive contribution' if s>=0 else 'Negative, but better than the current operation' if gap>=0 else 'Below the current operation')
         rows=[['<b>Expected case</b>','Starting point',_money(parts['start']['scenario'])]]
         rows+=[[f'<b>{WHAT[i]}</b>',SHOWN.get(i,lambda v:f'{round(100*v,1):g}%')(v),_money(e)] for i,v,e in parts['alone']]
@@ -317,7 +321,7 @@ def _stress(base,mine,describe,minimum):
 # ---------- Switching points ----------
 
 UNIT={'demand':lambda v:f'{v:,.0f} orders','extra':lambda v:money(v)}
-ROWS=[('closure','Orders kept where the first plan closes more stores','retention'),('response','Orders kept at the ₹35 fee','response35'),
+ROWS=[('closure','Demand retained where the first plan closes more stores','retention'),('response','Demand retained at the ₹35 fee','response35'),
       ('avoid','Closed-store cost saved','avoidable'),('demand','Night orders in 4 weeks','demand'),('extra','Extra cost per order','extra')]
 
 def _switching(base,left,mine):
@@ -341,7 +345,7 @@ def _switching(base,left,mine):
             continue
         v,now=R.switch_point(base,fewer,more,key),float(getattr(a,field))
         show=UNIT.get(key,lambda x:f'{100*x:.1f}%'.replace('.0%','%'))
-        rows.append([f'<b>{label if key!="closure" else "Orders kept after closures: "+", ".join(cities)}</b>',show(now),
+        rows.append([f'<b>{label if key!="closure" else "Demand retained after closures: "+", ".join(cities)}</b>',show(now),
                      'No switch' if v is None else ('Below ' if v<now else 'Above ')+show(v)])
     table(['Assumption','Expected case assumes',f'{other[0].upper()+other[1:]} leads'],rows)
     note('One assumption moves; all others stay as in the Expected case. At the value shown the two plans are level; beyond it the order reverses. '
@@ -352,9 +356,9 @@ def _switching(base,left,mine):
     good=left.head(10)
     if len(good):
         eff=R.efficient(left)
-        st.markdown('**Trade-offs among set-ups that meet your limits**')
-        table(['Set-up','Assessment','Expected','Moderate','Lowest stress test'],[[f'<div style="white-space:normal"><b>{_set_up(r)}</b></div>','Retain: best on at least one measure' if eff[r.Index] else
+        st.markdown('**Trade-offs among operating plans that meet your limits**')
+        table(['Operating plan','Assessment','Expected','Moderate','Lowest stress test'],[[f'<div style="white-space:normal"><b>{_set_up(r)}</b></div>','Retain: best on at least one measure' if eff[r.Index] else
                'Exclude: another plan is at least as good on all',_money(r.expected),_money(r.moderate),_money(r.worst)] for r in good.itertuples()])
-        st.caption((f'Top {len(good)} of {len(left):,} by expected contribution. ' if len(left)>len(good) else '')+'A plan is retained if no other set-up that meets your limits is at least as good on all three measures. No weights are used.')
+        st.caption((f'Top {len(good)} of {len(left):,} by expected contribution. ' if len(left)>len(good) else '')+'A plan is retained if no other operating plan that meets your limits is at least as good on all three measures. No weights are used.')
     else:
-        callout('No set-up meets every limit you set, so there is no trade-off to weigh.','bad','NO FEASIBLE PLAN')
+        callout('No operating plan meets every limit you set, so there is no trade-off to weigh.','bad','NO FEASIBLE PLAN')

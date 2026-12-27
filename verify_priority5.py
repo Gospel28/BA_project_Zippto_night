@@ -163,8 +163,13 @@ def numbers():
     top, safe = g.loc[g.moderate.idxmax()], g[g.within].loc[g[g.within].moderate.idxmax()]
     ok(rupees(top.moderate) in r.headline and rupees(safe.moderate) in r.headline and tuple(safe.sites) == (3, 3, 3, 3) and safe.fee == 35, r.headline)
     near(top.moderate, total_(''.join(map(str, top.sites)), top.fee, 'Moderate')['scenario'], 'money-only leader')
-    ok(not (g.within & (g.expected > 0) & (g.moderate > 0)).any() and 'No set-up of the 1,024' in said(r), 'none passes all three')
+    ok(not (g.within & (g.expected > 0) & (g.moderate > 0)).any() and 'No operating plan of the 1,024' in said(r), 'none passes all three')
     ok(ask('How many plans stay positive in Moderate and within the usual peak?').headline.startswith('None'), 'count')
+    for new, old in (('What does the current operation earn?', 'What does today’s set-up earn?'), ('Compare the pilot with the current operation', 'Compare the pilot with today’s set-up'),
+                     ('Is workload within the historical peak workload with 3333?', 'Is workload within the usual peak with 3333?'), ('How many operating plans pass both checks?', 'How many set-ups pass both checks?'),
+                     ('What is the contribution of 3333 under the existing delivery-fee policy?', 'What is the contribution of 3333 at today’s fees?'), ('What does demand retained mean?', 'What does orders kept mean?')):
+        a, b = ask(new), ask(old)
+        ok(a.kind == b.kind == 'answer' and a.headline == b.headline, 'same answer in the new and the old words: ' + new)
     ok(ask('How many plans pass both checks?').headline.startswith(f'{g.passes.sum()} of 1,024'), 'five plans')
 
     r = ask('Why is 3333 preferred over 3223?')

@@ -6,6 +6,8 @@ controls  every control starts at the value in use, so an interrupted run cannot
 Expected figures are read from saved exports or worked out a second way. The reviewed reference figures are typed in once, below.
 """
 import io
+import json
+import math
 import re
 import sys
 
@@ -131,7 +133,7 @@ def calc():
 
     # Every set-up
     g = R.grid(base)
-    ok(len(g) == 1024 and g.unchanged.sum() == 1, '1,024 set-ups')
+    ok(len(g) == 1024 and g.unchanged.sum() == 1, '1,024 operating plans')
     for r in g.iloc[::9].itertuples():
         p = S.TODAY_PLAN if r.unchanged else plan(r.sites, r.fee)
         x = R.outlooks(base, p)
@@ -269,7 +271,7 @@ def app():
     order = ('Current business verdict', 'Do not expand free night delivery', 'Recorded results', 'Night orders delivered', 'Proposed management strategy', 'Financial and operational risks', 'Saved plans', 'Conditions for expanding')
     ok(len(at.metric) == 5 and '₹21.52 per delivered order' in now and 'Contribution per order −₹21.52' in text() and [now.index(t) for t in order] == sorted(now.index(t) for t in order), 'verdict, recorded results, strategy, risks, conditions')
     for t in ('₹6.32 L over 56 nights', '₹48.71 available per order, against ₹70.23', 'Orders rose 14.855%', 'fell ₹12.48 per assigned customer', 'about zero by Week 8', 'habits are unproven', 'Four-week forecast: 14,110 orders. Break-even: 21,157',
-              '12,292', '11,608', '684 orders (5.9%) above break-even', '28-night comparison using each policy’s applicable demand assumptions', 'past workload is not physical capacity'):
+              '12,292', '11,608', '684 orders (5.9%) above break-even', '28-night comparison using each policy’s applicable demand assumptions', 'Historical workloads provide a benchmark'):
         ok(now.count(t) >= 1, 'verdict, strategy and risks: ' + t)
     ok(all(abs(float(w) - v) < .06 for bars, x in zip([e.proto.body for e in at.get('html') if 'class="pair"' in e.proto.body], [S.totals(S.run(base, S.RECOMMENDED_PLAN, o)) for o in R.OUTLOOKS])
            for w, v in zip(re.findall(r'width:([\d.]+)%', bars), [100 * abs(x[k]) / 566155.0 for k in ('baseline', 'scenario')])), 'bars share one scale and one zero line')
@@ -278,8 +280,28 @@ def app():
         ok(at.button(key='ov_case_' + o) and f'Current operation {money(x["baseline"], 0)} Pilot {signed(x["scenario"], lambda v: money(v, 0))} Change {signed(x["improvement"], lambda v: money(v, 0))}' in now, o + ' next to the current operation')
     ok('−₹98,741' in now and '+₹49,416' in now and '11,608' in now, 'approved checkpoints')
     ok('12 stores combined' in now and '80.3% recorded' in text() and 'target not set' in text(), 'scope of the order limit; on-time delivery is history, not a target')
-    for t in ('₹35 is untested', 'margin is thin', 'Capacity is unverified', 'None of the 32 set-ups', 'hypothetical', 'Not a network-wide rollout', 'Stop and review'):
+    for t in ('Customers were tested at ₹0 and ₹25. Customer acceptance of ₹35 requires a pilot', 'margin is thin', 'Actual store and rider capacity requires pilot validation', 'four-week loss of ₹98,741', 'pilot loses ₹5.17 L versus ₹3.87 L under unchanged operations', 'hypothetical', 'Not a network-wide rollout', 'Stop and review'):
         ok(t in now, 'warning: ' + t)
+    # Why ₹35, and how the cases were built: folded, below the pilot, and worked out from the study's own files
+    why = next(e for e in at.expander if e.label == 'Why ₹35 and how were the scenarios constructed?')
+    ok(not why.proto.expanded, 'folded')
+    seen = re.sub('<[^>]+>', ' ', ' '.join(getattr(e, 'value', None) or getattr(e.proto, 'body', '') for e in why.children.values()))
+    seen = re.sub(r'\s+', ' ', seen)
+    a, g = S.assumptions('Expected'), R.grid(base)
+    paid = 14110 * (1 + .5 * (pd.read_csv(S.STAGE8 / 'pricing' / 'policy_demand_sensitivity.csv').query("policy=='Paid'").historical_ratio.iloc[0] - 1))
+    journey = [14110, paid, paid * .95, paid * .95 * .95]
+    ok([f'{v:,.0f}' for v in journey] == ['14,110', '13,620', '12,939', '12,292'] and math.isclose(journey[-1], S.totals(S.run(base, S.RECOMMENDED_PLAN))['orders'], rel_tol=1e-12), 'the demand steps end at the projected orders')
+    at_ = [seen.index(f'{v:,.0f}') for v in journey]
+    ok(at_ == sorted(at_), 'demand steps in order')
+    good = g[g.within & g.positive]
+    ok((len(g), int(g.within.sum()), len(good), set(good.fee)) == (1024, 32, 5, {35}) and tuple(good.loc[good.expected.idxmax()].sites) == (3, 3, 3, 3), 'screening counts')
+    for t in ('1,024 operating plans were evaluated. 32 stayed', '5 of those also had a positive', 'All 5 use ₹35', 'Three stores per city has the highest', 'not an experimental result or a proven best price', 'It does not record why ₹35 was chosen',
+              '₹15 and ₹45 were modelled', 'Still to validate', 'None has an assigned probability', 'Experimental evidence, partly applied', 'Hypothetical: 95% of demand retained, not tested', 'Expected:', 'Moderate:', 'Cautious:', 'Severe:', '13,659', '₹2.50'):
+        ok(t in seen, 'basis of the plan: ' + t)
+    study = json.loads((S.STAGE8 / 'metadata' / 'pricing_operating_assumptions.json').read_text(encoding='utf-8-sig'))
+    ok(study['alternative_fees'] == 'Hypothetical', 'the study calls other fees hypothetical')
+    ok('None of the 32 within historical peak workload stay positive in Moderate' in text(), 'no plan within the benchmark survives Moderate')
+    ok('same demand' not in re.sub(r'start from the same demand', '', text()), 'the same starting demand, not the same delivered volume')
     box = lambda: next(e.proto.body for e in at.get('html') if 'no-plan"' in e.proto.body)
     first, card = box(), at.metric[0].value
     run(at.selectbox(key='filter_city').set_value('Mumbai'))
@@ -289,8 +311,8 @@ def app():
     # The panel
     run(at.button(key='open_risks').click())
     ok(at.radio(key='sim_view').value == VIEWS[4] and len(at.tabs) == 5, 'the Overview opens the panel')
-    ok('★ Controlled pilot' in text() and '✕ Rejected: busier than the usual peak' in text() and 'Downside exposure' in text(), 'pilot, rejection and downside are marked')
-    ok('5 of 1,024 set-ups meet your limits' in text() and 'moderate downside, 0 remain' in text(), 'default limits')
+    ok('★ Controlled pilot' in text() and '✕ Rejected: busier than the historical peak workload' in text() and 'Downside exposure' in text(), 'pilot, rejection and downside are marked')
+    ok('5 of 1,024 operating plans meet your limits' in text() and 'moderate downside, 0 remain' in text(), 'default limits')
     f = csv('plan_risk_comparison.csv').set_index('plan')
     for o in R.OUTLOOKS:
         near(f[o.lower() + '_contribution']['Recommended'], value(S.RECOMMENDED_PLAN, o), 'file ' + o)

@@ -161,7 +161,7 @@ def calc():
     x = S.totals(S.run(base, S.RECOMMENDED_PLAN, volume=0))
     ok(x['orders'] == 0 and x['scenario'] == -x['fixed'] and x['break_even'] is None and not x['above_peak'], 'zero demand')
     x = S.totals(S.run(base, S.RECOMMENDED_PLAN, keep=0))
-    ok(x['orders'] == 0 and math.isclose(x['scenario'], -x['fixed']), 'no orders kept')
+    ok(x['orders'] == 0 and math.isclose(x['scenario'], -x['fixed']), 'no demand retained')
     x = S.totals(S.run(base, plan('4444', 0, rider=50)))
     ok(x['unit'] < 0 and x['break_even'] is None, 'non-positive earnings per order')
 
@@ -310,8 +310,9 @@ def app():
         ok(('stop the pilot' in now) == (x['improvement'] < 0) and ('less than the current operation' in now) == (x['scenario'] < 0 <= x['improvement']), 'verdict of case ' + o)
     run(at.button(key='ov_case_Expected').click())
     four = ' '.join(four)
-    severe = S.totals(S.run(base, S.RECOMMENDED_PLAN, 'Severe'))['improvement']
-    ok(severe < 0 and f'{lakh(-severe)} worse in the Severe case' in text, 'the severe downside is stated in words')
+    worst = S.totals(S.run(base, S.RECOMMENDED_PLAN, 'Severe'))
+    severe = worst['improvement']
+    ok(severe < 0 and all(f'{w} {lakh(-v)}' in re.sub('<[^>]+>', '', text) for w, v in (('Under severe pressure, the pilot loses', worst['scenario']), ('versus', worst['baseline']))), 'the severe downside of both policies is stated in words')
     row = re.search(r'<tr><td><b>★ Recommended</b>.*?</tr>', text).group()
     for o, s in saved.items():
         ok(signed(s.net_contribution) in row, f'Compare Plans {o}')
@@ -346,7 +347,7 @@ def app():
         near(f.scenario.sum(), s.net_contribution, f'download {o}')
         near(f.orders.sum(), s.orders, f'download orders {o}', 1e-6)
         ok((f.network_break_even_orders == s.break_even_orders).all() and f.exceeds_p95.sum() == s.cities_above_p95, f'download checks {o}')
-        ok(('usual peak' in ' '.join(e.proto.body for e in at.get('html') if 'no-call' in e.proto.body)) == bool(s.cities_above_p95),
+        ok(('historical peak workload' in ' '.join(e.proto.body for e in at.get('html') if 'no-call' in e.proto.body)) == bool(s.cities_above_p95),
            f'capacity warning {o}')
     run(at.radio(key='sim_outlook').set_value('Expected'))
     near(bars()['Current operation'], baseline.net_contribution.sum(), 'Simulator baseline')

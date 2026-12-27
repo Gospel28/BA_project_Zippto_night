@@ -13,8 +13,8 @@ from ..feasibility import down
 from ..ui import caption_row,kept_at,money,signed
 
 PICK='sim_vary'                    # the variable on the chart; the settings write to it when they change
-EACH={'rider':('Each extra ₹1 of rider expenditure per order',1),'response':('Each extra point of orders kept at the fee',1),
-      'demand':('Each extra 1,000 orders of demand',1000),'keep':('Each extra point of orders kept after closures',1),
+EACH={'rider':('Each extra ₹1 of rider expenditure per order',1),'response':('Each extra point of demand retained at the fee',1),
+      'demand':('Each extra 1,000 orders of demand',1000),'keep':('Each extra point of demand retained after closures',1),
       'avoid':('Each extra point of closed-store cost saved',1),'basket':('Each 1% on the average order value',1),
       'discount':('Each extra ₹1 of discount per order',1),'loss':('Each further 1% of orders lost',1),'cost':('Each further ₹1 of cost per order',1)}
 
@@ -38,7 +38,7 @@ def name_of(key,v,paid=0):
     if key in V.SHARES:
         return f'{v:.1f}%'.replace('.0%','%')
     if key=='fee':
-        return 'Current fees' if v is None else 'Free' if v==0 else f'₹{v}'
+        return 'Existing policy' if v is None else 'Free' if v==0 else f'₹{v}'
     if key=='hours':
         return f'Until {v} am'
     return f'{v} min' if key==V.DELAY else f'{v:,.0f}'
@@ -66,7 +66,7 @@ def reading(r,x,span,paid):
         busy=[name_of(key,v) for v,a in zip(r['x'],r['above']) if (key[len(V.STORE):] in a if key.startswith(V.STORE) else a)]
         if key=='hours':
             return text+' Shorter hours lose the orders recorded in those hours and do not cut store costs.'
-        return text+(f' ▲ With {" or ".join(busy)}, stores there would exceed their usual peak.' if busy else '')+' Results with few stores are likely too favourable: the model loses the same share of orders however many close.'
+        return text+(f' ▲ With {" or ".join(busy)}, stores there would exceed their historical peak workload.' if busy else '')+' Results with few stores are likely too favourable: the model loses the same share of orders however many close.'
     text,scale=EACH[key]
     move=r['per_unit']*scale
     t=f'{text} {"adds" if move>=0 else "removes"} {money(abs(move),0)} over {span}. '
@@ -128,7 +128,7 @@ def _bars(r):
     key,y=r['key'],r['y']
     names=[name_of(key,v) for v in r['x']]
     chosen=[v==r['now'] for v in r['x']]
-    above=['' if not a else 'Above the usual peak: '+', '.join(a) for a in r['above']]
+    above=['' if not a else 'Above the historical peak workload: '+', '.join(a) for a in r['above']]
     fig=go.Figure(go.Bar(x=names,y=y,width=.55,marker=dict(color=[T.TEAL if v>=0 else T.CORAL for v in y],cornerradius=3,opacity=[1 if c else .5 for c in chosen],
         line=dict(color=T.INK,width=[2 if c else 0 for c in chosen])),text=[f'<b>{full(v)}</b>' if c else full(v) for v,c in zip(y,chosen)],textposition='outside',cliponaxis=False,constraintext='none',
         textfont=dict(size=12,color=T.INK),customdata=list(zip([full(v) for v in y],above)),hovertemplate='<b>%{x}</b><br>%{customdata[0]}<br>%{customdata[1]}<extra></extra>'))

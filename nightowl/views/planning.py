@@ -14,7 +14,7 @@ from .adaptive import follow
 from .decision import everything
 
 VIEWS=['Key drivers','Store workload','Service risk','Plan screening','Plan and risk comparison']
-BENCHMARK=('The usual peak is a benchmark from past demand, not a measured capacity. Past data cannot show whether delivery times would '
+BENCHMARK=('The historical peak workload is a benchmark from past demand, not a measured capacity. Past data cannot show whether delivery times would '
            'hold with fewer stores, so check riders, picking and store space in the pilot.')
 WORST,MID,BEST='#E08D83','#F3F5F8','#7FC4CC'      # tints of the dashboard's red–teal pair, light enough for dark text
 
@@ -28,37 +28,37 @@ def workload_panel(t,hours,outlook):
     w=F.workload(t,hours)
     past,plan=F.overall(w,'past_above'),F.overall(w,'plan_above')
     top=w.loc[w.of_peak.idxmax()]
-    above,beyond=w[w.status!='Within usual peak'].city.tolist(),w[w.status.str.contains('highest')].city.tolist()
-    st.subheader(f'{_names(above)} would run above the usual peak' if above else
-                 f'All cities remain within their usual peak; {top.city} is highest at {top.of_peak:.0%}')
-    more=(f' About {plan:.0%} of store-hours would go above the usual peak, against {past:.0%} recorded.')
+    above,beyond=w[w.status!='Within historical peak workload'].city.tolist(),w[w.status.str.contains('highest')].city.tolist()
+    st.subheader(f'{_names(above)} would run above the historical peak workload' if above else
+                 f'All cities remain within their historical peak workload; {top.city} is highest at {top.of_peak:.0%}')
+    more=(f' About {plan:.0%} of store-hours would go above the historical peak workload, against {past:.0%} recorded.')
     if beyond:
         callout(f'In the busiest hour, stores in {_names(beyond)} would average more orders than in any hour ever recorded there.{more}',
                 'bad','Above the highest recorded workload')
     elif above:
-        callout(f'In the busiest hour, stores in {_names(above)} would average more orders than their usual peak.{more}','warn','Fails the workload check')
+        callout(f'In the busiest hour, stores in {_names(above)} would average more orders than their historical peak workload.{more}','warn','Fails the workload check')
     else:
-        callout(f'On an average night, every city stays within its usual peak, even in the busiest hour.{more}',
+        callout(f'On an average night, every city stays within its historical peak workload, even in the busiest hour.{more}',
                 'warn' if plan>past else 'info','Passes the workload check'+(', but peaks become more frequent' if plan>past else ''))
     fig=go.Figure([
         go.Bar(name='Selected plan, busiest hour',y=w.city,x=w.busiest,orientation='h',width=.5,marker=dict(color=T.TEAL,cornerradius=3),
                text=[f'{v:.1f}' for v in w.busiest],textposition='inside',insidetextanchor='start',textfont=dict(color='white',size=12),
                customdata=[f'{v:.0%}' for v in w.of_peak],
-               hovertemplate='<b>%{y}</b> · busiest hour<br>%{x:.1f} orders per store · %{customdata} of the usual peak<extra></extra>'),
-        go.Scatter(name='Usual peak',y=w.city,x=w.usual_peak,mode='markers',marker=dict(symbol='line-ns',size=30,line=dict(color=T.INK,width=3)),
-                   hovertemplate='<b>%{y}</b> · usual peak<br>%{x:.1f} orders per store<extra></extra>'),
+               hovertemplate='<b>%{y}</b> · busiest hour<br>%{x:.1f} orders per store · %{customdata} of the historical peak workload<extra></extra>'),
+        go.Scatter(name='Historical peak workload',y=w.city,x=w.usual_peak,mode='markers',marker=dict(symbol='line-ns',size=30,line=dict(color=T.INK,width=3)),
+                   hovertemplate='<b>%{y}</b> · historical peak workload<br>%{x:.1f} orders per store<extra></extra>'),
         go.Scatter(name='Highest recorded hour',y=w.city,x=w.highest,mode='markers',marker=dict(symbol='diamond',size=11,color='#8A9BB3'),
                    hovertemplate='<b>%{y}</b> · highest recorded<br>%{x:.0f} orders per store<extra></extra>')])
     fig.update_yaxes(type='category',autorange='reversed',showgrid=False,ticksuffix='  ',tickfont=dict(color=T.INK))
     fig.update_xaxes(title_text='Orders per open store in one hour',rangemode='tozero',showgrid=True,gridcolor=T.GRID)
     show(fig,height=300,legend=True)
-    table(['City','Open stores','Average hour','Busiest hour','Usual peak','Highest recorded','Past hours above usual peak','Hours above peak with this plan','Status'],
+    table(['City','Open stores','Average hour','Busiest hour','Historical peak workload','Highest recorded','Past hours above historical peak workload','Hours above peak with this plan','Status'],
           [[r.city,r.stores,f'{r.average:.1f}',f'{r.busiest:.1f}',f'{r.usual_peak:.1f}',f'{r.highest:.0f}',
             f'{r.past_above:.1%} <small>({r.hours_above} of {r.store_hours})</small>',f'{r.plan_above:.1%}',
             ('✓ ' if r.status.startswith('Within') else '▲ ')+r.status] for r in w.itertuples()])
     note(BENCHMARK,'Limitation')
     st.caption(f'{outlook} case. Orders per store per hour. Busiest hour = the average of the busiest clock hour, so single nights can be higher. '
-               'Usual peak = the busiest 5% of past store-hours (95th percentile). '
+               'Historical peak workload = the busiest 5% of past store-hours (95th percentile). '
                '“Hours above peak with this plan” scales every recorded store-hour to the plan’s average workload; it assumes quiet and busy nights grow alike.')
     download(w.rename(columns={'average':'average_orders_per_store_hour','busiest':'busiest_hour_orders_per_store','of_peak':'busiest_hour_vs_usual_peak',
              'reached':'share_of_past_hours_at_least_this_busy','past_above':'share_of_past_hours_above_usual_peak',
@@ -137,39 +137,39 @@ def _is_recommended(r):
 def _why_not(r):
     t=[] if r.positive else [f'projected {"loss of "+lakh(-r.expected) if r.expected<0 else "result of zero"}']
     if r.above:
-        t.append(f'above usual peak in {_names(r.above)}')
+        t.append(f'above historical peak workload in {_names(r.above)}')
     text=' and '.join(t)
     return text[0].upper()+text[1:]
 
 def screening_panel(base,open_plan):
     d=screened(base)
     good=d[d.passes]
-    st.subheader(f'{len(good)} of {len(d):,} set-ups pass both checks')
-    st.html('<div class="no-be"><b>Screening criteria, without scoring:</b> a positive contribution in the Expected case, and no city above its usual peak. '
+    st.subheader(f'{len(good)} of {len(d):,} operating plans pass both checks')
+    st.html('<div class="no-be"><b>Screening criteria, without scoring:</b> a positive contribution in the Expected case, and no city above its historical peak workload. '
             'Plans that pass are listed by expected contribution. These results do not depend on the sliders above.</div>')
-    cards([('Set-ups screened',f'{len(d):,}'),('Positive contribution',f'{d.positive.sum():,}'),
-           ('Within usual peak',f'{d.within.sum():,}'),('Pass both checks',f'{len(good):,}')],'screen')
+    cards([('Operating plans screened',f'{len(d):,}'),('Positive contribution',f'{d.positive.sum():,}'),
+           ('Within historical peak workload',f'{d.within.sum():,}'),('Pass both checks',f'{len(good):,}')],'screen')
     _map(d)
     if good.empty:
-        callout('No set-up passes both checks.','bad','No qualifying plans')
+        callout('No operating plan passes both checks.','bad','No qualifying plans')
     else:
         _qualifying(good,open_plan,d)
-    st.subheader(f'{len(d)-len(good):,} set-ups rejected')
+    st.subheader(f'{len(d)-len(good):,} operating plans rejected')
     why=d[~d.passes].result.value_counts()
     pick=st.selectbox('Reason',['All reasons',*why.index],format_func=lambda k:f'{k} · {why.sum() if k=="All reasons" else why[k]:,}',key='screen_reason')
     bad=d[~d.passes & ((d.result==pick)|(pick=='All reasons'))]
     st.dataframe(pd.DataFrame({'Stores':[F.store_code(x) for x in bad.sites],'Total stores':bad.stores.values,'Fee':[F.FEE_NAME[f] for f in bad.fee],
-        'Expected (₹)':bad.expected.round().values,'Cautious (₹)':bad.cautious.round().values,'Busiest hour vs usual peak':[f'{v:.0%}' for v in bad.of_peak],
+        'Expected (₹)':bad.expected.round().values,'Cautious (₹)':bad.cautious.round().values,'Busiest hour vs historical peak workload':[f'{v:.0%}' for v in bad.of_peak],
         'Reason for rejection':[_why_not(r) for r in bad.itertuples()]}),hide_index=True,height=300)
-    note('Many rejected set-ups project more money than those that pass, because closing stores saves cost. They were rejected because the '
-         'remaining stores would be busier than their usual peak. '+BENCHMARK,'Rejected set-ups with higher contribution')
-    st.caption(f'Simulated, {NIGHTS} nights at forecast demand (23 Nov – 20 Dec 2026). Screened: 1 to 4 stores in each of 4 cities (256 mixes) × 4 fee policies: today’s fees, free delivery, ₹25 and ₹35. '
+    note('Many rejected operating plans project more money than those that pass, because closing stores saves cost. They were rejected because the '
+         'remaining stores would be busier than their historical peak workload. '+BENCHMARK,'Rejected operating plans with higher contribution')
+    st.caption(f'Simulated, {NIGHTS} nights at forecast demand (23 Nov – 20 Dec 2026). Screened: 1 to 4 stores in each of 4 cities (256 mixes) × 4 fee policies: the existing delivery-fee policy, free delivery, ₹25 and ₹35. '
                'Other fees are left out because there is no evidence on how customers would react. The model loses the same share of a city’s orders '
                'whether one store closes or three, so results for 1 or 2 stores per city are likely too favourable. B, G, H, M = Bengaluru, Gurugram, Hyderabad, Mumbai.')
     download(pd.DataFrame({'stores':[F.store_code(x) for x in d.sites],'total_stores':d.stores,'fee':[F.FEE_NAME[f] for f in d.fee],
         'result':d.result,'expected_4_weeks':d.expected.round(2),'cautious_4_weeks':d.cautious.round(2),'expected_orders':d.orders.round(2),
         'break_even_orders':d.break_even,'busiest_city':d.tight_city,'busiest_hour_vs_usual_peak':d.of_peak.round(4),
-        'cities_above_usual_peak':[', '.join(x) for x in d.above]}),'plan_screening','Download all screened set-ups (CSV)')
+        'cities_above_usual_peak':[', '.join(x) for x in d.above]}),'plan_screening','Download all screened operating plans (CSV)')
 
 def _map(d):
     fig=go.Figure()
@@ -180,14 +180,14 @@ def _map(d):
         p=d[mask]
         fig.add_scatter(x=100*p.of_peak,y=p.expected,mode='markers',name=name,marker=mark,
                         customdata=[(_set_up(r),signed(r.expected),r.tight_city,r.result) for r in p.itertuples()],
-                        hovertemplate='<b>%{customdata[0]}</b><br>Expected: %{customdata[1]}<br>%{customdata[2]} busiest at %{x:.0f}% of usual peak'
+                        hovertemplate='<b>%{customdata[0]}</b><br>Expected: %{customdata[1]}<br>%{customdata[2]} busiest at %{x:.0f}% of historical peak workload'
                                       '<br>%{customdata[3]}<extra></extra>')
-    fig.add_vline(x=100,line=dict(color=T.INK,width=1.5,dash='dash'),annotation_text='Usual peak',annotation_position='top right',annotation_font=dict(color=T.INK,size=12))
+    fig.add_vline(x=100,line=dict(color=T.INK,width=1.5,dash='dash'),annotation_text='Historical peak workload',annotation_position='top right',annotation_font=dict(color=T.INK,size=12))
     fig.add_hline(y=0,line=dict(color=T.INK,width=1.5,dash='dash'))
-    fig.update_xaxes(title_text='Busiest hour in the busiest city, as % of its usual peak',showgrid=True,gridcolor=T.GRID,ticksuffix='%')
+    fig.update_xaxes(title_text='Busiest hour in the busiest city, as % of its historical peak workload',showgrid=True,gridcolor=T.GRID,ticksuffix='%')
     fig.update_yaxes(title_text='Expected contribution, 4 weeks (₹)',tickformat=',~r')
     show(fig,height=400,legend=True)
-    note('Each dot is one set-up. Only the top-left area passes: above zero and left of the usual peak. Hover for details.','Interpretation')
+    note('Each dot is one operating plan. Only the top-left area passes: above zero and left of the historical peak workload. Hover for details.','Interpretation')
 
 def _qualifying(good,open_plan,d):
     st.subheader('Qualifying plans and rationale')
@@ -196,10 +196,10 @@ def _qualifying(good,open_plan,d):
         rows.append([('★ ' if _is_recommended(r) else '')+f'<b>{r.stores} stores</b><br><small>{describe_stores(r.sites)} · {F.FEE_NAME[r.fee]}</small>',
                      f'<div style="min-width:200px">{lakh(r.earned)} earned from {r.orders:,.0f} orders covers {lakh(r.store_costs)} of store costs. '
                      f'Orders are {r.orders/r.break_even-1:.1%} above break-even.</div>',
-                     f'<div style="text-align:left;min-width:170px">{r.tight_city} is busiest: {r.tight_busiest:.1f} orders an hour per store, usual peak {r.tight_peak:.1f}</div>',
+                     f'<div style="text-align:left;min-width:170px">{r.tight_city} is busiest: {r.tight_busiest:.1f} orders an hour per store, historical peak workload {r.tight_peak:.1f}</div>',
                      f'<span style="white-space:nowrap" class="{"pos" if r.expected>=0 else "neg"}"><b>{signed(r.expected)}</b></span>',
                      f'<span style="white-space:nowrap" class="{"pos" if r.cautious>=0 else "neg"}">{signed(r.cautious)}</span>'])
-    table(['Plan','Cost coverage','<div style="text-align:left">Within usual peak</div>','Expected','Cautious'],rows)
+    table(['Plan','Cost coverage','<div style="text-align:left">Within historical peak workload</div>','Expected','Cautious'],rows)
     t=[]
     if (good.cautious<0).all():
         t.append(f'All {len(good)} lose money in the Cautious case.' if len(good)>1 else 'It loses money in the Cautious case.')
@@ -207,10 +207,10 @@ def _qualifying(good,open_plan,d):
         t.append(f'{(good.cautious<0).sum()} of {len(good)} lose money in the Cautious case.')
     busy=good.above_high_demand.map(len)>0
     if busy.any():
-        t.append(('All' if busy.all() else f'{busy.sum()}')+' would go above the usual peak in at least one city if demand is high.')
+        t.append(('All' if busy.all() else f'{busy.sum()}')+' would go above the historical peak workload in at least one city if demand is high.')
     if (good.fee==35).all():
         t.append('All use the ₹35 fee, which has not been tested on customers.')
-    t.append(f'{len(good)} of {len(d):,} is a count of set-ups, not a chance of success. Passing the checks makes a plan worth piloting, not proven.')
+    t.append(f'{len(good)} of {len(d):,} is a count of operating plans, not a chance of success. Passing the checks makes a plan worth piloting, not proven.')
     callout(' '.join(t),'warn','Remaining risks')
     l,r=st.columns([2,1],vertical_alignment='bottom')
     i=l.selectbox('Plan to open',range(len(good)),format_func=lambda k:_set_up(good.iloc[k]),key='screen_pick')

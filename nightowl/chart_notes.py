@@ -63,7 +63,7 @@ NOTES = {
     (F, '06_store_break_even'): _n(
         'Orders per store against the break-even level', 'Store code', 'Orders per store per night',
         'Only SBEN01 reached its break-even level. Hyderabad and Gurugram stores average 22 to 24 orders a night and need 46 to 51.',
-        'Those stores would need about twice the orders at today’s earnings per order, so growth alone is a weak answer.',
+        'Those stores would need about twice the orders at today’s contribution per order before store costs, so growth alone is a weak answer.',
         RECORDED, WEEKS + ', night orders'),
     (F, '07_fixed_cost_coverage'): _n(
         'Share of night store cost covered, by store', 'Store cost covered (%)', 'Store code',
@@ -177,19 +177,19 @@ NOTES = {
         'Contribution by city and number of open stores (ideal assumptions)', 'Open stores', 'Contribution over 28 nights (₹)',
         'Fewer stores looks better in every city. Bengaluru, for example, moves from −₹16,712 with 4 stores to +₹47,688 with 3.',
         'Use it to see where store cost weighs most, not to choose the number of stores.',
-        SIMULATED, '28 nights at expected demand, today’s fees',
+        SIMULATED, '28 nights at expected demand, the existing delivery-fee policy',
         caution='Ideal assumptions: no orders are lost and all of a closed store’s cost is saved. The recommended plan assumes '
                 '5% lost and 75% saved.', legend='City'),
     (S, '02_retention_sensitivity'): _n(
-        'Order retention required after a store closure', 'Orders kept', 'Contribution (₹)',
+        'Order retention required after a store closure', 'Demand retained', 'Contribution (₹)',
         'With 3 stores, Bengaluru stays positive if it keeps 85% of orders and Mumbai needs 95%. Gurugram and Hyderabad stay negative even at 100%.',
         'Before closing a store, check whether its customers would use another one.',
-        SIMULATED, '28 nights, today’s fees, all closed-store cost saved', legend='Open stores'),
+        SIMULATED, '28 nights, the existing delivery-fee policy, all closed-store cost saved', legend='Open stores'),
     (S, '03_network_tradeoff'): _n(
-        'Orders and contribution for every store mix, at today’s fees', 'Orders over 28 nights', 'Contribution over 28 nights (₹)',
+        'Orders and contribution for every store mix, under the existing delivery-fee policy', 'Orders over 28 nights', 'Contribution over 28 nights (₹)',
         'Of 5,625 combinations, 914 are positive, but only 31 of those keep every city within its highest recorded hour.',
         'Closing stores without changing the fee rarely gives a plan that is both positive and within past workloads.',
-        SIMULATED, '28 nights, today’s fees'),
+        SIMULATED, '28 nights, the existing delivery-fee policy'),
     (S, '04_delivery_fee'): _n(
         'Contribution at five delivery fees, 16 stores', 'Delivery fee per order (₹)', 'Contribution over 28 nights (₹)',
         'With all 16 stores open, contribution is negative at every fee shown up to ₹35.',
@@ -214,7 +214,7 @@ NOTES = {
         RECORDED, WEEKS + ', night orders', legend='City'),
     (S, '08_combined_scenarios'): _n(
         'Orders and contribution across many combined settings', 'Orders over 28 nights', 'Contribution over 28 nights (₹)',
-        'Of the 10,000 combinations shown, 7,426 are positive, but only 180 of those keep every city within its usual peak.',
+        'Of the 10,000 combinations shown, 7,426 are positive, but only 180 of those keep every city within its historical peak workload.',
         'These counts describe the settings tested, not the chance of success.',
         SIMULATED, '28 nights, a sample of pre-selected settings'),
     (S, '09_pilot_candidates'): _n(
@@ -223,7 +223,7 @@ NOTES = {
         'A higher projection is not a better plan when the remaining stores would be busier than they usually get.',
         SIMULATED, '28 nights, ₹25 and ₹35 fees',
         caution='The highest bar has 9 stores and assumes all closed-store cost is saved. Every candidate here puts at least 3 cities '
-                'above their usual peak.'),
+                'above their historical peak workload.'),
     (S, '10_stress_test_heatmap'): _n(
         'Stress tests for 12 plans (₹ thousand)', 'Stress test', 'Plan',
         'The recommended plan (12 stores, ₹35) is positive in 2 of 7 tests. No plan is positive in the severe test or when closing stores saves nothing.',
@@ -240,7 +240,7 @@ NOTES = {
         'Fee and store numbers work together, but each closure makes the remaining stores busier.',
         SIMULATED, '28 nights, expected demand. ' + MIX_KEY,
         caution='This chart does not show how busy the remaining stores become. Plans with fewer than 12 stores put at least 2 cities above '
-                'their usual peak.', legend='Delivery fee'),
+                'their historical peak workload.', legend='Delivery fee'),
 }
 
 
@@ -306,13 +306,13 @@ FIELDS = {      # raw column names in hover text, legends and colour bars
     'mean_orders': 'Average night orders', 'deviation_pct': 'Difference from average (%)', 'week_number': 'Week', 'total_orders': 'Night orders',
     'demand_date': 'Date', 'night_orders': 'Night orders', 'evaluation': 'Check', 'WAPE (%)': 'Average error (%)', 'Validation Fold': 'Weekly check',
     'Model': 'Method', 'Forecasting Model': 'Method', 'forecast_orders': 'Night orders', 'demand_case': 'Demand case', 'selected': 'Chosen method',
-    'forecast_total': 'Night orders', 'model': 'Method', 'retention': 'Orders kept after closures', 'orders': 'Orders', 'configuration': 'Store mix',
+    'forecast_total': 'Night orders', 'model': 'Method', 'retention': 'Demand retained after closures', 'orders': 'Orders', 'configuration': 'Store mix',
     'avoidable_fraction': 'Closed-store cost saved', 'avoidable': 'Closed-store cost saved', 'cities_beyond_peak': 'Cities above highest recorded hour',
     'delivery_fee': 'Delivery fee (₹)', 'window': 'Opening hours', 'rider_cost': 'Rider pay per order (₹)', 'minimum_basket': 'Minimum basket (₹)',
-    'eligibility_factor': 'Orders that qualify', 'forecast_case': 'Demand', 'cities_above_p95': 'Cities above usual peak', 'fee': 'Fee (₹)',
-    'candidate_id': 'Candidate', 'service_retention': 'Orders kept after slower delivery', 'stress_case': 'Stress test', 'scenario_label': 'Plan',
+    'eligibility_factor': 'Orders that qualify', 'forecast_case': 'Demand', 'cities_above_p95': 'Cities above historical peak workload', 'fee': 'Fee (₹)',
+    'candidate_id': 'Candidate', 'service_retention': 'Demand retained after slower delivery', 'stress_case': 'Stress test', 'scenario_label': 'Plan',
     'worst_contribution': 'Worst stress test (₹)', 'stores': 'Open stores', 'profitable_tests': 'Tests with a positive result',
-    'break_even_orders': 'Break-even orders', 'price_response': 'Orders kept at this fee', 'extra_cost': 'Extra cost per order (₹)',
+    'break_even_orders': 'Break-even orders', 'price_response': 'Demand retained at this fee', 'extra_cost': 'Extra cost per order (₹)',
     'basket_change': 'Order value change', 'discount': 'Extra discount (₹)', 'net_cm': 'Contribution per order (₹)',
     'color': 'Delivery fee', 'fixed_cost_coverage': 'Store cost covered', 'fixed_cost': 'Night store cost (₹)',
 }
@@ -440,7 +440,7 @@ def present(fig, page, stem):
                 ax.categoryarray = _values(ax.categoryarray) or ax.categoryarray
             if title and '(₹)' in title and 'per ' not in title:
                 ax.tickformat = ',~r'
-            if title in ('Orders kept', 'Orders that qualify'):
+            if title in ('Demand retained', 'Orders that qualify'):
                 ax.tickformat = '.0%'
     _tidy(fig, stem)
     legend = fig.layout.legend.title.text

@@ -114,6 +114,9 @@ h3 {{ font-size:1.35rem !important; }}
 .st-key-no_panel_strategy .no-plan {{ border:0; padding:0; margin:0; }} .st-key-no_panel_strategy .no-plan .h {{ margin:4px 0 12px; font-size:1.4rem; line-height:1.25; }}
 .no-risks {{ background:#FDF0D9; border-radius:9px; padding:8px 14px; color:#5F3C08; font-size:.86rem; line-height:1.45; display:flex; gap:4px 16px; }}
 .no-risks > b {{ white-space:nowrap; }} .no-risks ul {{ margin:0; padding-left:16px; }} .no-risks li {{ margin:1px 0; font-size:.9rem; }}
+.no-basis {{ margin:0 0 14px; padding-left:18px; font-size:.9rem; line-height:1.5; color:var(--no-ink); }} .no-basis li {{ margin:3px 0; }}
+.no-table.steps td:last-child, .no-table.steps th:last-child {{ text-align:right; white-space:nowrap; color:var(--no-ink); }}
+@media (max-width: 700px) {{ .no-table.cases th, .no-table.cases td {{ padding-left:3px; padding-right:3px; font-size:.78rem; }} .no-table.cases th {{ font-size:.6rem; letter-spacing:0; }} }}
 .no-say.rule {{ border-top:1px solid var(--no-line); padding-top:10px; }}
 /* Comparison switch that looks like tabs */
 .st-key-ov_compare [role="radiogroup"] {{ background:#EFF3F6; border-radius:10px; padding:4px; gap:2px; width:fit-content; }}

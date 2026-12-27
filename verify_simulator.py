@@ -121,7 +121,7 @@ def start():
     for preset, (stores, fee) in PRESETS.items():
         run(at.selectbox(key='sim_preset').set_value(preset))
         ok([at.slider(key=preset + c).value for c in CITIES] == [int(n) for n in stores], f'{preset}: stores')
-        ok(at.checkbox(key=preset + 'fee').value == (fee is None), f'{preset}: today’s fees')
+        ok(at.checkbox(key=preset + 'fee').value == (fee is None), f'{preset}: the existing delivery-fee policy')
         ok(fee is None or at.slider(key=preset + 'flat').value == fee, f'{preset}: fee')
         for outlook in CASES:
             run(at.radio(key='sim_outlook').set_value(outlook))
@@ -271,7 +271,7 @@ def live():
     run(at.slider(key=REC + 'Expectedckeep').set_value(80))
     run(at.slider(key=REC + 'Expectedavoid').set_value(60))
     follows('kept and saved', plan, keep=.8, avoid=.6)
-    ok('80% of orders kept after closures' in said() and '60% of closed-store cost saved' in said(), 'changed assumptions are named')
+    ok('80% of demand retained after closures' in said() and '60% of closed-store cost saved' in said(), 'changed assumptions are named')
     run(at.radio(key='sim_period').set_value(PERIODS[1]))
     follows('recorded period', plan, keep=.8, avoid=.6, forecast=False)
     run(at.radio(key='sim_period').set_value(PERIODS[0]))
@@ -335,7 +335,7 @@ def vary():
         near(now, S.totals(S.run(base, RECOMMENDED_PLAN, o))['baseline'], 'baseline of the pilot ' + o)
         near(by_hand(base, RECOMMENDED_PLAN, o)[0], S.totals(S.run(base, RECOMMENDED_PLAN, o))['scenario'], 'pilot ' + o)
 
-    LABEL = {'fee': {'Current fees': None, 'Free': 0}, 'hours': {f'Until {h} am': h for h in (1, 2, 3, 4)}}
+    LABEL = {'fee': {'Existing policy': None, 'Free': 0}, 'hours': {f'Until {h} am': h for h in (1, 2, 3, 4)}}
 
     def checked(key, plan, now, **own):
         """Every plotted value of the variable on the chart, by hand."""
@@ -516,7 +516,7 @@ def plans():
     a = S.plan_of(REC, [3, 3, 3, 4], 35, rider=-6, basket=1.05, discount=3, hours=3)
     ok(same(q, a), 'the plan is stored')
     held = by_hand(base, a, 'Cautious', keep=.8, avoid=.6, loss=.05, cost=2)[0]
-    ok(f'As saved: {full(held)}' in said() and '80% of orders kept after closures' in said() and '5% further orders lost to poor service' in said() and '₹2 further cost per order' in said(), 'result as saved')
+    ok(f'As saved: {full(held)}' in said() and '80% of demand retained after closures' in said() and '5% further orders lost to poor service' in said() and '₹2 further cost per order' in said(), 'result as saved')
     row = next(e.proto.body for e in at.get('html') if e.proto.body.startswith('<div class="no-row">') and full(by_hand(base, a)[0]) in e.proto.body)
     for o in ('Expected', 'Moderate', 'Severe'):
         ok(f'>{full(by_hand(base, a, o)[0])}</b>' in row, 'comparable result ' + o)

@@ -98,7 +98,7 @@ def demand_effect(fee, outlook, response=None):
     policy = 1 + a.transfer * (c['paid_ratio'] - 1)
     if is_custom(fee):
         if response is None:
-            raise ValueError(f'State the share of orders kept at a ₹{fee} fee: it has not been tested.')
+            raise ValueError(f'State the share of demand retained at a ₹{fee} fee: it has not been tested.')
         return policy, float(response)
     return policy, float(a.response35) if fee == 35 else 1.0
 

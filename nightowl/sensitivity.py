@@ -15,9 +15,9 @@ STORE = 'stores '                                  # key of a city's store numbe
 # key: (name on screen, lowest value, highest value, smallest width of the chart). Values are in the units of the control.
 CONTINUOUS = {
     'rider': ('Rider expenditure per order', -30, 50, 10),
-    'response': ('Orders kept at the fee', 0, 100, 40),
+    'response': ('Demand retained at the fee', 0, 100, 40),
     'demand': ('Night demand', None, None, None),
-    'keep': ('Orders kept after closures', 0, 100, 30),
+    'keep': ('Demand retained after closures', 0, 100, 30),
     'avoid': ('Closed-store cost saved', 0, 100, 60),
     'basket': ('Average order value', -40, 50, 20),
     'discount': ('Extra discount per order', 0, 150, 10),

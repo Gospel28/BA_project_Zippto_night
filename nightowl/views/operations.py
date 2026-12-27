@@ -7,7 +7,7 @@ from ..ui import callout,cards,download,label,note,table
 
 ONE={'city':'city','wk':'week','arm':'customer group','band':'part of the day','store':'store','hour':'hour'}
 MANY={'city':'cities','wk':'weeks','arm':'customer groups','band':'parts of the day','store':'stores','hour':'hours'}
-LOAD={'quiet':'Typical hour or quieter','busy':'Busier than typical','above':'Above usual peak'}
+LOAD={'quiet':'Typical hour or quieter','busy':'Busier than typical','above':'Above historical peak workload'}
 
 def render(r,detail,key):
     s=D.summary(r.city,r.band,r.wk,r.arm)
@@ -119,6 +119,6 @@ def _busy(r):
     note('This covers only workloads already recorded, with today’s 16 stores and riders. It does not show that delivery times would hold '
          'with fewer, busier stores: that needs a pilot.','Limitation')
     st.caption(f'Night orders, {"all four cities" if r.city=="All" else r.city}, all 8 weeks and both customer groups, whatever the week and group filters. '
-               'Usual peak = the busiest 5% of past store-hours in each city.')
+               'Historical peak workload = the busiest 5% of past store-hours in each city.')
     with st.expander('Statistical test for workload'):
         st.markdown(f'Chi-square test of equal on-time shares across the three workloads: p = {x["p"]:.2f}. Below 0.05 counts as reliable.')

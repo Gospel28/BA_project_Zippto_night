@@ -140,7 +140,7 @@ def rules(d, peak=True, positive=('Expected',), max_loss=None, room=0, minimum=N
     """
     out = []
     if peak:
-        out.append(('Within the usual peak in every city', d.within, 'busier than the usual peak'))
+        out.append(('Within the historical peak workload in every city', d.within, 'busier than the historical peak workload'))
     for o in ('Expected', S.MODERATE, 'Cautious'):
         if o in positive:
             out.append((f'Positive contribution in {o}', d[o.lower()] > 0, f'not positive in {o}'))
@@ -156,7 +156,7 @@ def rules(d, peak=True, positive=('Expected',), max_loss=None, room=0, minimum=N
 
 def screen(d, limits):
     """Apply the limits in order. Returns the stages [(name, remaining, removed)], the set-ups left and d with every reason."""
-    left, stages = pd.Series(True, d.index), [('All set-ups', len(d), 0)]
+    left, stages = pd.Series(True, d.index), [('All operating plans', len(d), 0)]
     reasons = pd.Series('', d.index)
     for name, passes, reason in limits:
         kept = left & passes

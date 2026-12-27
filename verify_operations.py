@@ -68,13 +68,13 @@ def calc_workload():
     town = pd.read_csv(S8 / 'decisions' / 'city_stress_tests.csv', dtype={'configuration': str})
     for c, d in hist.groupby('city_standardised'):
         ok(len(d) == 896, c + ' store-hours')
-        near(d.orders.quantile(.95), saved.p95_hourly[c], c + ' usual peak', 1e-9)
+        near(d.orders.quantile(.95), saved.p95_hourly[c], c + ' historical peak workload', 1e-9)
         near(d.orders.max(), saved.historical_peak[c], c + ' highest hour', 1e-9)
     for r in town[town.stress_case.isin(S.CASES.values())].itertuples():
         outlook = next(k for k, v in S.CASES.items() if v == r.stress_case)
         w = F.workload(S.run(base, S.plan_of('t', r.configuration, r.fee), outlook)).set_index('city').loc[r.city]
         near(w.busiest, r.estimated_peak, f'{r.configuration} {r.city} busiest hour', 1e-9)
-        ok((w.status != 'Within usual peak', 'highest' in w.status) == (r.above_p95, r.beyond_peak), f'{r.configuration} {r.city} status')
+        ok((w.status != 'Within historical peak workload', 'highest' in w.status) == (r.above_p95, r.beyond_peak), f'{r.configuration} {r.city} status')
         h = hist[hist.city_standardised == r.city].orders
         near(w.past_above, (h > saved.p95_hourly[r.city]).mean(), 'past exceedance', 1e-12)
         near(w.plan_above, (h * w.average / saved.mean_hourly[r.city] > saved.p95_hourly[r.city]).mean(), 'plan exceedance', 1e-12)
@@ -124,7 +124,7 @@ def calc_risk():
 
 def calc_screen():
     d = F.screen(base)
-    ok(len(d) == 1024 and not d.duplicated(['sites', 'fee']).any(), 'every set-up screened once')
+    ok(len(d) == 1024 and not d.duplicated(['sites', 'fee']).any(), 'every operating plan screened once')
     for r in d.itertuples():
         for o, value in (('Expected', r.expected), ('Cautious', r.cautious), ('Optimistic', r.optimistic)):
             x = S.totals(S.run(base, S.plan_of('t', r.sites, r.fee), o))
@@ -156,8 +156,8 @@ def calc_screen():
             near(row.expected, sum(grid[k].net_contribution for k in keys), code + ' combined grid')
             ok(row.above == [k[0] for k in keys if grid[k].above_p95], code + ' combined grid workload')
             checked += 1
-    ok(checked == len(found) == 256, f'combined grid covers {checked} of {len(found)} set-ups at ₹35')
-    print(f'  combined Stage 8 grid confirms {checked} of {len(found)} set-ups at ₹35')
+    ok(checked == len(found) == 256, f'combined grid covers {checked} of {len(found)} operating plans at ₹35')
+    print(f'  combined Stage 8 grid confirms {checked} of {len(found)} operating plans at ₹35')
     ok(d[d.passes].iloc[0].sites == (3, 3, 3, 3) and d[d.passes].iloc[0].fee == 35, 'recommended plan leads those that pass')
 
 
@@ -197,7 +197,7 @@ def app():
 
     # Operational Performance under several filters
     run(at)
-    ok('5 of 1,024 set-ups pass both checks' in page(), 'Overview screening line')
+    ok('5 of 1,024 operating plans pass both checks' in page(), 'Overview screening line')
     run(at.sidebar.radio[0].set_value('Operational Performance'))
     c = cards()
     ok((c['Delivered on time'], c['Late orders'], c['Typical delivery time'], c['Late-order delay']) == ('80.31%', '5,777', '13 min', '2.5 min'), f'cards {c}')
@@ -223,7 +223,7 @@ def app():
     before = cards()
     file = csv('scenario.csv')
     run(at.radio(key='sim_view').set_value(VIEWS[1]))
-    ok('All cities remain within their usual peak; Bengaluru is highest at 97%' in page() and 'peaks become more frequent' in page(), 'workload finding')
+    ok('All cities remain within their historical peak workload; Bengaluru is highest at 97%' in page() and 'peaks become more frequent' in page(), 'workload finding')
     ok('not a measured capacity' in page() and 'cannot show whether delivery times would hold' in page(), 'benchmark caveat')
     f = csv('store_workload.csv').set_index('city')
     near(f.busiest_hour_orders_per_store['Bengaluru'], file.set_index('city').busiest_hour['Bengaluru'], 'workload file', 1e-9)
@@ -261,13 +261,13 @@ def app():
     run(at.button(key='open_screen').click())
     ok(at.radio(key='sim_view').value == VIEWS[3] and cards()['Selected plan'] == before['Selected plan'], 'Overview opens the screening')
     c, d = cards(), F.screen(base)
-    ok((c['Set-ups screened'], c['Pass both checks'], c['Positive contribution'], c['Within usual peak'])
+    ok((c['Operating plans screened'], c['Pass both checks'], c['Positive contribution'], c['Within historical peak workload'])
        == ('1,024', str(d.passes.sum()), str(d.positive.sum()), str(d.within.sum())), f'screening cards {c}')
     text = page()
     for r in d[d.passes].itertuples():
         ok(signed(r.expected) in text and signed(r.cautious) in text, 'both outlooks are shown')
     ok('All 5 lose money in the Cautious case' in text and 'not proven' in text and 'not been tested on customers' in text, 'limits are stated')
-    ok(len(at.dataframe[0].value) == 1024 - d.passes.sum() and at.dataframe[0].value['Reason for rejection'].str.len().min() > 10, 'rejected set-ups have a reason')
+    ok(len(at.dataframe[0].value) == 1024 - d.passes.sum() and at.dataframe[0].value['Reason for rejection'].str.len().min() > 10, 'rejected operating plans have a reason')
     ok(len(csv('plan_screening.csv')) == 1024, 'screening file')
     for reason in at.selectbox(key='screen_reason').options:
         ok(re.search(r'· [\d,]+$', reason), 'reason shows a count')

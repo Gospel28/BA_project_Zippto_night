@@ -132,7 +132,7 @@ def page_summary(page, df, row=None):
             'Financial Intelligence': lambda: _finance(row), 'Experiment Analysis': lambda: _experiment(df),
             'Demand Forecasting': _forecast,
             'Interactive Decision Simulator': lambda: (
-                'Store set-up for a controlled pilot',
+                'Operating plan for a controlled pilot',
                 'Every result here is hypothetical. It combines forecast demand with assumptions about fees, closures, costs and service.',
                 'A positive projection confirms the calculation only. Stores, riders and customers still have to be tested.'),
             'Ask the Data': lambda: (
@@ -152,7 +152,7 @@ SOURCES = {
         'Recommendation, stress tests and store costs: Stage 8 scenario simulation (' + _RUN['scenarios'] + '), configuration 3333 at ₹35. '
         'Digits are stores in Bengaluru, Gurugram, Hyderabad and Mumbai.',
         'Forecast demand: Stage 7 (' + _RUN['forecasting'] + '). Free Delivery Experiment Results: Stage 5 (' + _RUN['experiment'] + ').',
-        'Usual peak = 95th percentile (P95) of recorded orders per store-hour in each city.', _CONTRIBUTION],
+        'Historical peak workload = 95th percentile (P95) of recorded orders per store-hour in each city.', _CONTRIBUTION],
     'Demand and Customer Intelligence': [
         'Recorded orders: `nightowl/summary.parquet`, 28 Sep – 22 Nov 2026, checked against Stage 4 (' + _RUN['business_questions'] + ').',
         'Orders per clock hour = orders ÷ days ÷ clock hours: 4 at night (00:00–04:00), 20 by day (04:00–24:00), 24 in total. The second figure '
@@ -163,7 +163,7 @@ SOURCES = {
     'Operational Performance': [
         'Delivery times: `nightowl/delivery_*.parquet`, checked against the Stage 2 exports (' + _RUN['eda'] + ').',
         'Likely ranges are 95% Wilson intervals. Differences between groups use a chi-square test of equal shares, at the 5% level.',
-        'Usual peak = 95th percentile (P95) of recorded orders per store-hour. It describes past workload, not capacity.'],
+        'Historical peak workload = 95th percentile (P95) of recorded orders per store-hour. It describes past workload, not capacity.'],
     'Financial Intelligence': [
         'Recorded results: `nightowl/summary.parquet`, checked against Stage 3 unit economics (' + _RUN['economics'] + ').', _CONTRIBUTION,
         'Night store costs are shared between customer groups by each group’s share of night orders in that city and week.'],
@@ -182,8 +182,8 @@ SOURCES = {
         'Assumptions and saved results: Stage 8 scenario simulation (' + _RUN['scenarios'] + '). Cautious, Expected and Optimistic are its '
         'Conservative, Planning and Optimistic cases.',
         'Forecast demand by city: Stage 7 (' + _RUN['forecasting'] + ').',
-        'Orders = demand × fee effect × hours open × orders kept after slower delivery × orders kept after closures.',
-        'Usual peak = 95th percentile (P95) of recorded orders per store-hour.', _CONTRIBUTION],
+        'Orders = demand × fee effect × hours open × demand retained after slower delivery × demand retained after closures.',
+        'Historical peak workload = 95th percentile (P95) of recorded orders per store-hour.', _CONTRIBUTION],
     'Ask the Data': [
         'Questions are read by fixed rules. No language model, external service or free-form query is used.',
         'Recorded results: `nightowl/summary.parquet` and `nightowl/delivery_*.parquet` (Stages 2 to 4). Experiment: Stage 5 (' + _RUN['experiment'] + ').',

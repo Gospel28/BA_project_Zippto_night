@@ -39,7 +39,7 @@ def render(df):
         l.html('<div class="no-cap"><b>Plan settings</b></div>')
         reset=r.empty()
         preset=st.selectbox('Starting plan',list(PRESETS),key='sim_preset',**_at('sim_preset',PRESETS),format_func=PLAN_NAME.get,
-                            help='A ready-made set-up to start from. You can change everything below. '+PRESET_HELP[st.session_state.get('sim_preset',list(PRESETS)[0])])
+                            help='A ready-made operating plan to start from. You can change everything below. '+PRESET_HELP[st.session_state.get('sim_preset',list(PRESETS)[0])])
         outlook=st.radio('Planning case',list(CASES),horizontal=True,key='sim_outlook',**_at('sim_outlook',CASES,'Expected'),
                          help=INPUT_HELP['outlook'])
         a=assumptions(outlook)
@@ -51,14 +51,14 @@ def render(df):
         st.html('<div class="no-cap">Night stores per city (currently 4 each)</div>')
         grid=st.columns(2)
         sites=[grid[i%2].slider(c,1,4,key=preset+c,on_change=follow(STORE+c),help=INPUT_HELP['stores'],**_v(preset+c,int(k))) for i,(c,k) in enumerate(zip(CITIES,counts))]
-        if st.checkbox('Retain current fees',key=preset+'fee',on_change=follow('fee'),help=INPUT_HELP['observed'],**_v(preset+'fee',fee is None)):
+        if st.checkbox('Keep the existing delivery-fee policy',key=preset+'fee',on_change=follow('fee'),help=INPUT_HELP['observed'],**_v(preset+'fee',fee is None)):
             fee=None
         else:
             fee=st.slider('Delivery fee per order (₹)',0,60,step=5,key=preset+'flat',on_change=follow('fee'),help=INPUT_HELP['fee'],**_v(preset+'flat',fee or 0))
         response=None
         if is_custom(fee):                       # no Stage 8 demand assumption for this fee: the user must state one
             rkey=f'{preset}resp{fee}'
-            response=st.number_input(f'Orders kept at a ₹{fee} fee (%) · your assumption',0,100,step=1,key=rkey,on_change=follow('response'),
+            response=st.number_input(f'Demand retained at a ₹{fee} fee (%) · your assumption',0,100,step=1,key=rkey,on_change=follow('response'),
                                      placeholder='Enter 0 to 100',help=INPUT_HELP['response'],**_v(rkey,None))
             response=None if response is None else response/100
             callout(f'No study data shows how customers react to ₹{fee}. Any result rests on the share you enter above.',
@@ -70,7 +70,7 @@ def render(df):
             period=st.radio('Demand period',PERIODS,key='sim_period',**_at('sim_period',PERIODS),format_func=PERIOD_LABEL.get,help=INPUT_HELP['period'])
             closing=any(x<4 for x in sites)          # as in Stage 8, closure losses apply only in cities where a store closes
             kkey,akey=preset+outlook+('c' if closing else 'o')+'keep',preset+outlook+'avoid'
-            keep=st.slider('Orders kept after store closures (%)',0,100,key=kkey,on_change=follow('keep'),help=INPUT_HELP['keep'],**_v(kkey,keep0 if closing else 100))/100
+            keep=st.slider('Demand retained after store closures (%)',0,100,key=kkey,on_change=follow('keep'),help=INPUT_HELP['keep'],**_v(kkey,keep0 if closing else 100))/100
             avoid=st.slider('Closed-store cost saved (%)',0,100,key=akey,on_change=follow('avoid'),help=INPUT_HELP['avoid'],**_v(akey,avoid0))/100
             basket=st.slider('Average order value change (%)',-40,50,key=preset+'basket',on_change=follow('basket'),help=INPUT_HELP['basket'],**_v(preset+'basket',0))/100+1
             discount=st.slider('Extra discount per order (₹)',0,150,key=preset+'disc',on_change=follow('discount'),help=INPUT_HELP['discount'],**_v(preset+'disc',0))
@@ -119,7 +119,7 @@ def render(df):
         sign=lambda v:'z' if abs(v)<0.5 else 'p' if v>0 else 'n'
         cards([('Current operation',lakh(b)),('Selected plan',lakh(s)),('Change vs current',flat(i)),('Change vs starting plan',flat(d))],
               f'sim_a1{sign(b)}_a2{sign(s)}_a3{sign(i)}_a4{sign(d)}',
-              head=caption_html(f'{sum(sites)} stores ({describe_stores(sites)}), {"current fees" if fee is None else f"₹{fee} delivery fee"}',f'Simulated · {outlook} case · {span} · {n:,.0f} orders of demand',
+              head=caption_html(f'{sum(sites)} stores ({describe_stores(sites)}), {"existing delivery-fee policy" if fee is None else f"₹{fee} delivery fee"}',f'Simulated · {outlook} case · {span} · {n:,.0f} orders of demand',
                                 f'Changed from the starting plan: {", ".join(edits)}.' if edits else 'No changes from the starting plan.'))
         _break_even(x)
     with rest:
@@ -141,7 +141,7 @@ def render(df):
             msg+=' It confirms the calculation, not that stores, riders and customers would cope: that needs a pilot.'
         flagged,beyond=x['above_peak'],x['beyond_highest']
         if flagged:
-            msg+=(f' Watch: in the busiest hour, stores in {", ".join(flagged)} would go above their usual peak'
+            msg+=(f' Watch: in the busiest hour, stores in {", ".join(flagged)} would go above their historical peak workload'
                   +(f', and {", ".join(beyond)} above the highest hour ever recorded' if beyond else '')
                   +f'. Each open store would average {load_per_hour(t,plan,days):.1f} orders an hour, against {n/(16*days*4):.1f} today. '
                   'Check store capacity.')
@@ -149,7 +149,7 @@ def render(df):
             msg+=f' Rests on your assumption that {response:.0%} of orders stay at ₹{fee}. This is not a recommendation.'
         callout(msg,tone,head)
         with st.container(key='no_panel_plans'):
-            caption_row('Contribution by plan',f'{outlook} case · {span} · same demand')
+            caption_row('Contribution by plan',f'{outlook} case · {span} · same starting demand')
             _by_plan(base,start,outlook,n,forecast,b,begin,s)
     with more:
         l,r=st.columns(2,gap='small')
@@ -205,8 +205,8 @@ def render(df):
             detail.insert(detail.columns.get_loc('improvement')+1,'Change vs current operation at Expected demand (₹)',t.scenario-t.city.map(since))
         st.dataframe(detail.round(2).rename(columns={'city':'City','stores':'Stores','orders':'Orders','baseline':'Current operation (₹)',
                      'scenario':'Selected plan (₹)','improvement':'Change (₹)','fixed':'Store costs (₹)','variable':'Contribution before store costs (₹)',
-                     'orders_per_store_hour':'Orders per store-hour','busiest_hour':'Orders in the busiest hour, per store','p95_per_hour':'Usual peak (busiest 5% of past store-hours)',
-                     'exceeds_p95':'Above usual peak'}),hide_index=True)
+                     'orders_per_store_hour':'Orders per store-hour','busiest_hour':'Orders in the busiest hour, per store','p95_per_hour':'Historical peak workload (busiest 5% of past store-hours)',
+                     'exceeds_p95':'Above historical peak workload'}),hide_index=True)
         st.caption('Same settings at 90%, 100% and 110% of demand.')
         st.dataframe(pd.DataFrame(stress).rename(columns={'baseline':'Current operation (₹)','scenario':'Selected plan (₹)','improvement':'Change (₹)'}),hide_index=True)
     download(t.assign(improvement_compared_with='Today, same outlook',
@@ -221,7 +221,7 @@ def _guide():
     """First-time guide: how the result is built, what each setting means and what the result cannot show."""
     with st.expander('Simulator guide'):
         steps(SIM_STEPS)
-        st.markdown('**Orders** = demand × effect of the fee × orders kept after closures and slower delivery.  \n'
+        st.markdown('**Orders** = demand × effect of the fee × demand retained after closures and slower delivery.  \n'
                     '**Contribution** = orders × (commission + delivery fee − rider pay − packaging − extra costs) − night store costs.')
         table(['Setting','Definition','<span class="l">Trade-off</span>'],
               [[f'<b>{a}</b>',b,f'<span class="l">{c}</span>'] for a,b,c in SIM_GUIDE])
@@ -237,7 +237,7 @@ def _edits(plan,start,keep,avoid,keep0,avoid0,response):
     if plan['sites']!=start['sites']:
         t.append(f'{sum(plan["sites"])} stores instead of {sum(start["sites"])}' if sum(plan['sites'])!=sum(start['sites']) else 'stores per city')
     if plan['fee']!=start['fee']:
-        t.append('current fees' if plan['fee'] is None else f'₹{plan["fee"]} fee'+(f' with {response:.0%} of orders kept' if response is not None else ''))
+        t.append('existing delivery-fee policy' if plan['fee'] is None else f'₹{plan["fee"]} fee'+(f' with {response:.0%} of demand retained' if response is not None else ''))
     if plan['rider']:
         t.append(f'rider pay {signed(plan["rider"],lambda v:money(v,0))} per order')
     if plan['basket']!=1:
@@ -247,7 +247,7 @@ def _edits(plan,start,keep,avoid,keep0,avoid0,response):
     if plan['hours']<4:
         t.append(f'open until {plan["hours"]} am')
     if round(100*keep)!=keep0:
-        t.append(f'{keep:.0%} of orders kept after closures')
+        t.append(f'{keep:.0%} of demand retained after closures')
     if round(100*avoid)!=avoid0:
         t.append(f'{avoid:.0%} of closed-store cost saved')
     return t
@@ -303,7 +303,7 @@ def _values(base,plan,applied,a,closing,keep,avoid,outlook):
            ('Average discount per order',rupees(each('discounts')),move(plan['discount']),rupees(each('discounts')+plan['discount'])),
            ('Night stores','16',count(sum(plan['sites'])-16),str(sum(plan['sites']))),('Hours open','4',count(plan['hours']-4),str(plan['hours']))]
     if closing:
-        rows+=[('Orders kept after closures',share(a.retention),points(keep-a.retention),share(keep)),('Closed-store cost saved',share(a.avoidable),points(avoid-a.avoidable),share(avoid))]
+        rows+=[('Demand retained after closures',share(a.retention),points(keep-a.retention),share(keep)),('Closed-store cost saved',share(a.avoidable),points(avoid-a.avoidable),share(avoid))]
     st.html('<div class="no-h">Original, adjusted and effective values</div>')
     table(['Setting','Original','Adjustment','Effective'],[[f'<div style="white-space:normal">{k}</div>',f'<span class="n">{o}</span>',c,f'<b>{e}</b>'] for k,o,c,e in rows],cls='values')
     st.caption('Original = recorded average, or what the planning case assumes for the last two. A selected fee replaces the recorded average fee.')
@@ -385,7 +385,7 @@ def _levers(run,plan,n,keep,avoid,s,span):
         left_out=[f'₹{f}' for f in near if is_custom(f)]
         assumed=f' {" and ".join(left_out)} {"are" if len(left_out)>1 else "is"} left out: not tested, so there is no basis for a bar.' if left_out else ''
     if response is not None:
-        L.append((f'Orders kept at ₹{fee} ±5 points',dict(response=max(response-.05,0)),dict(response=min(response+.05,1))))
+        L.append((f'Demand retained at ₹{fee} ±5 points',dict(response=max(response-.05,0)),dict(response=min(response+.05,1))))
     L+=[('Rider pay ₹5 higher / lower',dict(rider=rider+5),dict(rider=rider-5)),
         ('Average order value 10% lower / higher',dict(basket=basket-.1),dict(basket=basket+.1)),
         ('Discount ₹10 more / less',dict(discount=discount+10),dict(discount=max(discount-10,0)))]
@@ -428,10 +428,10 @@ def _levers(run,plan,n,keep,avoid,s,span):
 def describe(p):
     """Plain-English set-up, e.g. '12 stores (3 per city) · ₹35 fee · rider pay +₹5'."""
     t=[f'{sum(p["sites"])} stores ({describe_stores(p["sites"])})',
-       'today’s fees (recorded)' if p['fee'] is None else f'₹{p["fee"]} fee'
+       'existing delivery-fee policy' if p['fee'] is None else f'₹{p["fee"]} fee'
        +('' if is_custom(p['fee']) else ' (planning assumption)' if p['fee']==35 else ' (tested on customers)')]
     if p.get('response') is not None:
-        t.append(f'{p["response"]:.0%} of orders kept at this fee (your assumption, not validated)')
+        t.append(f'{p["response"]:.0%} of demand retained at this fee (your assumption, not validated)')
     if p['rider']:
         t.append(f'rider pay {"+" if p["rider"]>0 else "−"}₹{abs(p["rider"])}')
     if p['basket']!=1:
@@ -465,7 +465,7 @@ def describe_own(p):
     q=own(p)
     t=[f'{q["outlook"]} case','28 nights at forecast demand' if q['forecast'] else '56 recorded nights']
     if q['keep'] is not None:
-        t.append(f'{q["keep"]:.0%} of orders kept after closures')
+        t.append(f'{q["keep"]:.0%} of demand retained after closures')
     if q['avoid'] is not None:
         t.append(f'{q["avoid"]:.0%} of closed-store cost saved')
     if q['loss']:
@@ -602,7 +602,7 @@ def shortlist_panel(df):
         body.append([f'<b>{q["tag"]}{q["name"]}</b>',describe(q),cell(x['Cautious'],i==safe and len(ranked)>1,i==0),
                      cell(x['Expected'],i==best and len(ranked)>1,i==0),cell(x['Optimistic'],first=i==0),
                      f'{x["load"]:.1f}'+('' if i==0 else f' ({x["load"]/now-1:+.0%})')])
-    table(['Plan','Set-up','Cautious','Expected','Optimistic','Orders per store per hour'],body)
+    table(['Plan','Operating plan','Cautious','Expected','Optimistic','Orders per store per hour'],body)
     unranked=[rows[i] for i in range(1,len(rows)) if i not in ranked]
     aside=' '.join(f'<b>{q["name"]}</b> is not ranked: its result rests on your own assumption about ₹{q["fee"]}, which has not been '
                    'validated.' for q in unranked)
@@ -613,7 +613,7 @@ def shortlist_panel(df):
                f'. <b>{sf["name"]}</b> holds up best if demand is weak ({signed(res[safe]["Cautious"]["scenario"])}).'))
         busy=res[best]['Expected']['above_peak']
         if busy:
-            msg+=(f' But stores in {", ".join(busy)} would go above their usual peak (on average {res[best]["load"]:.1f} orders an hour per '
+            msg+=(f' But stores in {", ".join(busy)} would go above their historical peak workload (on average {res[best]["load"]:.1f} orders an hour per '
                   f'store, against {now:.1f} today): check store capacity before choosing it.')
         callout(msg+(' '+aside if aside else ''),'info','Summary')
     elif unranked:

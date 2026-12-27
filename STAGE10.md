@@ -111,3 +111,15 @@ Wording and layout only. No calculation changed.
 - **Colours:** green and red are kept for money made and lost, navy is neutral, amber marks risk.
 
 Changed test expectations: titles, order and wording in `verify_priority4.py`, `verify_financials.py` and `verify_communication.py`; the lift is now written 14.855% on the Overview; notes of folded charts are looked up inside their section. New checks cover the verdict figures and the scale of the bars. The word limits (300 and 400) are unchanged.
+
+## Final communication patch
+
+Wording and layout only. No calculation, data file or dependency changed.
+
+- **Why ₹35:** a folded section below the recommended pilot. The Stage 8 notebook lists ₹35 among the fees to try (₹0, ₹15, ₹25, ₹35, ₹45) and its assumptions file marks all fees other than the tested ones as hypothetical. No reason for choosing ₹35 is recorded, and the section says so. ₹15 and ₹45 are not part of the 1,024-plan screening; no reason is recorded for that either.
+- **Demand steps:** 14,110 → 13,620.10 → 12,939.10 → 12,292.14, read from the shared calculation. The first step uses half of the effect measured in the experiment; the other two are untested assumptions.
+- **Four cases:** plain definitions and the assumptions table that Plan and Risk Comparison already used. Moderate is the midpoint of the Expected and Cautious assumptions.
+- **Terms:** set-ups are operating plans, usual peak is historical peak workload, orders kept is demand retained, today's fees are the existing delivery-fee policy. Column names inside downloaded files are unchanged. Ask the Data understands both the new and the earlier words.
+- **Demand:** plans share the starting demand of a case, not the delivered volume.
+
+Changed test expectations: the new wording replaces the old in the page checks. The check against the earlier version translates the renamed headings and labels, then still requires an exact match. The statement that none of the 32 plans within historical peak workload stays positive in Moderate moved to "Rationale and margin". Word limits are unchanged (299 of 300 narrative, 367 of 400 in total). New checks: the ₹35 section against the study files, and equal answers for new and earlier words.
