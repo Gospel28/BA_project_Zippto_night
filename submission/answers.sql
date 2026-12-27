@@ -1,0 +1,12 @@
+SELECT count(*) delivered FROM sales;
+SELECT city,round(sum(gmv-refunded)/100.0,2) net_GMV_INR FROM post GROUP BY city ORDER BY net_GMV_INR DESC;
+SELECT round(100*avg(band='Night'),4) night_pct FROM post;
+SELECT band,round(avg(gmv)/100,2) AOV_INR FROM post GROUP BY band;
+SELECT band,round(100*avg(ontime),4) on_time_pct FROM post GROUP BY band;
+SELECT band,round(sum(cm)/10000.0/sum(volume),2) CM_per_order_INR FROM economics GROUP BY band;
+SELECT city,round(sum(cm)/10000.0/sum(volume),2) night_CM_INR FROM economics WHERE band='Night' GROUP BY city ORDER BY sum(cm)/10000.0/sum(volume) LIMIT 1;
+SELECT round(100*avg(n>=2),4) repeat_pct FROM users WHERE n>0;
+SELECT band,round(100.0*sum(refunded)/sum(gmv),4) refund_pct FROM post GROUP BY band;
+SELECT count(*)-count(DISTINCT id) duplicates_removed FROM raw WHERE test=0;
+SELECT sum(utc) UTC_rows FROM raw;
+WITH rates AS (SELECT avg(CASE WHEN arm='free_delivery' THEN n END) f,avg(CASE WHEN arm='control' THEN n END) c FROM users) SELECT round(f,6) free,round(c,6) control,round(100*(f/c-1),4) lift_pct FROM rates;
