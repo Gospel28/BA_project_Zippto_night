@@ -17,6 +17,7 @@
 | AI use and an error corrected | Report p. 6 |
 | Daytime purchasing, forecast and chat | Report pp. 3–4 and Ask the Data |
 | Policy assumptions and downside | Report p. 7 and Interactive Decision Simulator |
+| Lowest delivery fee that covers costs | Report p. 9, “Find the lowest sustainable delivery fee” in the Simulator, and the [offline optimisation check](../NightOwlMILPCorrected/) |
 
 ## Reproduce the 12 answers independently
 
@@ -34,7 +35,7 @@ Source money is converted to paise. The 22% goods margin retains sub-paise preci
 
 ## Explore the original project
 
-The primary workflow uses Python notebooks, Parquet, DuckDB and aggregate exports. See [notebooks](../notebooks/) and [Python modules](../src/zippto/). The frozen dashboard revision is [c253b56](https://github.com/Gospel28/BA_project_Zippto_night/commit/c253b563bbbe7e3abffd1d13131a7dcbb09a6050). To launch the dashboard from the repository root with uv and the project lockfile available, run `uv run streamlit run streamlit_app.py`.
+The primary workflow uses Python notebooks, Parquet, DuckDB and aggregate exports. See [notebooks](../notebooks/) and [Python modules](../src/zippto/). The frozen dashboard revision is [1e22840](https://github.com/Gospel28/BA_project_Zippto_night/commit/1e228403e56b966506d6abdb6c82a0be4f6945f8). To launch the dashboard from the repository root with uv and the project lockfile available, run `uv run streamlit run streamlit_app.py`.
 
 Try “Which city loses the most money at night?” in Ask the Data. Gurugram has the largest total loss and Hyderabad has the lowest contribution per order. The assistant uses deterministic rules and can request clarification or decline unfamiliar questions.
 

@@ -1,11 +1,11 @@
 # Night Owl | Corrected offline optimisation
 
-Run from this extracted directory in the analytical environment. Use the actual v1.1 archive path in data/raw. No installation in the Streamlit environment is needed. The original package is kept in original/ for the audit only. Its README and outputs have been superseded. The supplied files reproduce the reported workload benchmarks. Local production code still requires direct comparison.
+Run from this extracted directory in the analytical environment. Use the actual v1.1 archive path in data/raw. No installation in the Streamlit environment is needed. The original package is kept in original/ for the audit only. Its README and outputs have been superseded. The supplied files reproduce the reported workload benchmarks. `verify_lowest_fee.py` in the repository root compares all 417 cases with the dashboard calculation.
 
     python solve.py "D:\Accio_hackathon\data\raw\1797833337810-zippto_night_owl_v1.1.zip"
     python verify.py "D:\Accio_hackathon\data\raw\1797833337810-zippto_night_owl_v1.1.zip"
 
-The scripts overwrite only their output CSVs in the current directory. Run in a separate working copy. Both need pandas and NumPy. solve.py uses SciPy/HiGHS. Do not commit the source dataset. Solver and audit logs are included. The 4 digits represent Bengaluru, Gurugram, Hyderabad and Mumbai, respectively.
+The scripts overwrite only their output CSVs in the current directory. Run in a separate working copy. Both need pandas and NumPy. solve.py uses SciPy/HiGHS. Do not commit the source dataset. Logs are not stored in this repository. Both scripts print their results when run. The 4 digits represent Bengaluru, Gurugram, Hyderabad and Mumbai, respectively.
 
 ## Reconciliation
 - Forecast mix 4877/2456/2340/4437 over 28 nights. Only projected post-adjustment volumes affect revenue. Waiver factor from observed control orders per assignment divided by pooled orders per assignment, with the assumed persistence applied to the difference from one. No fitted elasticity.

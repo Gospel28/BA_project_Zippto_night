@@ -9,7 +9,7 @@
 | | |
 |---|---|
 | **[Open the live dashboard](https://nightowlhoorah.streamlit.app/)** | Eight interactive pages, with filters, a decision simulator and Ask the Data |
-| **[Read the report](submission/Zippto_Report.pdf)** | Eight pages: decision, economics, experiment, forecast, assumptions and cleaning audit |
+| **[Read the report](submission/Zippto_Report.pdf)** | Nine pages: decision, economics, experiment, forecast, assumptions, cleaning audit and delivery-fee analysis |
 | **[Read the CFO memo](submission/Zippto_CFO_Memo.pdf)** | The decision on one page |
 | **[See the 12 answers with SQL](submission/answer_table.csv)** | Every official question, its answer and the query that produced it |
 | **[Browse the notebooks](notebooks/)** | The full analysis, in order |
