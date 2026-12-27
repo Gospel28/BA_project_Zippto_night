@@ -155,9 +155,9 @@ def saved():
     at = opened()
     run(at.selectbox(key='sim_preset').set_value(REC))
     run(at.slider(key=REC + 'flat').set_value(40))
-    check_start(at, '₹40 fee, no share entered')
-    ok(at.number_input(key=REC + 'resp40').value is None and not at.metric, 'an untested fee waits for the user’s share')
-    run(at.number_input(key=REC + 'resp40').set_value(80))
+    check_start(at, '₹40 fee, hypothetical share as offered')
+    ok(at.number_input(key=REC + 'resp').value == 95 and at.metric, 'an untested fee opens with the labelled placeholder and a result')
+    run(at.number_input(key=REC + 'resp').set_value(80))
     run(at.slider(key=REC + 'rider').set_value(5))
     check_start(at, '₹40 fee, 80% entered')
     check_redraw(at, '₹40 fee, 80% entered')
@@ -222,8 +222,6 @@ def live():
         if 'scenario.csv' in files:              # offered in the first detailed view
             f = pd.read_csv(io.BytesIO(files['scenario.csv']), encoding='utf-8-sig')
             near(f.scenario.sum(), bars['Selected plan'], what + ', download'), near(f.baseline.sum(), bars['Current operation'], what + ', download baseline')
-        if not S.run(base, plan, outlook, **k).orders.sum():
-            return ok(curve is None, what + ': no curve without orders')
         x, y = curve['data'][0]['x'], curve['data'][0]['y']
         if curve['layout']['meta'] == 'sensitivity: rider':
             ok(plan['rider'] in x and len(x) >= 6 and min(x) >= -30 and max(x) <= 50, what + ': the curve covers the selected rider pay')
@@ -281,12 +279,12 @@ def live():
     follows('no orders', pilot, keep=0)
     run(at.button(key='sim_reset').click())
 
-    # An untested fee: nothing from the last plan may stay on screen
+    # An untested fee: the result follows at once, on the labelled placeholder, and nothing from the last plan stays on screen
     files.clear()
     run(at.slider(key=REC + 'flat').set_value(40))
-    ok(charts() == (None, None) and not at.metric and 'scenario.csv' not in files and at.button(key='sim_save_btn').disabled and 'One input needed' in said(), 'no stale result')
-    ok('Rider pay: ₹58 base' in said(), 'rider pay is known without an answer about the fee')
-    run(at.number_input(key=REC + 'resp40').set_value(80))
+    follows('₹40, placeholder', dict(pilot, fee=40, response=.95))
+    ok('scenario.csv' in files and not at.button(key='sim_save_btn').disabled and 'Hypothetical, not validated' in said() and 'as a placeholder' in said(), 'a labelled result')
+    run(at.number_input(key=REC + 'resp').set_value(80))
     follows('₹40, 80% kept', dict(pilot, fee=40, response=.8))
     run(at.button(key='sim_reset').click())
     follows('reset from an untested fee', pilot)
@@ -345,7 +343,7 @@ def vary():
         d, q = f['data'][0], {**k, **own}
         at_values = [LABEL.get(key, {}).get(v, v) for v in d['x']] if d['type'] == 'bar' else d['x']
         if d['type'] == 'bar':
-            at_values = [int(str(v).strip('₹')) if v is not None else None for v in at_values]
+            at_values = [S.number(str(v).strip('₹')) if v is not None else None for v in at_values]
             ok(len(f['data']) == 1, key + ': separate options are not joined by a line')
         for v, y in zip(at_values, d['y']):
             p, s = dict(plan), dict(q)
@@ -444,10 +442,10 @@ def vary():
     checked(V.STORE + 'Mumbai', S.plan_of('x', '4444', 25), 4)
     run(at.selectbox(key='sim_preset').set_value(REC))
 
-    # An untested fee: no chart before the answer, then its own response is the variable and its own bar is the only new fee
+    # An untested fee: the chart is there at once, then its own response is the variable and its own bar is the only new fee
     run(at.slider(key=REC + 'flat').set_value(45))
-    ok(not [1 for c in at.get('plotly_chart') if str(json.loads(c.proto.spec)['layout'].get('meta')).startswith('sens')], 'no chart without an answer')
-    run(at.number_input(key=REC + 'resp45').set_value(70))
+    checked('fee', dict(pilot, fee=45, response=.95), 45)
+    run(at.number_input(key=REC + 'resp').set_value(70))
     p45 = dict(pilot, fee=45, response=.7)
     checked('response', p45, 70)
     need = S.fee_needs(base, p45)['break_even'][0]
@@ -475,7 +473,7 @@ def vary():
     run(at.radio(key='sim_view').set_value(VIEWS[0]))
     run(at.slider(key=REC + 'Expectedckeep').set_value(0))
     ok('Break-even: not reachable. This plan has no orders.' in said() and 'Projected orders0' in said(), 'no orders')
-    ok(not [s for s in at.selectbox if s.key == 'sim_vary'], 'without orders there is nothing to vary')
+    checked('keep', pilot, 0, keep=0)
     run(at.button(key='sim_reset').click())
     run(at.slider(key=REC + 'flat').set_value(0))
     run(at.slider(key=REC + 'rider').set_value(50))

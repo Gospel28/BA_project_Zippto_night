@@ -36,9 +36,9 @@ def name_of(key,v,paid=0):
     if key=='basket':
         return f'{v:+.1f}%'.replace('.0%','%').replace('-','−').replace('+0%','no change')
     if key in V.SHARES:
-        return f'{v:.1f}%'.replace('.0%','%')
+        return S._pc(v/100) if key=='response' else f'{v:.1f}%'.replace('.0%','%')
     if key=='fee':
-        return 'Existing policy' if v is None else 'Free' if v==0 else f'₹{v}'
+        return 'Existing policy' if v is None else 'Free' if v==0 else S.rupees(v)
     if key=='hours':
         return f'Until {v} am'
     return f'{v} min' if key==V.DELAY else f'{v:,.0f}'
@@ -62,13 +62,16 @@ def reading(r,x,span,paid):
         text=f'<b>{label(name_of(key,r["x"][best]))}</b> projects the most ({full(r["y"][best])})'+('.' if r['x'][best]!=now else ', and is selected.')
         text+=(' No option shown reaches break-even.' if not up else ' All options are positive.' if len(up)==len(r['x']) else f' Positive: {", ".join(up)}.')
         if key=='fee':
-            return text+' Only ₹25 was tested on customers; ₹35 is a planning assumption. Other fees are left out: there is no evidence on demand.'
+            return text+' Only ₹25 was tested on customers; ₹35 is a planning assumption.'+(
+                f' {S.rupees(now)} rests on the hypothetical {S._pc(x.plan["response"])} of demand retained.' if S.is_custom(now) else '')+' Other fees are left out: there is no evidence on demand.'
         busy=[name_of(key,v) for v,a in zip(r['x'],r['above']) if (key[len(V.STORE):] in a if key.startswith(V.STORE) else a)]
         if key=='hours':
             return text+' Shorter hours lose the orders recorded in those hours and do not cut store costs.'
         return text+(f' ▲ With {" or ".join(busy)}, stores there would exceed their historical peak workload.' if busy else '')+' Results with few stores are likely too favourable: the model loses the same share of orders however many close.'
     text,scale=EACH[key]
     move=r['per_unit']*scale
+    if abs(move)<.005 and x.run()['orders']<=0:
+        return 'This setting does not change the result, because the plan has no orders. Raise the share of demand retained to see an effect.'
     t=f'{text} {"adds" if move>=0 else "removes"} {money(abs(move),0)} over {span}. '
     if r['even'] is None:
         t+=('Contribution stays positive across the whole range of this setting.' if r['result']>=0 else 'No value of this setting alone brings the plan to break-even.')

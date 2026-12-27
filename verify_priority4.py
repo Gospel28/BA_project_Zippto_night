@@ -348,8 +348,8 @@ def app():
     run(at.slider(key='cmp_Expected_extra').set_value(4.0))
     near(csv('combined_stress.csv').contribution[0], R.rider_cost(base, S.RECOMMENDED_PLAN)[0].scenario[4], 'same result as the rider table')
     run(at.slider(key=S.RECOMMENDED + 'flat').set_value(40))
-    run(at.number_input(key=S.RECOMMENDED + 'resp40').set_value(80))
-    run(at.radio(key='sim_view').set_value(VIEWS[4]))         # the views are hidden while an untested fee waits for its answer
+    run(at.number_input(key=S.RECOMMENDED + 'resp').set_value(80))
+    ok(at.radio(key='sim_view').value == VIEWS[4], 'the open view stays while the fee changes')
     run(at.button(key='sim_save_btn').click())
     f = csv('plan_risk_comparison.csv').set_index('plan')
     near(f.moderate_contribution['Plan A'], value(plan('4333', 40, response=.8), 'Moderate'), 'saved plan in the comparison')

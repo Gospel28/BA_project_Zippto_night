@@ -6,9 +6,10 @@ import plotly.graph_objects as go
 import streamlit as st
 from ..model import PRESETS,CITIES
 from ..scenario import (CASES,RECOMMENDED_PLAN,TODAY_PLAN,assumptions,base_of,describe_fee,describe_outlook,describe_stores,evaluate,
-                        expected_baseline,factors,fee_basis,fee_needs,is_changed,is_custom,load_per_hour,needs_input,plan_of,same,totals)
+                        expected_baseline,factors,fee_basis,fee_needs,is_changed,is_custom,load_per_hour,needs_input,number,plan_of,rupees,same,totals)
+from ..scenario import _pc
 from ..scenario import run as calculate
-from ..ui import caption_html,caption_row,cards,money,download,lakh,signed,steps,callout,note,section,table
+from ..ui import caption_html,caption_row,cards,money,download,lakh,signed,steps,callout,note,table
 from ..ui import kept as _v,kept_at as _at      # every control starts at its stored value
 from ..explain import PRESET_HELP,PLAN_NAME,SIM_STEPS,SIM_GUIDE,INPUT_HELP
 from ..charts import show
@@ -16,6 +17,7 @@ from ..resilience import outlooks
 from ..sensitivity import STORE,Setting
 from .adaptive import follow,panel
 from .decision import decision_panel
+from .lowest_fee import lowest_fee_panel
 from .planning import VIEWS,risk_panel,screening_panel,workload_panel
 from .. import theme as T
 
@@ -24,7 +26,13 @@ PERIODS=['Next 4 weeks (forecast)','Last 8 weeks (recorded)']
 PERIOD_LABEL={PERIODS[0]:'Forecast period · 23 Nov – 20 Dec 2026 (28 nights)',PERIODS[1]:'Recorded period · 28 Sep – 22 Nov 2026 (56 nights)'}
 SHORT='shortlist'          # saved plans for this browser session
 MAX_PLANS=3
+FEE_LOW,FEE_HIGH,FEE_STEP=0.0,60.0,0.1        # supported delivery fees, in rupees
 PILOT_ROW,NOW_ROW='_pilot','_now'      # fixed rows of the saved-plan comparison; a user's plan name never contains '_'
+
+def placeholder():
+    """Starting share of demand retained at a fee without study data, in percent. It is the study's own planning assumption for ₹35, the
+    same for every untested fee: no response curve is fitted between fees. The user can change it."""
+    return round(100*float(assumptions('Expected').response35),2)
 
 def render(df):
     base=base_of(df)
@@ -38,9 +46,9 @@ def render(df):
         l,r=st.columns([1.25,1],vertical_alignment='center')
         l.html('<div class="no-cap"><b>Plan settings</b></div>')
         reset=r.empty()
-        preset=st.selectbox('Starting plan',list(PRESETS),key='sim_preset',**_at('sim_preset',PRESETS),format_func=PLAN_NAME.get,
+        preset=st.selectbox('Starting plan',list(PRESETS),key='sim_preset',on_change=_start_over,**_at('sim_preset',PRESETS),format_func=PLAN_NAME.get,
                             help='A ready-made operating plan to start from. You can change everything below. '+PRESET_HELP[st.session_state.get('sim_preset',list(PRESETS)[0])])
-        outlook=st.radio('Planning case',list(CASES),horizontal=True,key='sim_outlook',**_at('sim_outlook',CASES,'Expected'),
+        outlook=st.radio('Planning case',list(CASES),horizontal=True,key='sim_outlook',on_change=_case_opens,**_at('sim_outlook',CASES,'Expected'),
                          help=INPUT_HELP['outlook'])
         a=assumptions(outlook)
         keep0,avoid0=round(100*a.retention),round(100*a.avoidable)
@@ -54,15 +62,21 @@ def render(df):
         if st.checkbox('Keep the existing delivery-fee policy',key=preset+'fee',on_change=follow('fee'),help=INPUT_HELP['observed'],**_v(preset+'fee',fee is None)):
             fee=None
         else:
-            fee=st.slider('Delivery fee per order (₹)',0,60,step=5,key=preset+'flat',on_change=follow('fee'),help=INPUT_HELP['fee'],**_v(preset+'flat',fee or 0))
+            fkey,ekey=preset+'flat',preset+'exact'
+            wide,narrow=st.columns([1.9,1],vertical_alignment='bottom')
+            fee=number(wide.slider('Delivery fee per order (₹)',FEE_LOW,FEE_HIGH,step=FEE_STEP,format='%.2f',key=fkey,on_change=follow('fee'),help=INPUT_HELP['fee'],**_v(fkey,float(fee or 0))))
+            follows=st.session_state.get(ekey)!=fee   # the slider holds the fee; the box shows it and can set it
+            if follows:
+                st.session_state[ekey]=float(fee)
+            narrow.number_input('Exact fee (₹)',FEE_LOW,FEE_HIGH,step=FEE_STEP,format='%.2f',key=ekey,on_change=_exact(fkey,ekey),help=INPUT_HELP['exact'],**({} if follows else _v(ekey,float(fee))))
         response=None
-        if is_custom(fee):                       # no Stage 8 demand assumption for this fee: the user must state one
-            rkey=f'{preset}resp{fee}'
-            response=st.number_input(f'Demand retained at a ₹{fee} fee (%) · your assumption',0,100,step=1,key=rkey,on_change=follow('response'),
-                                     placeholder='Enter 0 to 100',help=INPUT_HELP['response'],**_v(rkey,None))
-            response=None if response is None else response/100
-            callout(f'No study data shows how customers react to ₹{fee}. Any result rests on the share you enter above.',
-                    'warn','Not validated')
+        if is_custom(fee):                       # no Stage 8 demand assumption for this fee: a labelled hypothetical share, never a fitted one
+            rkey=preset+'resp'
+            response=st.number_input(f'Demand retained at a {rupees(fee)} fee (%) · hypothetical',0.0,100.0,step=1.0,format='%g',key=rkey,on_change=follow('response'),
+                                     help=INPUT_HELP['response'],**_v(rkey,placeholder()))/100
+            callout(f'No study data shows how customers react to {rupees(fee)}. The result rests on the share above. It starts at {placeholder():g}%, the study’s planning '
+                    'assumption for ₹35, as a placeholder for you to change. A step in the result next to ₹25 or ₹35 comes from this assumption, not from customers.',
+                    'warn','Hypothetical, not validated')
         st.caption(f'**Basis: {fee_basis(fee)}.** {describe_fee(fee,outlook,response)}')
         rider=st.slider('Change in rider pay per order (₹)',-30,50,key=preset+'rider',on_change=follow('rider'),help=INPUT_HELP['rider'],**_v(preset+'rider',0))
         paid=st.empty()
@@ -81,7 +95,7 @@ def render(df):
     days=28 if forecast else 56
     n=a.demand if forecast else base.orders.sum()
     plan=plan_of(preset,sites,fee,rider,basket,discount,hours,response)
-    _rider_pay(paid,base,rider,float(a.extra) if is_changed(plan) else 0,outlook)      # needs no answer about an untested fee
+    _rider_pay(paid,base,rider,float(a.extra) if is_changed(plan) else 0,outlook)
     more=st.container(key='sim_more')
     # Everything that belongs to this result besides the plan itself, so that a saved plan can be opened exactly as it was
     risk=[st.session_state.get(k,0) if st.session_state.get('sim_view')==VIEWS[2] else 0 for k in ('risk_loss','risk_cost')]
@@ -89,15 +103,6 @@ def render(df):
     settings=dict(outlook=outlook,forecast=forecast,keep=changed(keep,keep0) if closing else None,avoid=changed(avoid,avoid0) if closing else None,loss=risk[0],cost=risk[1])
     def run(p=plan,**k):
         return calculate(base,p,outlook,forecast=forecast,**(dict(volume=n,keep=keep,avoid=avoid)|k))
-    if needs_input(plan):                        # no stated response, so no result of any kind
-        with top:
-            section(f'Result · waiting for your input · {outlook} case · {days} nights')
-            callout(f'₹{fee} has not been tested on customers. Enter the share of orders you expect to keep '
-                    '(under the delivery fee) to see a result.','info','One input needed')
-            _fee_needs(base,plan,outlook,forecast,n,keep,avoid)
-        with more:
-            _save_box(plan,settings)
-        return
     applied=factors(plan,outlook,keep,avoid)
     t=run()
     x=totals(t)
@@ -119,18 +124,17 @@ def render(df):
         sign=lambda v:'z' if abs(v)<0.5 else 'p' if v>0 else 'n'
         cards([('Current operation',lakh(b)),('Selected plan',lakh(s)),('Change vs current',flat(i)),('Change vs starting plan',flat(d))],
               f'sim_a1{sign(b)}_a2{sign(s)}_a3{sign(i)}_a4{sign(d)}',
-              head=caption_html(f'{sum(sites)} stores ({describe_stores(sites)}), {"existing delivery-fee policy" if fee is None else f"₹{fee} delivery fee"}',f'Simulated · {outlook} case · {span} · {n:,.0f} orders of demand',
+              head=caption_html(f'{sum(sites)} stores ({describe_stores(sites)}), {"existing delivery-fee policy" if fee is None else f"{rupees(fee)} delivery fee"}',f'Simulated · {outlook} case · {span} · {n:,.0f} orders of demand',
                                 f'Changed from the starting plan: {", ".join(edits)}.' if edits else 'No changes from the starting plan.'))
         _break_even(x)
     with rest:
-        if orders>0:
-            with st.container(key='no_panel_sensitivity'):
-                panel(Setting(base,plan,outlook,forecast,keep if closing else st.session_state.get(preset+outlook+'ckeep',keep0)/100,avoid,*risk),span,base.riders.sum()/base.orders.sum())
+        with st.container(key='no_panel_sensitivity'):
+            panel(Setting(base,plan,outlook,forecast,keep if closing else st.session_state.get(preset+outlook+'ckeep',keep0)/100,avoid,*risk),span,base.riders.sum()/base.orders.sum())
         # Plain-English verdict, built only from the figures above
         if abs(i)<0.5:
             tone,head,msg='info','No change from the current operation',f'{lakh(s)} over {span}. Change the stores or the fee to compare.'
         elif s>=0 and i>0 and is_custom(fee):
-            tone,head,msg='warn','Positive only under your stated assumption',f'{lakh(b)} today → {signed(s)} with your plan, over {span} (simulated).'
+            tone,head,msg='warn','Positive only under a hypothetical assumption',f'{lakh(b)} today → {signed(s)} with your plan, over {span} (simulated).'
         elif s>=0 and i>0:
             tone,head,msg='good','Positive contribution under these assumptions',f'{lakh(b)} today → {signed(s)} with your plan, over {span} (simulated).'
         elif i>0:
@@ -146,7 +150,7 @@ def render(df):
                   +f'. Each open store would average {load_per_hour(t,plan,days):.1f} orders an hour, against {n/(16*days*4):.1f} today. '
                   'Check store capacity.')
         if is_custom(fee):
-            msg+=f' Rests on your assumption that {response:.0%} of orders stay at ₹{fee}. This is not a recommendation.'
+            msg+=f' Rests on the hypothetical assumption that {_pc(response)} of orders stay at {rupees(fee)}. This is not a recommendation.'
         callout(msg,tone,head)
         with st.container(key='no_panel_plans'):
             caption_row('Contribution by plan',f'{outlook} case · {span} · same starting demand')
@@ -166,6 +170,7 @@ def render(df):
             if is_custom(fee):
                 _fee_needs(base,plan,outlook,forecast,n,keep,avoid)
         _save_box(plan,settings)
+    lowest_fee_panel(base)
     st.divider()
     view=st.radio('Detailed analysis',VIEWS,horizontal=True,key='sim_view',**_at('sim_view',VIEWS),help=INPUT_HELP['view'])
     if view==VIEWS[1]:
@@ -237,7 +242,7 @@ def _edits(plan,start,keep,avoid,keep0,avoid0,response):
     if plan['sites']!=start['sites']:
         t.append(f'{sum(plan["sites"])} stores instead of {sum(start["sites"])}' if sum(plan['sites'])!=sum(start['sites']) else 'stores per city')
     if plan['fee']!=start['fee']:
-        t.append('existing delivery-fee policy' if plan['fee'] is None else f'₹{plan["fee"]} fee'+(f' with {response:.0%} of demand retained' if response is not None else ''))
+        t.append('existing delivery-fee policy' if plan['fee'] is None else f'{rupees(plan["fee"])} fee'+(f' with {_pc(response)} of demand retained' if response is not None else ''))
     if plan['rider']:
         t.append(f'rider pay {signed(plan["rider"],lambda v:money(v,0))} per order')
     if plan['basket']!=1:
@@ -348,7 +353,7 @@ def _fee_needs(base,plan,outlook,forecast,n,keep,avoid):
                 'met':lambda:'<b>Reached</b> even with no orders',
                 'no orders':lambda:'<b>Not possible</b>: this plan has no orders',
                 'loss per order':lambda:'<b>Not possible</b>: each order costs more than it earns, before store costs'}[status]()
-    st.html(f'<div class="no-be"><b>Requirements for a ₹{fee} fee</b> · {outlook} case'
+    st.html(f'<div class="no-be"><b>Requirements for a {rupees(fee)} fee</b> · {outlook} case'
             f'<br>To break even: {say(x["break_even"])}.'
             f'<br>To match the ₹35 reference plan, 3 stores per city ({signed(x["reference"])}): {say(x["match"])}.'
             '<br>Calculated from your settings. It shows what the fee needs, not what customers will do.</div>')
@@ -378,14 +383,14 @@ def _levers(run,plan,n,keep,avoid,s,span):
     L=[('Demand 10% lower / higher',dict(volume=n*.9),dict(volume=n*1.1))]
     assumed=''
     if fee is not None:                      # another fee is shown only when Stage 8 has an assumption for it
-        near=[f for f in (fee-10,fee+10) if f>=0]
+        near=[number(f) for f in (fee-10,fee+10) if f>=0]
         known=[f for f in near if not is_custom(f)]
         if known:
-            L.append((f'Fee changed to {" / ".join(f"₹{f}" for f in known)}',*[dict(fee=f,response=None) for f in known],*[None]*(2-len(known))))
-        left_out=[f'₹{f}' for f in near if is_custom(f)]
+            L.append((f'Fee changed to {" / ".join(map(rupees,known))}',*[dict(fee=f,response=None) for f in known],*[None]*(2-len(known))))
+        left_out=[rupees(f) for f in near if is_custom(f)]
         assumed=f' {" and ".join(left_out)} {"are" if len(left_out)>1 else "is"} left out: not tested, so there is no basis for a bar.' if left_out else ''
     if response is not None:
-        L.append((f'Demand retained at ₹{fee} ±5 points',dict(response=max(response-.05,0)),dict(response=min(response+.05,1))))
+        L.append((f'Demand retained at {rupees(fee)} ±5 points',dict(response=max(response-.05,0)),dict(response=min(response+.05,1))))
     L+=[('Rider pay ₹5 higher / lower',dict(rider=rider+5),dict(rider=rider-5)),
         ('Average order value 10% lower / higher',dict(basket=basket-.1),dict(basket=basket+.1)),
         ('Discount ₹10 more / less',dict(discount=discount+10),dict(discount=max(discount-10,0)))]
@@ -428,10 +433,10 @@ def _levers(run,plan,n,keep,avoid,s,span):
 def describe(p):
     """Plain-English set-up, e.g. '12 stores (3 per city) · ₹35 fee · rider pay +₹5'."""
     t=[f'{sum(p["sites"])} stores ({describe_stores(p["sites"])})',
-       'existing delivery-fee policy' if p['fee'] is None else f'₹{p["fee"]} fee'
+       'existing delivery-fee policy' if p['fee'] is None else f'{rupees(p["fee"])} fee'
        +('' if is_custom(p['fee']) else ' (planning assumption)' if p['fee']==35 else ' (tested on customers)')]
     if p.get('response') is not None:
-        t.append(f'{p["response"]:.0%} of demand retained at this fee (your assumption, not validated)')
+        t.append(f'{_pc(p["response"])} of demand retained at this fee (hypothetical, not validated)')
     if p['rider']:
         t.append(f'rider pay {"+" if p["rider"]>0 else "−"}₹{abs(p["rider"])}')
     if p['basket']!=1:
@@ -486,7 +491,7 @@ def _add(p,settings=None,go=False):
     def f():
         plans=_saved()
         if needs_input(p):
-            st.toast(f'Enter how many orders stay at ₹{p["fee"]} first.')
+            st.toast(f'Enter how many orders stay at {rupees(p["fee"])} first.')
             return
         new=dict(p,settings=settings or dict(OWN))
         for q in plans+[dict(RECOMMENDED_PLAN,name='the recommended plan'),dict(TODAY_PLAN,name='the current operation')]:
@@ -529,20 +534,42 @@ def _fill(p):
         st.session_state[pre+c]=x
     st.session_state[pre+'fee']=p['fee'] is None
     if p['fee'] is not None:
-        st.session_state[pre+'flat']=p['fee']
-    if p.get('response') is not None:
-        st.session_state[f'{pre}resp{p["fee"]}']=round(100*p['response'])
+        st.session_state[pre+'flat']=float(p['fee'])
+    st.session_state[pre+'resp']=placeholder() if p.get('response') is None else round(100*p['response'],4)
     st.session_state[pre+'rider']=p['rider']
     st.session_state[pre+'basket']=round((p['basket']-1)*100)
     st.session_state[pre+'disc']=p['discount']
     st.session_state[pre+'hours']=p['hours']
-    for o in CASES:                                # stated outright: the browser would keep the old position of a slider that is only cleared
+    _assumed(pre)
+
+def _assumed(pre):
+    """Closure assumptions of every planning case, stated outright: the browser would keep the old position of a slider that is only cleared."""
+    for o in CASES:
         a=assumptions(o)
         st.session_state[pre+o+'ckeep'],st.session_state[pre+o+'okeep'],st.session_state[pre+o+'avoid']=round(100*a.retention),100,round(100*a.avoidable)
 
+def _case_opens():
+    """on_change of the planning case: it always opens with its own stated assumptions."""
+    _assumed(st.session_state.get('sim_preset',list(PRESETS)[0]))
+
 def _reset(p):
     """Callback: back to the starting plan as offered. Planning case, demand period and open view stay."""
-    return lambda:_fill(p)
+    def f():
+        _fill(p)
+        st.session_state['risk_loss']=st.session_state['risk_cost']=0
+    return f
+
+def _start_over():
+    """on_change of the starting plan: it always opens as offered, even if its settings were changed earlier."""
+    pre=st.session_state['sim_preset']
+    _fill(plan_of(pre,*PRESETS[pre]))
+
+def _exact(fkey,ekey):
+    """on_change of the exact fee: the slider takes the value typed, and the chart shows the fee."""
+    def f():
+        st.session_state[fkey]=float(number(st.session_state[ekey]))
+        follow('fee')()
+    return f
 
 def load(p,view=VIEWS[0]):
     """Callback: open the Simulator with a copy of plan p, on the case, period and assumptions it was saved with."""
@@ -556,9 +583,9 @@ def load(p,view=VIEWS[0]):
             if q[k] is not None:
                 st.session_state[pre+q['outlook']+name]=round(100*q[k])
         st.session_state['sim_view']=view
+        st.session_state['risk_loss'],st.session_state['risk_cost']=q['loss'],q['cost']
         if q['loss'] or q['cost']:                 # the service-risk settings live in their own view
             st.session_state['sim_view']=VIEWS[2]
-            st.session_state['risk_loss'],st.session_state['risk_cost']=q['loss'],q['cost']
         st.session_state['nav']='Interactive Decision Simulator'
     return f
 
@@ -604,7 +631,7 @@ def shortlist_panel(df):
                      f'{x["load"]:.1f}'+('' if i==0 else f' ({x["load"]/now-1:+.0%})')])
     table(['Plan','Operating plan','Cautious','Expected','Optimistic','Orders per store per hour'],body)
     unranked=[rows[i] for i in range(1,len(rows)) if i not in ranked]
-    aside=' '.join(f'<b>{q["name"]}</b> is not ranked: its result rests on your own assumption about ₹{q["fee"]}, which has not been '
+    aside=' '.join(f'<b>{q["name"]}</b> is not ranked: its result rests on a hypothetical assumption about {rupees(q["fee"])}, which has not been '
                    'validated.' for q in unranked)
     if len(ranked)>1:
         b,sf=rows[best],rows[safe]

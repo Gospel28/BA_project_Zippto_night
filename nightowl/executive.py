@@ -243,7 +243,7 @@ def _against_saved(base, saved):
         if x['Expected']['above_peak']:
             text += f' ▲ Stores in {", ".join(x["Expected"]["above_peak"])} would exceed their historical peak workload.'
     if is_custom(plan['fee']):
-        text += ' The fee response is your assumption, not validated.'
+        text += ' The fee response is a hypothetical assumption, not validated.'
     if chosen in {q['name'] for q in saved}:
         held, q = as_saved(base, plan), own(plan)
         same_basis = not stated(plan) and q['outlook'] == 'Expected'

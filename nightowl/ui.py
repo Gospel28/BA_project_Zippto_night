@@ -27,12 +27,13 @@ def signed(x,fn=None):
     return ('+' if x>0 else '')+fn(x)
 
 def kept(key,default):
-    """value= for a control: its stored value, so it always shows what the results use, even when it is drawn again after an interrupted run."""
-    return {'value':st.session_state.get(key,default)}
+    """value= for a control: its stored value, so it always shows what the results use, even when it is drawn again after an interrupted run.
+    The value also survives while the control is hidden or another page is open."""
+    return {'value':st.session_state.get(key,default),'persist_state':'session'}
 
 def kept_at(key,options,default=None):
     """The same for a list of choices: the position of the stored choice."""
-    return {'index':list(options).index(st.session_state.get(key,default or list(options)[0]))}
+    return {'index':list(options).index(st.session_state.get(key,default or list(options)[0])),'persist_state':'session'}
 
 def cards(items,name='main',head=''):
     """items: (title, value) or (title, value, tooltip). Tooltip defaults to explain.TIPS. name: tells two panels on one page apart. head: HTML line above the figures."""

@@ -477,7 +477,8 @@ def files():
     own = (HERE / 'nightowl/assistant.py').read_text(encoding='utf-8')
     ok(not re.search(r'scenario\.csv|plan_shortlist|fee_basis', own) and 'def set_up(' in own, 'Ask the Data does not read the downloads')
     ok(set(hits) - {'nightowl/assistant.py'} <= {'nightowl/scenario.py', 'nightowl/views/planning.py', 'nightowl/views/simulator.py', 'nightowl/views/decision.py',
-                     'verify_communication.py', 'verify_financials.py', 'verify_operations.py', 'verify_simulator.py', 'verify_priority4.py'}, f'another file uses the downloads: {hits}')
+                     'verify_communication.py', 'verify_financials.py', 'verify_operations.py', 'verify_simulator.py', 'verify_priority4.py',
+                     'verify_customisation.py', 'verify_lowest_fee.py'}, f'another file uses the downloads: {hits}')
 
 
 def limits():
@@ -774,7 +775,7 @@ def snapshot(out):
     at.radio(key='sim_view').set_value(VIEWS[0]).run()
     at.slider(key=rec + 'flat').set_value(40).run()
     shot('Simulator untested fee', at.radio(key='sim_outlook').set_value('Expected'))
-    shot('Simulator untested fee, answer given', at.number_input(key=rec + 'resp40').set_value(80))
+    shot('Simulator untested fee, answer given', next(w for w in at.number_input if w.key.startswith(rec + 'resp')).set_value(80))      # its key changed
     at.slider(key=rec + 'flat').set_value(35).run()
     for k, v in (('Mumbai', 4), ('rider', 5), ('basket', 10), ('disc', 5), ('hours', 3), ('Expectedckeep', 90), ('Expectedavoid', 60)):
         shot(f'Simulator {k} {v}', at.slider(key=rec + k).set_value(v))
@@ -787,6 +788,10 @@ def snapshot(out):
         shot(f'Ask example {i}', at.button(key=f'ask_example_{i}').click())
     for p, d in CHART_DIRECTORIES.items():
         nav(p).run()
+        if p == 'Interactive Decision Simulator':      # its settings are now kept between pages; the earlier version always opened on the first plan
+            at.selectbox(key='sim_preset').set_value(list(PRESETS)[0]).run()
+            for b in [b for b in at.button if b.key == 'sim_reset']:      # the earlier version has no Reset
+                b.click().run()
         for i, c in enumerate(sorted(d.glob('*.html'))):
             shot(f'Chart {p} {c.stem}', at.selectbox(key='report_chart_' + p).select_index(i))
     Path(out).write_text(json.dumps(states, default=float), encoding='utf-8')
@@ -846,6 +851,9 @@ def compare(a, b):
     problems = []
     for name in a:
         x, y = a[name], b[name]
+        if name == 'Simulator untested fee':          # superseded: the earlier version showed no result until a share was entered
+            ok(not x['metrics'] and len(y['metrics']) == 4 and 'scenario.csv' in y['files'] and y['charts'], 'an untested fee now has a result at once')
+            continue
         x['metrics'] = [CARD_FORMS.get(v, v) for v in x['metrics']]
         if name.startswith(('start', 'Executive Overview', 'Compare saved plan')):       # contribution per order moved from the cards to the line below them
             if x['metrics'][3] not in y['figures']:

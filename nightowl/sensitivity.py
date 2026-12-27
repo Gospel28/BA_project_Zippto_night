@@ -50,7 +50,7 @@ class Setting:
             return self.plan['sites'][CITIES.index(key[len(STORE):])]
         return {'demand': self.demand, 'keep': round(100 * self.keep), 'avoid': round(100 * self.avoid), 'loss': self.loss, 'cost': self.cost,
                 'basket': round(100 * (self.plan['basket'] - 1)), DELAY: 0,
-                'response': None if self.plan['response'] is None else round(100 * self.plan['response'])}.get(key, self.plan.get(key))
+                'response': None if self.plan['response'] is None else S.number(100 * self.plan['response'], 4)}.get(key, self.plan.get(key))
 
     def run(self, key=None, v=None):
         """Totals with one variable at v and everything else as selected."""
@@ -87,7 +87,7 @@ def choices(x, key):
     if key == 'fee':
         fees = [f for f in S.config()['validated_fees']]
         if x.plan['fee'] is not None and x.plan['fee'] not in fees:
-            fees.append(x.plan['fee'])             # reaches this point only with the user's own answer
+            fees.append(x.plan['fee'])             # it always comes with a stated share of orders kept
         return [None, *sorted(fees)]
     return [1, 2, 3, 4]
 
@@ -134,7 +134,7 @@ def line(x, key):
     first, last = max(low, step * math.floor(a / step)), min(high, step * math.ceil(b / step))
     at = sorted({now, *(v for v in (step * i for i in range(math.ceil(first / step), math.floor(last / step) + 1)))})
     if key != 'demand':
-        at = [int(v) for v in at]
+        at = [S.number(v, 4) for v in at]      # whole steps, plus the selected value exactly as entered
     y = [x.run(key, v)['scenario'] for v in at]
     return {'kind': LINE, 'key': key, 'x': at, 'y': y, 'now': now, 'even': even, 'level': level,
             'per_unit': (y[-1] - y[0]) / (at[-1] - at[0]), 'result': y[at.index(now)]}

@@ -8,7 +8,7 @@ import streamlit as st
 from .. import feasibility as F
 from .. import theme as T
 from ..charts import show
-from ..scenario import CASES,NIGHTS,RECOMMENDED,RECOMMENDED_PLAN,describe_stores,factors,plan_of,same,totals
+from ..scenario import CASES,NIGHTS,RECOMMENDED,RECOMMENDED_PLAN,_pc,describe_stores,factors,plan_of,rupees,same,totals
 from ..ui import callout,cards,download,kept,kept_at,lakh,money,note,signed,table
 from .adaptive import follow
 from .decision import everything
@@ -72,7 +72,7 @@ def _included(plan,applied):
     if any(n<4 for n in plan['sites']) and applied['retention']<1:
         t.append(f'{1-applied["retention"]:.0%} of orders lost where a store closes')
     if applied['price_response']<1:
-        t.append(f'{1-applied["price_response"]:.0%} lost at the ₹{plan["fee"]} fee')
+        t.append(f'{_pc(1-applied["price_response"])} lost at the {rupees(plan["fee"])} fee')
     t.append(f'{1-applied["service_retention"]:.0%} lost to slower delivery' if applied['service_retention']<1 else 'no loss from slower delivery')
     t.append(f'₹{applied["extra_cost"]:.0f} extra cost per order' if applied['extra_cost'] else 'no extra cost per order')
     return ', '.join(t)

@@ -193,9 +193,10 @@ INPUT_HELP = {
     'discount': 'Extra discount per order, paid by Zippto.',
     'rider': 'Change from today’s rider pay per order. +₹5 = riders cost ₹5 more per order.',
     'fee': 'One delivery fee on every night order. ₹25 is the fee already tested on customers. For ₹35 the study made a '
-           'planning assumption. For any other fee there is no result until you enter how many orders stay.',
+           'planning assumption. Any other fee uses a hypothetical share of demand retained, which you can change. Arrow keys move the fee by ₹0.10.',
+    'exact': 'Type a fee from ₹0 to ₹60, for example 25.10. It moves the slider.',
     'response': 'Of the orders left once everyone pays for delivery, the share that stays at this fee. 90% = 1 in 10 is lost. '
-                'The same share is used in all three cases.',
+                'It is a placeholder, not evidence, and stays as you set it when the fee changes. The same share is used in all three cases.',
     'outlook': 'Cautious, Expected or Optimistic: sets demand, how customers react to fees and closures, and cost risks.',
     'period': 'Forecast period uses the demand forecast for 28 nights. Recorded period replays the 56 nights of the study.',
     'hours': 'Hours open from midnight. 4 = midnight to 4 am. Shorter hours keep the share of orders recorded in those hours.',

@@ -299,7 +299,7 @@ def _stress(base,mine,describe,minimum):
     with r:
         s,b=x['scenario'],x['baseline']
         st.markdown(f'**{describe(plan)}**')
-        cards([('Contribution under stress',lakh(s)),('Current operation',lakh(b)),('Vs break-even','—' if not x['break_even'] else f'{x["orders"]/x["break_even"]-1:+.1%}'.replace('-','−'))],'stress')
+        cards([('Contribution under stress',lakh(s)),('Current operation',lakh(b)),('Vs break-even','Not reachable' if not x['break_even'] else f'{x["orders"]/x["break_even"]-1:+.1%}'.replace('-','−'))],'stress')
         gap=s-b
         callout(f'The plan ends {lakh(abs(gap))} {"better" if gap>=0 else "worse"} than the current operation, from the same starting demand.'
                 +(f' Above the historical peak workload in {", ".join(x["above_peak"])}.' if x['above_peak'] else ''),

@@ -75,13 +75,26 @@ def assumptions(outlook):
     return stress.loc[CASES.get(outlook, outlook)]
 
 
+def number(v, digits=2):
+    """Rupees to the paisa: a whole amount as an integer, so that 35.0 and 35 are the same fee everywhere."""
+    v = round(float(v), digits)
+    return int(v) if v.is_integer() else v
+
+
+def rupees(v):
+    """₹35, but ₹25.10: decimals only when the amount has them."""
+    v = number(v)
+    return f'₹{v}' if isinstance(v, int) else f'₹{v:.2f}'
+
+
 def is_custom(fee):
     """True when Stage 8 has no demand assumption for this fee, so the user must supply one."""
     return fee is not None and fee not in config()['validated_fees']
 
 
 def needs_input(plan):
-    """True while a plan has an untested fee and nobody has said how many orders stay. Such a plan has no result."""
+    """True while a plan has an untested fee and no stated share of orders kept. Such a plan has no result.
+    The Simulator always states one: its editable hypothetical share."""
     return is_custom(plan['fee']) and plan.get('response') is None
 
 
@@ -98,7 +111,7 @@ def demand_effect(fee, outlook, response=None):
     policy = 1 + a.transfer * (c['paid_ratio'] - 1)
     if is_custom(fee):
         if response is None:
-            raise ValueError(f'State the share of demand retained at a ₹{fee} fee: it has not been tested.')
+            raise ValueError(f'State the share of demand retained at a {rupees(fee)} fee: it has not been tested.')
         return policy, float(response)
     return policy, float(a.response35) if fee == 35 else 1.0
 
@@ -109,8 +122,9 @@ def plan_of(preset, sites, fee, rider=0, basket=1.0, discount=0, hours=4, respon
     """response = share of orders kept at a fee Stage 8 did not assess (None = not stated yet); ignored for other fees."""
     if not is_custom(fee):
         response = None
-    return dict(preset=preset, sites=[int(x) for x in sites], fee=fee, rider=int(rider), basket=round(float(basket), 2),
-                discount=int(discount), hours=int(hours), response=None if response is None else round(float(response), 2))
+    return dict(preset=preset, sites=[int(x) for x in sites], fee=None if fee is None else number(fee), rider=number(rider),
+                basket=round(float(basket), 4), discount=number(discount), hours=int(hours),
+                response=None if response is None else round(float(response), 6))
 
 
 RECOMMENDED = '3333 stores with ₹35 fee'
@@ -235,8 +249,8 @@ def describe_stores(sites):
 
 
 def _pc(v):
-    """Share as a percentage, with a decimal only when it needs one: 5%, 2.5%."""
-    return f'{round(100 * v, 1):g}%'
+    """Share as a percentage, with decimals only when it needs them: 5%, 2.5%, 87.35%."""
+    return f'{round(100 * v, 2):g}%'
 
 
 def describe_outlook(name):
@@ -258,13 +272,13 @@ def describe_fee(fee, outlook, response=None):
     if fee is None:
         return 'Today’s mix of paid and free delivery, so orders do not change.'
     if is_custom(fee) and response is None:
-        return f'₹{fee} has not been tested, so there is no result until you enter how many orders stay.'
+        return f'{rupees(fee)} has not been tested, so there is no result until you enter how many orders stay.'
     policy, price = demand_effect(fee, outlook, response)
     if fee == 0:
         return (f'Assumes {policy - 1:+.1%} orders: half of the free-delivery test effect carries over.')
     paid = f'{1 - policy:.1%} fewer orders because nobody gets free delivery (based on the test)'
     if is_custom(fee):
-        return f'Assumes {paid}, then {price:.0%} of the rest kept at ₹{fee} (your assumption).'
+        return f'Assumes {paid}, then {_pc(price)} of the rest kept at {rupees(fee)} (hypothetical assumption).'
     if price < 1:
         return f'Assumes {paid}, then {_pc(1 - price)} fewer at ₹{fee} (planning assumption: ₹{fee} is not yet tested on customers).'
     if fee == 35:
@@ -277,7 +291,7 @@ def fee_basis(fee):
     if fee is None:
         return 'Recorded customer behaviour'
     if is_custom(fee):
-        return 'User assumption, not validated'
+        return 'Hypothetical assumption, not validated'
     if fee == 35:
         return 'Planning assumption, not tested on customers'
     return 'Measured in the delivery-fee test, carried over using a planning assumption'

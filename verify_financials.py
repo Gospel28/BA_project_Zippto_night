@@ -173,7 +173,7 @@ def calc():
             ok(p['response'] is None, f'₹{fee} ignores a user response')
         else:
             ok(p['response'] == .7 and S.demand_effect(fee, 'Expected', .7)[1] == .7, f'₹{fee} uses the user response')
-            ok('not validated' in S.fee_basis(fee) and 'your assumption' in S.describe_fee(fee, 'Expected', .7), f'₹{fee} is labelled')
+            ok('not validated' in S.fee_basis(fee) and 'hypothetical assumption' in S.describe_fee(fee, 'Expected', .7), f'₹{fee} is labelled')
     effect = [math.prod(S.demand_effect(fee, 'Expected')) for fee in S.config()['validated_fees']]
     ok(effect == sorted(effect, reverse=True), 'a higher fee never adds orders')
     calc_untested_fees()
@@ -199,7 +199,7 @@ def refuses(call, what):
 
 
 def calc_untested_fees():
-    """Correction 1: no default response, and correct thresholds."""
+    """The calculation has no response of its own for an untested fee (the Simulator states one), and correct thresholds."""
     ok(not hasattr(S, 'starting_response'), 'no starting value for untested fees')
     for fee in (5, 10, 15, 20, 30, 40, 45, 50, 55, 60):
         p = plan('3333', fee)
@@ -360,12 +360,11 @@ def app():
     files.clear()
     run(at.slider(key=pre + 'flat').set_value(40))
     text = page()
-    ok('Not validated' in text and 'your assumption' in at.number_input(key=pre + 'resp40').label, 'custom fee is labelled')
-    ok(at.number_input(key=pre + 'resp40').value is None and 'One input needed' in text, 'no value is filled in')
-    ok(not at.metric and 'scenario.csv' not in files and not at.dataframe, 'no financial result before input')
-    ok(len(at.get('plotly_chart')) == 1, 'only the saved Stage 8 reference chart before input')
-    ok(not re.search('Selected plan by planning case|Break-even:|Compared with the recommended plan', text), 'no projection before input')
-    ok(at.button(key='sim_save_btn').disabled, 'cannot save before input')
+    ok('Hypothetical, not validated' in text and 'hypothetical' in at.number_input(key=pre + 'resp').label, 'custom fee is labelled')
+    ok(at.number_input(key=pre + 'resp').value == 95 and 'as a placeholder for you to change' in text, 'the placeholder is stated as one')
+    near(csv('scenario.csv').scenario.sum(), S.run(base, S.plan_of(pre, '3333', 40, response=.95)).scenario.sum(), 'result at once, on the placeholder')
+    ok(len(at.get('plotly_chart')) == 5 and len(at.dataframe) == 2, 'every chart and table at once')
+    ok(re.search('Selected plan by planning case', text) and 'Compared with the recommended plan' in text and not at.button(key='sim_save_btn').disabled, 'nothing is held back')
 
     def shown(fee, outlook='Expected', **k):
         """The two thresholds as they should be printed."""
@@ -374,20 +373,20 @@ def app():
                 f'<b>{math.ceil(s * 1000) / 10:.1f}%</b> of orders must stay' for s, _ in (need['break_even'], need['match'])]
     for o in ('Cautious', 'Optimistic', 'Expected'):
         run(at.radio(key='sim_outlook').set_value(o))
-        ok(all(x in page() for x in shown(40, o)) and not at.metric, f'₹40 thresholds {o}')
+        ok(all(x in page() for x in shown(40, o)) and at.metric, f'₹40 thresholds {o}')
     run(at.slider(key=pre + 'flat').set_value(30))
     ok('Not possible</b>: ' + shown(30)[1] in page() and shown(30)[0] in page(), 'impossible threshold is stated')
     run(at.slider(key=pre + 'flat').set_value(5))
     run(at.slider(key=pre + 'rider').set_value(50))
-    ok(page().count('each order costs more than it earns') == 2 and not at.metric, 'loss on each order is stated')
+    ok(page().count('each order costs more than it earns') == 2 and 'Not reachable' in page(), 'loss on each order is stated')
     run(at.slider(key=pre + 'rider').set_value(0))
     run(at.slider(key=pre + 'flat').set_value(40))
-    run(at.number_input(key=pre + 'resp40').set_value(100))
+    run(at.number_input(key=pre + 'resp').set_value(100))
     text = ' '.join(e.proto.body for e in at.get('html') if 'no-call' in e.proto.body)
-    ok('Positive only under your stated assumption' in text and 'not a recommendation' in text, 'positive custom result is qualified')
+    ok('Positive only under a hypothetical assumption' in text and 'not a recommendation' in text, 'positive custom result is qualified')
     ok(all(x in page() for x in shown(40)), 'thresholds stay visible after input')
     ok(not re.search(r'\d,\d{3}\.0\b', page()), 'whole orders are shown without decimals in the Simulator')
-    run(at.number_input(key=pre + 'resp40').set_value(95))      # would beat every ranked plan
+    run(at.number_input(key=pre + 'resp').set_value(95))      # would beat every ranked plan
     run(at.button(key='sim_save_btn').click())
     run(at.button(key='sim_compare_btn').click())
     text = page()
@@ -396,8 +395,8 @@ def app():
     run(at.button(key='rm_Plan A').click())
     run(at.button(key='open_plan').click())
     run(at.slider(key=pre + 'flat').set_value(40))
-    ok(at.number_input(key=pre + 'resp40').value is None, 'the earlier answer is not reused')
-    run(at.number_input(key=pre + 'resp40').set_value(80))
+    ok(at.number_input(key=pre + 'resp').value == 95, 'opening a plan as offered brings the placeholder back')
+    run(at.number_input(key=pre + 'resp').set_value(80))
     p = S.plan_of(pre, '3333', 40, response=.8)
     want = S.run(base, p).scenario.sum()
     near(csv('scenario.csv').scenario.sum(), want, 'custom fee result')
@@ -421,7 +420,7 @@ def app():
     ok(f.expected_break_even_orders['Recommended'] == 11608 and f.orders_kept_at_fee_assumed['Plan A'] == .8, 'shortlist file details')
     ok(signed(want) in re.search(r'<tr><td><b>Plan A</b>.*?</tr>', text).group(), 'saved plan on screen')
     run(at.button(key='open_Plan A').click())
-    ok(at.slider(key=pre + 'flat').value == 40 and at.number_input(key=pre + 'resp40').value == 80, 'saved plan reopens as saved')
+    ok(at.slider(key=pre + 'flat').value == 40 and at.number_input(key=pre + 'resp').value == 80, 'saved plan reopens as saved')
     ok(cards()['Selected plan'] == lakh(want), 'reopened plan gives the same figure')
 
     # Other controls, presets and pages
