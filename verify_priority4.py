@@ -257,7 +257,7 @@ def app():
     story = [t for t in open_ if not re.match(r'Showing|Zippto ·|Next step', t)]
     story = [t for t in story if t not in {m.label for m in at.metric}][1:]      # without header, filter line and the five card labels
     approved = 'Each threshold assumes all other conditions remain at their planned values. Combined pressures may cause losses sooner.'
-    once = lambda t: re.sub(r'Current operation (−₹[\d,]+) Pilot ([+−]₹[\d,]+) Change ', r'\1 \2 ', t)      # the names inside a row show only on phones, where the header row is hidden
+    once = lambda t: re.sub(r'28-night contribution (Current operation −₹[\d,]+ Pilot [+−]₹[\d,]+) Change ', r'\1 ', t)      # these two names show only on phones, where the header row is hidden
     every = sum(len(once(t).split()) for t in open_) + sum(len(b.label.split()) for b in at.main.get('button') if str(b.key).startswith('ov_case'))
     ok(sum(t.count(approved) for t in open_) == 1, 'the threshold statement is visible once')
     ok(every < 400, f'{every} visible words, labels included')
@@ -266,13 +266,18 @@ def app():
     ok(words < 300, f'{words} words of narrative')
     print(f'  Overview: {words} words of narrative, {every} with every label')
     now = ' ¦ '.join(open_)
-    order = ('Executive business summary', 'Recorded results', 'Average per delivered order', 'Night orders delivered', 'Management recommendation', 'Key risks', 'Saved plans', 'Conditions for expanding')
-    ok(len(at.metric) == 5 and 'Contribution per order −₹21.52' in now and [now.index(t) for t in order] == sorted(now.index(t) for t in order), 'summary, recorded results, recommendation, comparison, conditions')
+    order = ('Current business verdict', 'Do not expand free night delivery', 'Recorded results', 'Night orders delivered', 'Proposed management strategy', 'Financial and operational risks', 'Saved plans', 'Conditions for expanding')
+    ok(len(at.metric) == 5 and '₹21.52 per delivered order' in now and 'Contribution per order −₹21.52' in text() and [now.index(t) for t in order] == sorted(now.index(t) for t in order), 'verdict, recorded results, strategy, risks, conditions')
+    for t in ('₹6.32 L over 56 nights', '₹48.71 available per order, against ₹70.23', 'Orders rose 14.855%', 'fell ₹12.48 per assigned customer', 'about zero by Week 8', 'habits are unproven', 'Four-week forecast: 14,110 orders. Break-even: 21,157',
+              '12,292', '11,608', '684 orders (5.9%) above break-even', '28-night comparison using each policy’s applicable demand assumptions', 'past workload is not physical capacity'):
+        ok(now.count(t) >= 1, 'verdict, strategy and risks: ' + t)
+    ok(all(abs(float(w) - v) < .06 for bars, x in zip([e.proto.body for e in at.get('html') if 'class="pair"' in e.proto.body], [S.totals(S.run(base, S.RECOMMENDED_PLAN, o)) for o in R.OUTLOOKS])
+           for w, v in zip(re.findall(r'width:([\d.]+)%', bars), [100 * abs(x[k]) / 566155.0 for k in ('baseline', 'scenario')])), 'bars share one scale and one zero line')
     for o in R.OUTLOOKS:
         x = S.totals(S.run(base, S.RECOMMENDED_PLAN, o))
         ok(at.button(key='ov_case_' + o) and f'Current operation {money(x["baseline"], 0)} Pilot {signed(x["scenario"], lambda v: money(v, 0))} Change {signed(x["improvement"], lambda v: money(v, 0))}' in now, o + ' next to the current operation')
     ok('−₹98,741' in now and '+₹49,416' in now and '11,608' in now, 'approved checkpoints')
-    ok('12 stores combined' in now and '80.3% recorded' in now and 'target not set' in now, 'scope of the order limit; on-time delivery is history, not a target')
+    ok('12 stores combined' in now and '80.3% recorded' in text() and 'target not set' in text(), 'scope of the order limit; on-time delivery is history, not a target')
     for t in ('₹35 is untested', 'margin is thin', 'Capacity is unverified', 'None of the 32 set-ups', 'hypothetical', 'Not a network-wide rollout', 'Stop and review'):
         ok(t in now, 'warning: ' + t)
     box = lambda: next(e.proto.body for e in at.get('html') if 'no-plan"' in e.proto.body)

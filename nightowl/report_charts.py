@@ -205,64 +205,63 @@ def render_report_charts(page_title):
         st.warning("No analytical charts found.")
         return
 
-    st.divider()
+    with st.expander(f"Supporting analysis: {len(charts)} study charts"):
 
-    st.subheader("Supporting analysis")
-
-    st.caption(
-        f"{len(charts)} study charts. {CHART_BASIS[page_title]}. "
-        "Choose a chart, then hover for exact values."
-    )
-
-    selected_chart = st.selectbox(
-        "Choose a chart",
-        options=charts,
-        format_func=lambda x: note_for(page_title, x.stem)["title"],
-        key=f"report_chart_{page_title}",
-    )
-
-    small = narrow_screen()
-
-    try:
-
-        fig, _ = load_chart(
-            str(selected_chart),
-            selected_chart.stat().st_mtime_ns,
+        st.caption(
+            f"{len(charts)} study charts. {CHART_BASIS[page_title]}. "
+            "Choose a chart, then hover for exact values."
         )
 
-        text = note_for(page_title, selected_chart.stem)
-
-        if text["caution"]:
-            callout(text["caution"], "warn", "Interpretation note")
-
-        fig = present(fig, page_title, selected_chart.stem)
-
-        st.plotly_chart(
-            narrow(fig, selected_chart.stem) if small else fig,
-            width="stretch",
-            theme=None,
-            key=f"plot_{page_title}_{selected_chart.stem}",
+        selected_chart = st.selectbox(
+            "Choose a chart",
+            options=charts,
+            format_func=lambda x: note_for(page_title, x.stem)["title"],
+            key=f"report_chart_{page_title}",
         )
 
-        note(
-            f'{text["finding"]} <b class="lbl">Implication:</b>{text["meaning"]}',
-            "Finding",
-        )
+        small = narrow_screen()
 
-        st.caption(scope_line(page_title, text))
+        try:
 
-        st.download_button(
-            "Download this chart (HTML)",
-            data=chart_html(
+            fig, _ = load_chart(
                 str(selected_chart),
                 selected_chart.stat().st_mtime_ns,
-                page_title,
-            ),
-            file_name=selected_chart.name,
-            mime="text/html",
-            help="This chart and its notes as shown here. Opens in any browser, also offline.",
-            on_click="ignore",
-        )
+            )
 
-    except Exception as error:
-        st.error(str(error))
+            text = note_for(page_title, selected_chart.stem)
+
+            if text["caution"]:
+                callout(text["caution"], "warn", "Interpretation note")
+
+            fig = present(fig, page_title, selected_chart.stem)
+
+            st.plotly_chart(
+                narrow(fig, selected_chart.stem) if small else fig,
+                width="stretch",
+                theme=None,
+                config={"displayModeBar": False} if small else None,
+                key=f"plot_{page_title}_{selected_chart.stem}",
+            )
+
+            note(
+                f'{text["finding"]} <b class="lbl">Implication:</b>{text["meaning"]}',
+                "Finding",
+            )
+
+            st.caption(scope_line(page_title, text))
+
+            st.download_button(
+                "Download this chart (HTML)",
+                data=chart_html(
+                    str(selected_chart),
+                    selected_chart.stat().st_mtime_ns,
+                    page_title,
+                ),
+                file_name=selected_chart.name,
+                mime="text/html",
+                help="This chart and its notes as shown here. Opens in any browser, also offline.",
+                on_click="ignore",
+            )
+
+        except Exception as error:
+            st.error(str(error))

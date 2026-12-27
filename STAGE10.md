@@ -100,3 +100,14 @@ Fixed: after Reset, the sliders for orders kept and cost saved could return to t
 `verify_simulator.py` has three newer parts. `live` checks the cards, order bar and charts. `vary` works out every plotted value by hand, independently of `scenario.py`. `plans` checks saving, reopening, copying and removing.
 
 Changed test expectations: section order, labels and card names in `verify_priority4.py`, `verify_financials.py` and `verify_communication.py`. The figures are still compared with the version released as `ecb3a26`. The Overview word limits are unchanged; a row name that is both text and button counts once.
+
+### Final presentation correction
+
+Wording and layout only. No calculation changed.
+
+- **Overview:** three sections. The verdict (red) says what the records, the experiment and the forecast show. The proposed pilot (green) is kept apart from it. The risks (amber) hold the grouped bars of both policies in four cases, the saved plans and the stop rule. The Moderate case is open first. The recorded measures follow the filters and repeat the total only when a filter is set. The cost of an average order moved to “Recorded results breakdown”, and the on-time indicator to “Pilot monitoring thresholds”.
+- **Ask the Data:** four example questions, then the answer, chart, meaning and limits. The full reading of the question, the table, the source and the calculation are in one folded section. Assumptions the page made for a question stay visible. A single figure is not repeated on a card.
+- **Study charts** are folded on the four pages that have them.
+- **Colours:** green and red are kept for money made and lost, navy is neutral, amber marks risk.
+
+Changed test expectations: titles, order and wording in `verify_priority4.py`, `verify_financials.py` and `verify_communication.py`; the lift is now written 14.855% on the Overview; notes of folded charts are looked up inside their section. New checks cover the verdict figures and the scale of the bars. The word limits (300 and 400) are unchanged.

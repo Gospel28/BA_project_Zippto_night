@@ -18,7 +18,7 @@ def fill(text, band='Night'):
 
 # sub = one-line statement shown under the page name in the header band
 PAGES = {
-    'Executive Overview': dict(sub='Night delivery did not cover its costs.'),
+    'Executive Overview': dict(sub='Verdict, strategy and risks.'),
     'Demand and Customer Intelligence': dict(sub='{Orders}, average order value and repeat customers by city and week.'),
     'Operational Performance': dict(sub='Delivery times against the promised time, with the frequency and length of delays.'),
     'Financial Intelligence': dict(sub='Revenue, costs and contribution of {an_order}.'),

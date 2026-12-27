@@ -35,7 +35,7 @@ def render(df):
     st.subheader('High-demand case remains below break-even' if be and RANGE['Upper']<be else
                  f'Expected: {RANGE["Central"]:,} night orders in 28 nights')
     fig=go.Figure(go.Bar(x=[LABEL[k] for k in RANGE],y=list(RANGE.values()),text=[f'{v:,}' for v in RANGE.values()],
-        textposition='outside',cliponaxis=False,marker=dict(color=['#7FB8BD',T.TEAL,'#7FB8BD'],cornerradius=4),
+        textposition='outside',cliponaxis=False,marker=dict(color=[T.REFERENCE,T.NAVY,T.REFERENCE],cornerradius=4),
         hovertemplate='<b>%{x}</b><br>%{y:,} orders in 28 nights<extra></extra>',name='Forecast'))
     if be:
         fig.add_hline(y=be,line=dict(color=T.RED,dash='dash',width=1.5),

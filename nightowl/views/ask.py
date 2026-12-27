@@ -13,7 +13,8 @@ from ..ask import METRICS, fmt, name
 from ..assistant import ASSUMED, EXAMPLES, EXPERIMENT, FORECAST, OBSERVED, SIMULATED, Lab, new_context, respond
 from ..charts import bars, show, waterfall
 from ..explain import ASK_LIMITS
-from ..ui import cards, download, money, note, table
+from ..story import page_summary
+from ..ui import cards, download, money, note, summary, table
 from .decision import everything
 
 KEYED = ['Which city has the lowest contribution per order?', 'Average order value: Mumbai vs Hyderabad', 'Night orders by week in Bengaluru',
@@ -26,6 +27,8 @@ SHOW = {'text': str, 'int': lambda v: f'{v:,.0f}'.replace('-', '−'), 'count': 
         'signed2': lambda v: ('+' if v > 0 else '') + money(v), 'pct0': lambda v: f'{v:.0%}', 'pct1': lambda v: f'{v:.1%}',
         'pct1s': lambda v: '0.0%' if abs(v) < .0005 else f'{v:+.1%}'.replace('-', '−')}
 TURNS = 6
+QUICK = ['Why are night operations losing money?', 'Did free delivery pay for itself?', 'What happens if rider costs increase by ₹5?', 'Should management expand night operations?']
+MAX_POINTS, MAX_ROWS = 3, 6          # shown directly; the rest is folded
 
 
 def _use(question):
@@ -57,8 +60,9 @@ def _display(table, key):
     return out.round(2)
 
 
-def _examples(open_):
-    with st.expander('Example questions by topic', expanded=open_), st.container(key='no_ask_examples'):
+def _examples(df):
+    with st.expander('All example questions, scope and limitations'), st.container(key='no_ask_examples'):
+        st.info(HELP)
         other = len(KEYED)
         for tab, (_, questions) in zip(st.tabs(list(EXAMPLES)), EXAMPLES.items()):
             with tab:
@@ -70,6 +74,7 @@ def _examples(open_):
                     col.button(q, key=f'ask_example_{i}', on_click=_use, args=(q,), width='stretch')
         st.caption('Scope and limitations')
         st.markdown('\n'.join('- ' + x for x in ASK_LIMITS))
+        summary(*page_summary('Ask the Data', df))
 
 
 def _buttons(items, key):
@@ -79,9 +84,10 @@ def _buttons(items, key):
         col.button(text, key=f'{key}_{i}', on_click=_use, args=(question,), width='stretch')
 
 
-def _understood(r):
-    """One visible line: how the question was read and what came from the question before."""
-    parts = [f'<b>Read as</b>{html.escape(" · ".join(str(v) for k, v in r.reading.items() if k != "Shown by" or v))}'] if r.reading else []
+def _assumed(r):
+    """Always visible: what the question left open and how it was filled in, and what came from the question before."""
+    open_ = [str(v) for v in r.reading.values() if 'not stated' in str(v).lower()] if r.reading and r.lookup is None else []      # recorded results say this in their own note
+    parts = [f'<b>Assumed</b>{html.escape(" · ".join(open_))}'] if open_ else []
     if r.kept:
         parts.append(f'<b>Kept from your last question</b>{html.escape(", ".join(r.kept))}')
     if parts:
@@ -93,11 +99,21 @@ def _labels(r):
         st.html('<div class="no-labels">' + ''.join(f'<span class="no-badge" style="color:{COLORS[x][0]};background:{COLORS[x][1]}"><i style="background:{COLORS[x][0]}"></i>{x.capitalize()}</span>' for x in r.labels) + '</div>')
 
 
-def _lookup(a):
-    """Cards, or a chart and table, of a recorded result."""
+def _cards(a):
+    r = a.table.iloc[0]
+    cards([(METRICS[m][0], fmt(m, r[m])) for m in a.metrics])
+
+
+def _in_headline(a, headline):
+    """One figure that the headline already gives: its card would only repeat it."""
+    return a.key is None and len(a.metrics) == 1 and fmt(a.metrics[0], a.table.iloc[0][a.metrics[0]]) in headline
+
+
+def _lookup(a, headline):
+    """Cards or a chart of a recorded result. The table is folded."""
     if a.key is None:
-        r = a.table.iloc[0]
-        cards([(METRICS[m][0], fmt(m, r[m])) for m in a.metrics])
+        if not _in_headline(a, headline):
+            _cards(a)
     else:
         labels = {METRICS[m][0]: m for m in a.metrics}
         shown = st.radio('Chart', list(labels), horizontal=True, key='ask_chart') if len(labels) > 1 else next(iter(labels))
@@ -113,7 +129,6 @@ def _lookup(a):
         bars(chart, x, '_y', shown + (' (%)' if pct else ' (minutes)' if METRICS[m][1] == 'min' else ''))
     for text in a.notes:
         st.caption('• ' + text)
-    st.dataframe(_display(a.table, a.key), hide_index=True)
 
 
 def _chart(r):
@@ -124,7 +139,7 @@ def _chart(r):
         return
     d, scale = r.table, c.get('scale', 1)
     kind = next((k for col, _, k in r.columns if col == c['y']), 'count')
-    base = {'sim': T.VIOLET, 'forecast': T.TEAL}.get(c.get('color'), T.NAVY)
+    base = T.TEAL if 'ontribution' in c['label'] else T.NAVY          # green and red are for money made and lost
     x = [f'{c.get("prefix", "")}{v:g}{c.get("suffix", "")}' if isinstance(v, (int, float)) else str(v) for v in d[c['x']]]
     text = [SHOW[kind](v) for v in d[c['y']]]
     fig = go.Figure(go.Bar(x=x, y=scale * d[c['y']], text=text, textposition='outside', cliponaxis=False, customdata=text, textfont=dict(size=12, color=T.INK),
@@ -158,31 +173,49 @@ def _answer(r):
     else:
         st.warning(r.headline)
     _labels(r)
-    _understood(r)
+    if r.lookup is not None:
+        st.caption(' · '.join(str(r.reading[k]) for k in ('City', 'Hour band', 'Week', 'Experiment group') if r.reading.get(k)))
+    _assumed(r)
     if r.options:
         _buttons(r.options, 'ask_option')
+    _points(r.evidence[:MAX_POINTS])
+    folded = r.lookup is not None or bool(r.chart) or (r.table is not None and len(r.table) > MAX_ROWS)
     if r.lookup is not None:
-        with st.expander('How the question was read', expanded=False):
-            st.dataframe([{'Part': k, 'Reading': v} for k, v in r.reading.items()], hide_index=True)
-    _points(r.evidence)
-    if r.lookup is not None:
-        _lookup(r.lookup)
+        _lookup(r.lookup, r.headline)
     elif r.table is not None:
         if r.chart:
             _chart(r)
-        _table(r)
+        if not folded:
+            _table(r)
     if r.meaning:
         note(html.escape(r.meaning), 'What it means')
     if r.limits:
-        note(html.escape(' '.join(r.limits)), 'Keep in mind')
-    if r.source:
-        with st.expander('Source, period and calculation'):
-            table(['Part', '<span class="l">Detail</span>'], [[html.escape(k), f'<span class="l">{html.escape(str(v))}</span>'] for k, v in r.source.items()], cls='wrap')
+        note(html.escape(' '.join(r.limits)), 'Keep in mind', 'warn')
     if r.table is not None:
         download(r.lookup.table if r.lookup is not None else r.table, r.file)
     if r.follow:
         st.caption('You could ask next')
         _buttons([(q, q) for q in r.follow[:3]], 'ask_follow')
+    if r.reading or r.source or folded:
+        with st.expander('Underlying figures, source and calculation'):
+            _details(r, folded)
+
+
+def _details(r, folded):
+    """The full reading of the question, the figures behind the answer and where they come from."""
+    if r.lookup is not None:
+        st.dataframe([{'Part': k, 'Reading': v} for k, v in r.reading.items()], hide_index=True)
+    elif r.reading:
+        st.html(f'<div class="no-read"><b>Read as</b>{html.escape(" · ".join(str(v) for k, v in r.reading.items() if k != "Shown by" or v))}</div>')
+    _points(r.evidence[MAX_POINTS:])
+    if r.lookup is not None:
+        if _in_headline(r.lookup, r.headline):
+            _cards(r.lookup)
+        st.dataframe(_display(r.lookup.table, r.lookup.key), hide_index=True)
+    elif folded:
+        _table(r)
+    if r.source:
+        table(['Part', '<span class="l">Detail</span>'], [[html.escape(k), f'<span class="l">{html.escape(str(v))}</span>'] for k, v in r.source.items()], cls='wrap')
 
 
 def render(df):
@@ -194,15 +227,16 @@ def render(df):
         talk['reply'], talk['asked'] = reply, None if reply.private else question
         if not reply.private:
             talk['turns'] = (talk['turns'] + [(question.strip(), reply.headline)])[-TURNS:]
-    _examples(talk['reply'] is None)
     if talk['reply'] is None:
-        st.info(HELP)
+        _buttons([(q, q) for q in QUICK], 'ask_quick')
+        _examples(df)
         return
     with st.container(key='no_talk', horizontal=True, vertical_alignment='center'):
-        st.caption('Follow-ups build on your last question. “New conversation” clears it.')
+        st.caption('Type a follow-up in the box above.')
         st.button('New conversation', key='ask_reset', on_click=_reset)
     _answer(talk['reply'])
     earlier = talk['turns'][:-1] if not talk['reply'].private else talk['turns']
     if earlier:
         with st.expander(f'Earlier in this conversation ({len(earlier)})'):
             _points([f'{q} → {a}' for q, a in reversed(earlier)])
+    _examples(df)

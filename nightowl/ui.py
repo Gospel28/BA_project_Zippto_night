@@ -55,7 +55,7 @@ def pick_rows(head,items,chosen,key,on_pick):
 
     The button carries the row name; the style sheet stretches its click area over the row, so it also works with a keyboard.
     """
-    wide=[1,2,1] if 'spark' in ''.join(items[0][2]) else [1]*(len(head)-1)
+    wide=[3.6,1] if 'class="pair"' in ''.join(items[0][2]) else [1]*(len(head)-1)
     unit=3.3/sum(wide)
     st.html(f'<div class="no-row hd" style="grid-template-columns:1fr {" ".join(f"{unit*w:.3f}fr" for w in wide)}">'+''.join(f'<span>{h}</span>' for h in head)+'</div>')
     for i,(ident,name,cells) in enumerate(items):
@@ -114,9 +114,9 @@ def next_step(page,band='Night'):
         st.html(f'<div class="no-next"><small>Next step</small><b>{html.escape(fill(why,band))}</b></div>')
         st.button(f'Open {target}  →',key='next_step',on_click=_go(target))
 
-def note(text,label='Interpretation'):
+def note(text,label='Interpretation',tone=''):
     """Short interpretation under a chart. text may contain <b> tags; pass trusted strings only."""
-    st.html(f'<div class="no-note"><b class="lbl">{label}:</b>{text}</div>')
+    st.html(f'<div class="no-note {tone}"><b class="lbl">{label}:</b>{text}</div>')
 
 def callout(text,tone='info',title=None):
     t=f'<span class="t">{title}</span>' if title else ''

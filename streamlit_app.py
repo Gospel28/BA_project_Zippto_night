@@ -6,7 +6,7 @@ from nightowl.filters import filters
 from nightowl.ui import headline,download,brand,glossary,chips,label,next_step,sources,summary
 from nightowl.theme import apply
 from nightowl.explain import FILTER_HELP
-from nightowl.executive import business_summary,conditions,decision
+from nightowl.executive import conditions,risks,strategy,verdict
 from nightowl.views import overview,demand,operations,finance,experiment,forecast,simulator
 from nightowl.views import ask
 from nightowl.report_charts import render_report_charts
@@ -52,11 +52,12 @@ else:
     headline(title,'SUMMARY' if page is overview else 'RECORDED   /   28 SEP – 22 NOV 2026',band)
     row=select(df,**f)
     said=[('City',label('city',f['city'])),('Hours',label('band',f['band'])),('Week',label('wk',f['wk'])),('Group',label('arm',f['arm']))]
-    if page is overview:         # only the recorded results follow the filters; the summary, the decision and its conditions never do
-        business_summary(df)
+    if page is overview:         # only the recorded results follow the filters; the verdict, the strategy and its risks never do
+        verdict(df)
         if not row.empty:
-            overview.history(row.iloc[0],', '.join(v for _,v in said))
-        decision(df)
+            overview.history(row.iloc[0],', '.join(v for _,v in said),f!=dict(city='All',band='Night',wk=0,arm='All'))
+        strategy(df)
+        risks(df)
         conditions(df)
     else:
         chips(said)
@@ -82,7 +83,7 @@ else:
     download(row,'night_owl_summary')
 render_report_charts(title)
 story=page_summary(title,df,None if row is None else row.iloc[0])
-if story:
+if story and page is not ask:          # Ask the Data shows its own with the scope and limitations
     summary(*story)
 next_step(title,band)
 sources(SOURCES[title])

@@ -569,20 +569,21 @@ def pages():
     for p in PAGES:
         main, full = go(nav(p), p)
         if p == 'Executive Overview':
-            for t in ('Executive business summary', 'Performance', 'Cause', 'Free delivery', 'Forecast demand', 'Decision', 'Pilot outlook', 'Recorded results', 'Management recommendation', 'Key risks'):
+            for t in ('Current business verdict', 'Costs exceed earnings', 'Free delivery reduced earnings', 'Demand is too low', 'Recorded results', 'Proposed management strategy', 'Why test', 'Why not expand', 'Financial and operational risks'):
                 ok(t in main, 'Overview question: ' + t)
         else:
-            ok(f'Page summary · {VIEW[p]}' in main and all(k in main for k in ('Topic', 'Evidence', 'Implication')), p + ' page summary')
-            ok(main.count('Page summary') == 1, p + ' has one summary')
+            seen = full if p == 'Ask the Data' else main          # folded there, with the scope and limitations
+            ok(f'Page summary · {VIEW[p]}' in seen and all(k in seen for k in ('Topic', 'Evidence', 'Implication')), p + ' page summary')
+            ok(full.count('Page summary') == 1, p + ' has one summary')
         ok('Sources and technical details' in full and 'Next step' in main, p + ' sources and next step')
         ok(all(plain(s.replace('`', ''))[:30] in full.replace('`', '') for s in SOURCES[p]), p + ' keeps its study references')
 
     # Pilot monitoring
     main, full = go(nav('Executive Overview'), 'Executive Overview')
     table = full[full.index('Pilot monitoring'):]          # the full list is folded since Priority 4; three indicators stay visible
-    for v in ('at least 415 a night', 'at least 89.8%', '80.3% recorded', 'Stop and review', 'Each threshold assumes all other conditions remain at their planned values. Combined pressures may cause losses sooner.'):
+    for v in ('at least 415 a night', 'at least 89.8%', 'Stop and review', 'Each threshold assumes all other conditions remain at their planned values. Combined pressures may cause losses sooner.'):
         ok(v in main, 'visible monitoring shows ' + v)
-    for v in ('439 a night', '415 a night', '95%', '89.8%', '5%', '10.2%', '75%', '56%', '80.3% recorded (reference)', 'No tested limit: agree one before launch',
+    for v in ('439 a night', '415 a night', '95%', '89.8%', '5%', '10.2%', '75%', '56%', '80.3% recorded (reference)', 'No tested limit: target not set, agree one before launch',
               'conditional estimate', 'all others stay at plan', 'Reassessment criteria'):
         ok(v in table, 'monitoring shows ' + v)
     ok('10.3%' not in full and 'more than 10.2% of orders lost to closures' in full and full.count('rounded to the safe side') == 2, 'closure limit is rounded down')
@@ -683,7 +684,7 @@ def pages():
     for p, d in CHART_DIRECTORIES.items():
         go(nav(p), p)
         for i, c in enumerate(sorted(d.glob('*.html'))):
-            main, _ = go(at.selectbox(key='report_chart_' + p).select_index(i), f'{p} {c.stem}')
+            _, main = go(at.selectbox(key='report_chart_' + p).select_index(i), f'{p} {c.stem}')      # the study charts are folded
             n = NOTES[p, c.stem]
             ok(n['finding'] in main and n['meaning'] in main and scope_line(p, n) in main, f'{p} {c.stem} note on screen')
             ok(('Interpretation note' in main) == bool(n['caution']), f'{p} {c.stem} caution')
@@ -800,8 +801,8 @@ RENAMED = {'Change vs Expected baseline, Stage 8 (₹)': 'Change vs current oper
 GONE = {'Forecast': {'4'}, 'Chart Demand Forecasting': {'4'}, 'Executive Overview': {'10.3%'}, 'start': {'10.3%'},
         'Compare saved plan': {'10.3%'}}
 # The same number written another way in the final release. The new form must be on screen, or the check fails.
-# 'Loss · −₹6.32 L' is now 'Lost ₹6.32 L', '+14.9% orders' is '14.9% more orders', '−₹12.48' is '₹12.48 less', and '-0.43' has a true minus sign.
-OVERVIEW_FORMS = {'−₹6.32 L': '₹6.32 L', '+14.9%': '14.9%', '−₹12.48': '₹12.48'}
+# 'Loss · −₹6.32 L' is now 'Lost ₹6.32 L', '+14.9% orders' is 'Orders rose 14.855%', '−₹12.48' is '₹12.48 less', and '-0.43' has a true minus sign.
+OVERVIEW_FORMS = {'−₹6.32 L': '₹6.32 L', '+14.9%': '14.855%', '−₹12.48': '₹12.48'}
 FORMS = {'start': OVERVIEW_FORMS, 'Executive Overview': OVERVIEW_FORMS, 'Compare saved plan': OVERVIEW_FORMS,
          'Experiment': {'-0.43': '−0.43'}, 'Chart Experiment Analysis': {'-0.43': '−0.43'}}
 FORMS['Simulator risk'] = {'₹21,450': '−₹21,450'}      # 'the plan loses ₹21,450' is now 'Contribution with these risks: −₹21,450'

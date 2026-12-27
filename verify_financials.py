@@ -292,15 +292,18 @@ def app():
     def decision():
         """The recommendation box and the figures of its four rows, as shown."""
         body = [e.proto.body for e in at.get('html')]
-        return next(b for b in body if 'no-plan"' in b), [b for b in body if b.startswith('<div class="no-row">')], next(b for b in body if 'no-say' in b)
+        return next(b for b in body if 'no-plan"' in b), [b for b in body if b.startswith('<div class="no-row">')], next(b for b in body if 'no-say' in b and re.search(r'<b>(Expected|Moderate|Cautious|Severe)\.</b>', b))
     box, four, said = decision()
-    ok('Controlled 4-week pilot' in box and 'Simulated, 23 Nov' in box and 'all four cities' in box and 'same demand' in text, 'the pilot and its basis are labelled')
+    ok('Controlled 4-week pilot' in box and 'Simulated, 23 Nov' in box and 'all four cities' in box and 'using each policy’s applicable demand assumptions' in text, 'the pilot and its basis are labelled')
+    ok('<b>Moderate.</b>' in said, 'the downside is open first')
+    run(at.button(key='ov_case_Expected').click())
+    said = decision()[2]
     ok('684 orders above break-even: 12,292 projected, 11,608 needed' in said, 'Overview break-even')
     full = lambda v: signed(v, lambda z: money(z, 0))
     ok(len(four) == 4, 'four cases')
     for o, line in zip(('Expected', 'Moderate', 'Cautious', 'Severe'), four):
         x = S.totals(S.run(base, S.RECOMMENDED_PLAN, o))
-        ok(at.button(key='ov_case_' + o).label == o and f'</em>{money(x["baseline"], 0)}<' in line and f'>{full(x["scenario"])}</b>' in line and f'</em>{full(x["improvement"])}<' in line, 'Overview case ' + o)
+        ok(at.button(key='ov_case_' + o).label == o and f'<em>Current operation</em>{money(x["baseline"], 0)}<' in line and f'>{full(x["scenario"])}</b>' in line and f'</em>{full(x["improvement"])}<' in line, 'Overview case ' + o)
         run(at.button(key='ov_case_' + o).click())
         now, gap = decision()[2], x['orders'] - x['break_even']
         ok(f'<b>{o}.</b> {abs(gap):,.0f} orders {"above" if gap >= 0 else "below"} break-even: {x["orders"]:,.0f} projected, {x["break_even"]:,} needed' in now, 'selected case ' + o)
