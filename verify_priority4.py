@@ -265,11 +265,11 @@ def app():
     ok(words < 300, f'{words} words of narrative')
     print(f'  Overview: {words} words of narrative, {sum(len(t.split()) for t in open_)} with every label')
     now = ' ¦ '.join(open_)
-    ok(len(at.metric) == 6 and now.index('What should management do?') < now.index('Night orders delivered') < now.index('What happened?')
-       < now.index('What could go wrong?'), 'the recommendation first, then the results and the questions in order')
+    ok(len(at.metric) == 6 and now.index('Management recommendation') < now.index('Night orders delivered') < now.index('Financial Performance')
+       < now.index('Key risks'), 'the recommendation first, then the results and the questions in order')
     for o in ('Expected', 'Moderate', 'Cautious'):
         x = S.totals(S.run(base, S.RECOMMENDED_PLAN, o))
-        ok(re.search(rf'{o} {re.escape(signed(x["scenario"]))} unchanged: {re.escape(lakh(x["baseline"]))}', now), o + ' next to the unchanged operation')
+        ok(re.search(rf'{o} {re.escape(signed(x["scenario"]))} current operation: {re.escape(lakh(x["baseline"]))}', now), o + ' next to the unchanged operation')
     for t in ('₹35 is untested', 'margin is thin', 'Capacity is unverified', 'None of the 32 set-ups', 'hypothetical', 'Not a network-wide rollout', 'Stop and review'):
         ok(t in now, 'warning: ' + t)
     box = lambda: next(e.proto.body for e in at.get('html') if 'no-plan"' in e.proto.body)
@@ -286,7 +286,7 @@ def app():
     f = csv('plan_risk_comparison.csv').set_index('plan')
     for o in R.OUTLOOKS:
         near(f[o.lower() + '_contribution']['Recommended'], value(S.RECOMMENDED_PLAN, o), 'file ' + o)
-        near(f[o.lower() + '_unchanged_operation']['Recommended'], f[o.lower() + '_contribution']['Unchanged'], 'file unchanged ' + o)
+        near(f[o.lower() + '_unchanged_operation']['Recommended'], f[o.lower() + '_contribution']['Current operation'], 'file unchanged ' + o)
     ok('no score' in text() and 'too favourable' in text() and 'not an average of two results' in text(), 'rules and model limits are stated')
     run(at.checkbox(key='cmp_pos_Moderate').check())
     ok('NO FEASIBLE PLAN' in text() and '−₹98,741 in a moderate downside' in text(), 'no feasible plan')
@@ -307,7 +307,7 @@ def app():
     run(at.checkbox(key='cmp_cap').uncheck())
     run(at.selectbox(key='cmp_pick').set_value(R.grid(base).query('passes').index[1]))
     run(at.button(key='cmp_open').click())
-    ok(at.slider(key=S.RECOMMENDED + 'Bengaluru').value == 4 and {m.label: m.value for m in at.metric}['Your plan'] == lakh(value(plan('4333', 35))), 'opens a listed plan')
+    ok(at.slider(key=S.RECOMMENDED + 'Bengaluru').value == 4 and {m.label: m.value for m in at.metric}['Selected plan'] == lakh(value(plan('4333', 35))), 'opens a listed plan')
 
     # Combined stress on screen, and a saved plan with an untested fee
     run(at.radio(key='sim_view').set_value(VIEWS[4]))
@@ -327,7 +327,7 @@ def app():
     run(at.selectbox(key='cmp_stress_plan').set_value('Plan A'))
     run(at.selectbox(key='cmp_versus').set_value('Plan A'))
     run(at.button(key='sim_compare_btn').click())
-    ok(at.title[0].value == 'Executive Overview' and next(e for e in at.expander if e.label.startswith('Compare plans')).proto.expanded, 'saved plans open unfolded')
+    ok(at.title[0].value == 'Executive Overview' and next(e for e in at.expander if e.label.startswith('Plan comparison')).proto.expanded, 'saved plans open unfolded')
     run(at.button(key='rm_Plan A').click())
     run(at.button(key='open_risks').click())
     ok(at.selectbox(key='cmp_stress_plan').value != 'Plan A', 'a removed plan is no longer selected')

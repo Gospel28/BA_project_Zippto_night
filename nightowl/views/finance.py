@@ -3,11 +3,11 @@ from ..charts import waterfall
 from ..ui import cards,money,note,table
 
 def render(r,detail,key):
-    cards([('Earned before store costs',money(r.cm+r.fixed,0)),('Night store costs',money(r.fixed,0)),('Contribution after store costs',money(r.cm,0))])
+    cards([('Contribution before store costs',money(r.cm+r.fixed,0)),('Night store costs',money(r.fixed,0)),('Contribution after store costs',money(r.cm,0))])
     day=r.band=='Day'
     word='day order' if day else 'night order' if r.band=='Night' else 'order'
-    st.subheader(f'An average {word} earns {money((r.cm+r.fixed)/r.orders)} before store costs'
-                 +('' if day else f'; night store costs then take {money(r.fixed/r.orders)}'))
+    st.subheader(f'Contribution per {word}: {money((r.cm+r.fixed)/r.orders)} before store costs'
+                 +('' if day else f', against store costs of {money(r.fixed/r.orders)}'))
     left,right=st.columns([3,2])
     with left:
         waterfall(r)

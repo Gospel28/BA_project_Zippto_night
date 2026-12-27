@@ -285,11 +285,11 @@ def app():
     text = page()
     box = re.search(r'no-plan.*?</div></div>', text, re.S).group()
     ok(signed(saved['Expected'].net_contribution) in box and '11,608' in box and '12,292' in box, 'Overview plan box')
-    ok('simulated' in box and 'all four cities' in box, 'plan box is labelled')
+    ok('Simulated' in box and 'all four cities' in box, 'plan box is labelled')
     row = re.search(r'<tr><td><b>★ Recommended</b>.*?</tr>', text).group()
     for o, s in saved.items():
         ok(signed(s.net_contribution) in row, f'Compare Plans {o}')
-    today = re.search(r'<tr><td><b>Today</b>.*?</tr>', text).group()
+    today = re.search(r'<tr><td><b>Current operation</b>.*?</tr>', text).group()
     ok(lakh(baseline.net_contribution.sum()) in box and lakh(baseline.net_contribution.sum()) in today, 'baselines agree')
     ok('684' in text and '5.9%' in text and 'not a chance of success' in text, 'buffer and downside shown')
 
@@ -308,11 +308,11 @@ def app():
     ok(at.title[0].value == 'Interactive Decision Simulator', 'opens the Simulator')
     for o, s in saved.items():
         run(at.radio(key='sim_outlook').set_value(o))
-        ok(cards()['Your plan'] == lakh(s.net_contribution), f'Simulator {o}: {cards()}')
+        ok(cards()['Selected plan'] == lakh(s.net_contribution), f'Simulator {o}: {cards()}')
         f = csv('scenario.csv')
         same_outlook = s.net_contribution - S.totals(S.run(base, S.TODAY_PLAN, o))['scenario']
-        ok(cards()['Change'] == signed(same_outlook), f'Change card uses the same outlook {o}')
-        second = re.search(r'Change vs today at Expected demand: (.*?)\.</b>', page())
+        ok(cards()['Change vs current'] == signed(same_outlook), f'Change card uses the same outlook {o}')
+        second = re.search(r'Change vs current operation at Expected demand: (.*?)\.</b>', page())
         ok((second is None) if o == 'Expected' else second.group(1) == signed(s.incremental_contribution), f'second measure {o}')
         near(f.improvement.sum(), same_outlook, f'download improvement {o}')
         near(f.improvement_vs_expected_baseline.sum(), s.incremental_contribution, f'download Stage 8 improvement {o}')
@@ -323,13 +323,13 @@ def app():
         ok(('usual peak' in ' '.join(e.proto.body for e in at.get('html') if 'no-call' in e.proto.body)) == bool(s.cities_above_p95),
            f'capacity warning {o}')
     run(at.radio(key='sim_outlook').set_value('Expected'))
-    ok(cards()['Today'] == lakh(baseline.net_contribution.sum()), 'Simulator baseline')
+    ok(cards()['Current operation'] == lakh(baseline.net_contribution.sum()), 'Simulator baseline')
 
     # Custom fee: control, label, effect, save, compare, download, reopen
     pre = S.RECOMMENDED
     ok(not [s for s in at.number_input if 'resp' in str(s.key)], 'no response control at ₹35')
     ok(len(at.get('plotly_chart')) == 3 and len(at.dataframe) == 2, 'result charts and tables at ₹35')
-    ok(S.fee_basis(35) in page() and '₹45 is left out' in page() and 'What a ₹' not in page(), '₹35 basis and untested neighbour')
+    ok(S.fee_basis(35) in page() and '₹45 is left out' in page() and 'Requirements for a ₹' not in page(), '₹35 basis and untested neighbour')
     files.clear()
     run(at.slider(key=pre + 'flat').set_value(40))
     text = page()
@@ -337,7 +337,7 @@ def app():
     ok(at.number_input(key=pre + 'resp40').value is None and 'One input needed' in text, 'no value is filled in')
     ok(not at.metric and 'scenario.csv' not in files and not at.dataframe, 'no financial result before input')
     ok(len(at.get('plotly_chart')) == 1, 'only the saved Stage 8 reference chart before input')
-    ok(not re.search('Your plan under each outlook|Break-even:|Vs the recommended plan', text), 'no projection before input')
+    ok(not re.search('Selected plan by planning case|Break-even:|Compared with the recommended plan', text), 'no projection before input')
     ok(at.button(key='sim_save_btn').disabled, 'cannot save before input')
 
     def shown(fee, outlook='Expected', **k):
@@ -357,7 +357,7 @@ def app():
     run(at.slider(key=pre + 'flat').set_value(40))
     run(at.number_input(key=pre + 'resp40').set_value(100))
     text = ' '.join(e.proto.body for e in at.get('html') if 'no-call' in e.proto.body)
-    ok('Positive only if your assumption holds' in text and 'not a recommendation' in text, 'positive custom result is qualified')
+    ok('Positive only under your stated assumption' in text and 'not a recommendation' in text, 'positive custom result is qualified')
     ok(all(x in page() for x in shown(40)), 'thresholds stay visible after input')
     ok(not re.search(r'\d,\d{3}\.0\b', page()), 'whole orders are shown without decimals in the Simulator')
     run(at.number_input(key=pre + 'resp40').set_value(95))      # would beat every ranked plan
@@ -385,24 +385,24 @@ def app():
         near(f[o.lower() + '_4_weeks']['Recommended'], s.net_contribution, f'shortlist file {o}')
         gain = s.net_contribution - S.totals(S.run(base, S.TODAY_PLAN, o))['scenario']
         near(f[o.lower() + '_improvement_same_outlook']['Recommended'], gain, f'shortlist improvement {o}')
-        ok(f'{signed(gain)} vs today' in re.search(r'<tr><td><b>★ Recommended</b>.*?</tr>', text).group(), f'Compare Plans improvement {o}')
+        ok(f'{signed(gain)} vs current' in re.search(r'<tr><td><b>★ Recommended</b>.*?</tr>', text).group(), f'Compare Plans improvement {o}')
         if o != 'Expected':
             near(f[o.lower() + '_improvement_vs_expected_baseline']['Recommended'], s.incremental_contribution, f'shortlist Stage 8 improvement {o}')
-            ok(signed(s.incremental_contribution) in re.search(r'<tr><td><b>Recommended</b></td><td>Today at.*?</tr>', text).group(),
+            ok(signed(s.incremental_contribution) in re.search(r'<tr><td><b>Recommended</b></td><td>Current operation at.*?</tr>', text).group(),
                f'Compare Plans Stage 8 improvement {o}')
     ok('expected_improvement_vs_expected_baseline' not in f, 'no duplicate Expected measure')
     ok(f.expected_break_even_orders['Recommended'] == 11608 and f.orders_kept_at_fee_assumed['Plan A'] == .8, 'shortlist file details')
     ok(signed(want) in re.search(r'<tr><td><b>Plan A</b>.*?</tr>', text).group(), 'saved plan on screen')
     run(at.button(key='open_Plan A').click())
     ok(at.slider(key=pre + 'flat').value == 40 and at.number_input(key=pre + 'resp40').value == 80, 'saved plan reopens as saved')
-    ok(cards()['Your plan'] == lakh(want), 'reopened plan gives the same figure')
+    ok(cards()['Selected plan'] == lakh(want), 'reopened plan gives the same figure')
 
     # Other controls, presets and pages
     run(at.slider(key=pre + 'hours').set_value(3))
     run(at.slider(key=pre + 'Expectedckeep').set_value(0))
     ok('This plan has no orders' in page(), 'zero-order message')
     run(at.radio(key='sim_period').set_value('Last 8 weeks (recorded)'))
-    ok(cards()['Today'] == lakh(select(data).iloc[0].cm), 'recorded period baseline')
+    ok(cards()['Current operation'] == lakh(select(data).iloc[0].cm), 'recorded period baseline')
     run(at.radio(key='sim_period').set_value('Next 4 weeks (forecast)'))
     for name in PRESETS:
         run(at.selectbox(key='sim_preset').set_value(name))

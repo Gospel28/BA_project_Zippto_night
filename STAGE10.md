@@ -81,4 +81,6 @@ Wording and layout only. No calculation changed.
 - One name per idea: “Recorded” (was Actual or Observed), “Average order value” (was Average basket), “case” (was outlook). The lift is shown as +14.9% on every page.
 - Menu rows are at least 44 px high on phones and the current page is highlighted.
 
-Changed test expectations: the order of the Overview sections in `verify_priority4.py`, and the new wording in `verify_communication.py` and `verify_operations.py`. `verify_communication.py` lists each figure that is now written another way and requires the new form on screen.
+- Headings, labels and page summaries use executive terms instead of questions, for example “Financial result” (was “What happened?”) and “Primary cost driver” (was “Why are nights losing money?”). The plan called “Today” or “Unchanged” is now “Current operation”, also in the `plan` column of the comparison download.
+
+Changed test expectations: the order of the Overview sections in `verify_priority4.py`, and the new wording in `verify_communication.py` and `verify_operations.py`. `verify_communication.py` lists each figure that is now written another way and requires the new form on screen. Later wording changes also updated labels in `verify_financials.py`. `verify_communication.py` now allows a function named `set_up` in `assistant.py` and checks separately that this file never reads the downloads.

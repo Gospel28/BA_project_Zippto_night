@@ -20,24 +20,24 @@ def fill(text, band='Night'):
 PAGES = {
     'Executive Overview': dict(sub='Night delivery did not cover its costs.'),
     'Demand and Customer Intelligence': dict(sub='{Orders}, average order value and repeat customers by city and week.'),
-    'Operational Performance': dict(sub='How long orders take against the promised time, how often they are late, and by how much.'),
-    'Financial Intelligence': dict(sub='What {an_order} earns, what it costs, and the contribution left.'),
-    'Experiment Analysis': dict(sub='Free vs paid delivery at night, tested on 42,000 customers split at random.'),
+    'Operational Performance': dict(sub='Delivery times against the promised time, with the frequency and length of delays.'),
+    'Financial Intelligence': dict(sub='Revenue, costs and contribution of {an_order}.'),
+    'Experiment Analysis': dict(sub='Free against paid delivery at night, tested on 42,000 randomly assigned customers.'),
     'Demand Forecasting': dict(sub='Night orders forecast for 23 Nov – 20 Dec 2026, from orders recorded up to 22 Nov.'),
-    'Interactive Decision Simulator': dict(sub='Test fees, store numbers and costs before committing.'),
-    'Ask the Data': dict(sub='Ask in plain English. Every answer shows its evidence, its limits and where it comes from.'),
+    'Interactive Decision Simulator': dict(sub='Evaluate fees, store numbers and costs before implementation.'),
+    'Ask the Data': dict(sub='Enter a business question in plain English. Every answer states its evidence, limits and source.'),
 }
 
 # "Next step" card at the end of each page: (page to open, why)
 NEXT = {
-    'Executive Overview': ('Financial Intelligence', 'See what each night order earns and costs'),
-    'Demand and Customer Intelligence': ('Operational Performance', 'Check whether {orders} arrive on time'),
-    'Operational Performance': ('Financial Intelligence', 'See what {orders} earn and cost'),
-    'Financial Intelligence': ('Experiment Analysis', 'See whether free delivery at night paid for itself'),
-    'Experiment Analysis': ('Demand Forecasting', 'See what night demand was forecast'),
-    'Demand Forecasting': ('Interactive Decision Simulator', 'Test the recommended plan against this demand'),
-    'Interactive Decision Simulator': ('Executive Overview', 'Back to the recommendation'),
-    'Ask the Data': ('Executive Overview', 'Back to the recommendation'),
+    'Executive Overview': ('Financial Intelligence', 'Review revenue and cost per night order'),
+    'Demand and Customer Intelligence': ('Operational Performance', 'Review on-time performance of {orders}'),
+    'Operational Performance': ('Financial Intelligence', 'Review revenue and cost of {orders}'),
+    'Financial Intelligence': ('Experiment Analysis', 'Review the free-delivery test at night'),
+    'Experiment Analysis': ('Demand Forecasting', 'Review the night demand forecast'),
+    'Demand Forecasting': ('Interactive Decision Simulator', 'Evaluate the recommended plan at this demand'),
+    'Interactive Decision Simulator': ('Executive Overview', 'Return to the management recommendation'),
+    'Ask the Data': ('Executive Overview', 'Return to the management recommendation'),
 }
 
 # KPI tooltips, keyed by the card title shown on screen
@@ -54,24 +54,21 @@ TIPS = {
     'Delivered within promise': 'Orders that arrived on or before the promised time.',
     'Late orders': 'Orders that arrived after the promised time.',
     'Typical delivery time': 'Half of orders arrive within this time (the median).',
-    'Delay when late': 'Average minutes past the promised time, counting late orders only.',
-    'With these risks': 'Your plan’s contribution after the further losses and costs you entered.',
+    'Contribution with these risks': 'The plan’s contribution after the further losses and costs you entered.',
     'Break-even order loss': 'Further share of orders the plan can lose before it reaches zero, at the further cost you set. Rounded down.',
-    'Max extra per order': 'Further cost per order the plan can carry before it reaches zero, at the further loss you set. Rounded down.',
-    'Max extra spend': 'The same limit as one amount for the whole period, for example for extra riders or support. Rounded down.',
-    'Stressed result': 'The plan’s contribution over 4 weeks with every value set on the left.',
-    'Unchanged': 'Contribution with today’s 16 stores and fees, at the same number of orders in the market.',
+    'Maximum extra cost per order': 'Further cost per order the plan can carry before it reaches zero, at the further loss you set. Rounded down.',
+    'Maximum extra cost, total': 'The same limit as one amount for the whole period, for example for extra riders or support. Rounded down.',
+    'Contribution under stress': 'The plan’s contribution over 4 weeks with every value set on the left.',
     'Vs break-even': 'How far the plan’s orders are above (+) or below (−) the number needed to cover its costs.',
     'Set-ups screened': 'Every mix of 1 to 4 stores in each city, with each of 4 fee policies.',
     'Positive contribution': 'Set-ups with a contribution above zero in the Expected case.',
     'Within usual peak': 'Set-ups where the average busiest hour stays within the busiest 5% of past store-hours in every city.',
     'Pass both checks': 'Set-ups that meet both conditions.',
-    'Earned before store costs': 'Commission + delivery fees − rider pay − packaging.',
     'Night store costs': 'Fixed cost of keeping night stores open, including nights with no orders.',
     'Contribution after store costs': 'What is left after rider pay, packaging and night store costs. Company overheads '
                                             'and daytime store costs are not included.',
     'Customers in the test': 'Customers split at random between paid delivery and free delivery.',
-    'Extra orders per customer': 'How many more orders free-delivery customers placed than paid-delivery customers.',
+    'Order uplift per customer': 'How many more orders free-delivery customers placed than paid-delivery customers.',
     'Contribution change per customer': 'Free-delivery contribution per customer minus paid-delivery contribution per customer, '
                                         'over 56 nights, before store costs.',
     'Low demand': 'Low-demand planning case for the 28 nights from 23 Nov to 20 Dec 2026.',
@@ -80,9 +77,9 @@ TIPS = {
     'Orders in scenario': 'Orders after your demand, hours and store settings.',
     'Break-even orders': 'Orders needed to cover all night store costs.',
     'Orders needed per store-hour': 'Break-even orders ÷ nights ÷ open stores ÷ open hours.',
-    'Today': 'Contribution if nothing changes: 16 stores, current fees, same demand and nights.',
-    'Your plan': 'Simulated contribution with your settings, after rider pay, packaging and night store costs. Company overheads are not included.',
-    'Change': 'Your plan minus today, both in the same case. Positive = better.',
+    'Current operation': 'Contribution with the current 16 stores and fees, at the same demand and nights.',
+    'Selected plan': 'Simulated contribution with your settings, after rider pay, packaging and night store costs. Company overheads are not included.',
+    'Change vs current': 'Selected plan minus the current operation, both in the same case. Positive = better.',
     # Ask the Data metric labels
     'Delivered orders': 'Orders delivered in the selection.',
     'Gross GMV': 'Total value of goods bought, before discounts.',
@@ -92,7 +89,7 @@ TIPS = {
     'Orders per store per night': 'Night orders ÷ store-nights. Every city has 4 night stores.',
     'Contribution per active customer': 'Contribution ÷ customers who ordered at least once in the selection.',
     'Average delivery time': 'Average minutes from order to delivery.',
-    'Delay when late': 'Average minutes past the promised time, for late orders only.',
+    'Late-order delay': 'Average minutes past the promised time, for late orders only.',
     'Typical delivery time': 'Half of the orders arrive within this time.',
     'Nine in ten orders arrive within': 'Minutes within which 90% of orders arrive.',
     'Contribution per order': 'Average left per order after rider pay, packaging and night store costs. Company overheads '
@@ -114,7 +111,7 @@ FILTER_HELP = {
 
 # Simulator: starting plans (keys are the model's preset names; city order Bengaluru, Gurugram, Hyderabad, Mumbai)
 PLAN_NAME = {
-    'Observed policy': 'Today · 16 stores, current fees',
+    'Observed policy': 'Current operation · 16 stores, current fees',
     'Universal free delivery': 'Free delivery for all · 16 stores',
     'Universal paid delivery': '₹25 fee for all · 16 stores',
     '3333 stores with ₹35 fee': 'Recommended · 3 stores per city, ₹35 fee',
@@ -129,10 +126,10 @@ PRESET_HELP = {
 }
 
 SIM_STEPS = [
-    ('Pick a plan', 'Start from today or the recommendation'),
-    ('Pick a case', 'Expected = the main planning case'),
-    ('Move stores or fee', 'They change the result most'),
-    ('Read the verdict', 'The result updates as you change settings'),
+    ('Select a plan', 'Current operation or recommended'),
+    ('Select a planning case', 'Expected is the main case'),
+    ('Adjust stores or fee', 'The settings with the largest effect'),
+    ('Review the result', 'It updates with every change'),
 ]
 
 # Simulator guide: (setting, what it means, what it trades off)
@@ -146,7 +143,7 @@ SIM_GUIDE = [
      'If too few stay, the saving from closing the store is lost.'),
     ('Closed-store cost saved (avoidability)', 'Share of a closed store’s cost that Zippto really stops paying.',
      'Rent or contracts may continue, so confirm it with finance.'),
-    ('Service risk', 'Orders lost and costs added if delivery gets worse. Set it under “Look closer”.',
+    ('Service risk', 'Orders lost and costs added if delivery gets worse. Set it under “Detailed analysis”.',
      'Slower delivery can cancel out what the plan gains.'),
     ('Break-even', 'Orders at which contribution is exactly zero.', 'The closer the plan is to it, the less can go wrong.'),
     ('Store workload', 'Orders per open store per hour, against the busiest 5% of past hours.',
@@ -161,8 +158,8 @@ STRESS_NAME = {'Conservative': 'Cautious', 'Planning': 'Expected', 'Demand stres
 STAGE8_RANK = {
     '3333': 'Recommended',
     '3223': 'Alternative · busier stores',
-    '2223': 'Needs more checks',
-    '2222': 'Not advised · beyond past peaks',
+    '2223': 'Further validation required',
+    '2222': 'Not recommended · beyond past peaks',
 }
 
 DEMAND_WORD = {15012: 'High demand', 14110: 'Expected demand', 13208: 'Low demand'}
@@ -184,8 +181,8 @@ def stress_terms(r):
 
 
 INPUT_HELP = {
-    'view': 'Key drivers = what moves the result. Store workload = how busy stores get. Service risk = room for lost orders and '
-            'extra cost. Plan screening = every set-up checked against two rules. Compare plans and risks = '
+    'view': 'Key drivers = sensitivity of the result to each setting. Store workload = how busy stores get. Service risk = room for lost orders and '
+            'extra cost. Plan screening = every set-up checked against two rules. Plan and risk comparison = '
             'downside cases, your own limits and a combined stress test.',
     'stores': 'Night stores open in this city. Today: 4.',
     'observed': 'Use the fees customers actually paid.',

@@ -12,12 +12,12 @@ from .ui import lakh, money
 
 NIGHTS = 56
 VIEW = {
-    'Demand and Customer Intelligence': 'what happened',
-    'Operational Performance': 'what happened',
-    'Financial Intelligence': 'why it happened',
-    'Experiment Analysis': 'what free delivery changed',
-    'Demand Forecasting': 'what demand was forecast',
-    'Interactive Decision Simulator': 'what management could consider',
+    'Demand and Customer Intelligence': 'demand and customers',
+    'Operational Performance': 'delivery performance',
+    'Financial Intelligence': 'cost drivers',
+    'Experiment Analysis': 'experiment results',
+    'Demand Forecasting': 'demand forecast',
+    'Interactive Decision Simulator': 'management options',
     'Ask the Data': 'questions and answers',
 }
 
@@ -74,7 +74,7 @@ def _demand(r):
            'All': 'Day orders dominate this view. Set Hours to Night to judge the night service on its own.'}[r.band]
     slots = '' if r.band == 'Night' else (f', or {per_recorded_hour(r):,.0f} across the {recorded_hours(r.band)} {"daytime " if r.band == "Day" else ""}'
                                           'hour-of-day slots with recorded demand')
-    return ('Where and when do customers order, and do they come back?',
+    return ('Distribution of demand and repeat purchases',
             f'{r.orders:,.0f} {word}orders: about {per_clock_hour(r):,.0f} per {"daytime " if r.band == "Day" else ""}clock hour{slots}. '
             f'{r.repeat_rate:.0%} of customers ordered at least twice.', say)
 
@@ -84,34 +84,34 @@ def _operations(r):
     promise = {'Night': '15 minutes', 'Day': '10 minutes', 'All': '10 minutes by day, 15 at night'}[r.band]
     say = ('Daytime figures are context only: the promise and the stores differ from the night service.' if r.band == 'Day' else
            'Use the night on-time share as the pilot’s reference. It does not show that fewer, busier stores could keep it.')
-    return ('Do orders arrive when promised?',
+    return ('Delivery performance against the promised time',
             f'{r.service:.1%} arrive on time (promise: {promise}). Late orders are {s.late_minutes / s.late:.1f} minutes late on average.', say)
 
 
 def _finance(r):
     before, store = (r.cm + r.fixed) / r.orders, r.fixed / r.orders
     if r.band == 'Day':
-        return ('What does a day order leave after its direct costs?',
+        return ('Contribution of a day order after direct costs',
                 f'{money(before)} per order after rider pay and packaging. Daytime store costs are not in this data.',
                 'Do not read this as the full daytime result, or as a like-for-like comparison with night.')
     if r.band == 'All':
-        return ('What do orders leave when day and night are combined?',
+        return ('Contribution per order, day and night combined',
                 f'{money(r.unit)} per order after night store costs. Daytime store costs are not in this data.',
                 'The larger daytime volume hides the night result. Set Hours to Night to see it.')
     if r.cm < 0:
         say = 'Closing the gap needs more earned per order, more orders per store or fewer store costs. These work together, so test them as one plan.'
     else:
         say = 'This selection covers its night store costs. One city, week or group does not show that the whole network would.'
-    return ('Why does night delivery make or lose money?',
+    return ('Drivers of the night delivery result',
             f'An average order earns {money(before)} before store costs, against {money(store)} of night store cost.', say)
 
 
 def _experiment(df):
     e = pd.read_csv(OUT.with_name('effects.csv')).set_index('metric')
     w = weekly_effects(df)
-    return ('Did free delivery pay for itself?',
+    return ('Effect of free delivery on contribution',
             f'{e.loc["n", "free"] / e.loc["n", "control"] - 1:+.1%} orders per customer, but {money(e.loc["margin", "difference"])} contribution per '
-            f'customer. The order gain went from {w.lift.iloc[0]:+.0%} in week 1 to about zero in week 8.',
+            f'customer. The order uplift went from {w.lift.iloc[0]:+.0%} in week 1 to about zero in week 8.',
             'Judge offers on contribution, not orders. The test covers free against ₹25; it does not show how customers would react to ₹35.')
 
 
@@ -119,7 +119,7 @@ def _forecast():
     from .views.forecast import RANGE, _break_even
     be = _break_even()
     need = f' Break-even needs {be:,.0f}.' if be else ''
-    return ('Could demand alone cover the night store costs?',
+    return ('Forecast demand against night store costs',
             f'{RANGE["Central"]:,} orders were forecast for 28 nights, with a planning range of {RANGE["Lower"]:,} to {RANGE["Upper"]:,}.{need}',
             'Not within this range. Fees, store numbers or costs would also have to change.')
 
@@ -132,11 +132,11 @@ def page_summary(page, df, row=None):
             'Financial Intelligence': lambda: _finance(row), 'Experiment Analysis': lambda: _experiment(df),
             'Demand Forecasting': _forecast,
             'Interactive Decision Simulator': lambda: (
-                'Which set-up is worth a controlled pilot?',
+                'Store set-up for a controlled pilot',
                 'Every result here is hypothetical. It combines forecast demand with assumptions about fees, closures, costs and service.',
-                'A positive projection shows that the sums work. Stores, riders and customers still have to be tested.'),
+                'A positive projection confirms the calculation only. Stores, riders and customers still have to be tested.'),
             'Ask the Data': lambda: (
-                'What does the evidence say about one specific question?',
+                'Evidence for a specific business question',
                 'Each answer is labelled as recorded, experimental estimate, forecast, simulated or user assumption.',
                 'Treat recorded answers as facts about that period, and simulated answers as something to test in a pilot.')}[page]()
     return (VIEW[page], *text)
@@ -151,7 +151,7 @@ SOURCES = {
         'Recorded results: `nightowl/summary.parquet`, checked against Stage 3 unit economics (' + _RUN['economics'] + ').',
         'Recommendation, stress tests and store costs: Stage 8 scenario simulation (' + _RUN['scenarios'] + '), configuration 3333 at ₹35. '
         'Digits are stores in Bengaluru, Gurugram, Hyderabad and Mumbai.',
-        'Forecast demand: Stage 7 (' + _RUN['forecasting'] + '). Free-delivery test: Stage 5 (' + _RUN['experiment'] + ').',
+        'Forecast demand: Stage 7 (' + _RUN['forecasting'] + '). Free Delivery Experiment Results: Stage 5 (' + _RUN['experiment'] + ').',
         'Usual peak = 95th percentile (P95) of recorded orders per store-hour in each city.', _CONTRIBUTION],
     'Demand and Customer Intelligence': [
         'Recorded orders: `nightowl/summary.parquet`, 28 Sep – 22 Nov 2026, checked against Stage 4 (' + _RUN['business_questions'] + ').',

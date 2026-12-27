@@ -71,7 +71,7 @@ def _go(page):
 def summary(label,question,evidence,implication):
     """Closing summary of a page: business question, evidence and what it implies."""
     body=''.join(f'<div><b>{k}</b>{html.escape(v)}</div>' for k,v in
-                 (('Business question',question),('Evidence',evidence),('Implication',implication)))
+                 (('Topic',question),('Evidence',evidence),('Implication',implication)))
     st.html(f'<div class="no-sum"><small>Page summary · {html.escape(label)}</small><div class="row">{body}</div></div>')
 
 def sources(items):
@@ -88,7 +88,7 @@ def next_step(page,band='Night'):
         st.html(f'<div class="no-next"><small>Next step</small><b>{html.escape(fill(why,band))}</b></div>')
         st.button(f'Open {target}  →',key='next_step',on_click=_go(target))
 
-def note(text,label='What this shows'):
+def note(text,label='Interpretation'):
     """Short interpretation under a chart. text may contain <b> tags; pass trusted strings only."""
     st.html(f'<div class="no-note"><b class="lbl">{label}:</b>{text}</div>')
 
@@ -138,7 +138,7 @@ def scope(r):
 def steps(items):
     """One-line how-to strip: (title, short hint)."""
     body=''.join(f'<span><em>{i}</em><b>{html.escape(t)}</b>{html.escape(h)}</span>' for i,(t,h) in enumerate(items,1))
-    st.html(f'<div class="no-steps"><b>How to use</b>{body}</div>')
+    st.html(f'<div class="no-steps"><b>Instructions</b>{body}</div>')
 
 def table(head,rows,total=None,cls=''):
     """Small read-only HTML table. rows: lists of already-formatted strings. cls: extra style, e.g. 'plans' (rows become cards on phones)."""

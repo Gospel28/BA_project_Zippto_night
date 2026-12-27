@@ -60,7 +60,7 @@ METRICS = {
     'store_night': ('Orders per store per night', 'ratio', True),
     'cm_customer': ('Contribution per active customer', 'money2', True),
     'time': ('Average delivery time', 'min', False),
-    'late_by': ('Delay when late', 'min', False),
+    'late_by': ('Late-order delay', 'min', False),
     'p50': ('Typical delivery time', 'min', False),
     'p90': ('Nine in ten orders arrive within', 'min', False),
 }

@@ -37,11 +37,11 @@ def render(df):
         keep0,avoid0=round(100*a.retention),round(100*a.avoidable)
         st.caption(describe_outlook(outlook))
         counts,fee=PRESETS[preset]
-        section('3 · Main levers · start here')
-        st.caption('Night stores per city (today 4 each)')
+        section('3 · Primary settings')
+        st.caption('Night stores per city (currently 4 each)')
         grid=st.columns(2)
         sites=[grid[i%2].slider(c,1,4,key=preset+c,help=INPUT_HELP['stores'],**_v(preset+c,int(k))) for i,(c,k) in enumerate(zip(CITIES,counts))]
-        if st.checkbox('Keep today’s fees',key=preset+'fee',help=INPUT_HELP['observed'],**_v(preset+'fee',fee is None)):
+        if st.checkbox('Retain current fees',key=preset+'fee',help=INPUT_HELP['observed'],**_v(preset+'fee',fee is None)):
             fee=None
         else:
             fee=st.slider('Delivery fee per order (₹)',0,60,step=5,key=preset+'flat',help=INPUT_HELP['fee'],**_v(preset+'flat',fee or 0))
@@ -54,17 +54,17 @@ def render(df):
             callout(f'No study data shows how customers react to ₹{fee}. Any result rests on the share you enter above.',
                     'warn','Not validated')
         st.caption(f'**Basis: {fee_basis(fee)}.** {describe_fee(fee,outlook,response)}')
-        rider=st.slider('Rider pay per order, change from today (₹)',-30,50,key=preset+'rider',help=INPUT_HELP['rider'],**_v(preset+'rider',0))
-        with st.expander('More settings · leave as they are unless you have evidence'):
+        rider=st.slider('Change in rider pay per order (₹)',-30,50,key=preset+'rider',help=INPUT_HELP['rider'],**_v(preset+'rider',0))
+        with st.expander('Advanced settings · change only with supporting evidence'):
             period=st.radio('Demand period',PERIODS,key='sim_period',**_at('sim_period',PERIODS),format_func=PERIOD_LABEL.get,help=INPUT_HELP['period'])
             closing=any(x<4 for x in sites)          # as in Stage 8, closure losses apply only in cities where a store closes
             kkey,akey=preset+outlook+('c' if closing else 'o')+'keep',preset+outlook+'avoid'
             keep=st.slider('Orders kept after store closures (%)',0,100,key=kkey,help=INPUT_HELP['keep'],**_v(kkey,keep0 if closing else 100))/100
-            avoid=st.slider('Closed-store cost actually saved (%)',0,100,key=akey,help=INPUT_HELP['avoid'],**_v(akey,avoid0))/100
+            avoid=st.slider('Closed-store cost saved (%)',0,100,key=akey,help=INPUT_HELP['avoid'],**_v(akey,avoid0))/100
             basket=st.slider('Average order value change (%)',-40,50,key=preset+'basket',help=INPUT_HELP['basket'],**_v(preset+'basket',0))/100+1
             discount=st.slider('Extra discount per order (₹)',0,150,key=preset+'disc',help=INPUT_HELP['discount'],**_v(preset+'disc',0))
             hours=st.slider('Hours open from midnight',1,4,key=preset+'hours',help=INPUT_HELP['hours'],**_v(preset+'hours',4))
-        with st.expander('What each plan means'):
+        with st.expander('Plan definitions'):
             st.markdown('\n'.join(f'- **{PLAN_NAME[k]}** — {v}' for k,v in PRESET_HELP.items()))
     forecast=period==PERIODS[0]
     days=28 if forecast else 56
@@ -92,24 +92,24 @@ def render(df):
     since=expected_baseline(base) if forecast else None
     with res, st.container(key='sim_result'):
         section(f'4 · Result · simulated · {sum(sites)} stores ({describe_stores(sites)}) · {outlook} case · {span}')
-        cards([('Today',lakh(b)),('Your plan',lakh(s)),('Change',signed(i) if abs(i)>=0.5 else '₹0')])
+        cards([('Current operation',lakh(b)),('Selected plan',lakh(s)),('Change vs current',signed(i) if abs(i)>=0.5 else '₹0')])
         if forecast and outlook!='Expected':
-            st.html(f'<div class="no-be"><b>Change vs today at Expected demand: {signed(s-since.sum())}.</b> This compares '
-                    f'your {outlook} result with today at Expected demand ({lakh(since.sum())}), so it also includes the change in '
-                    'demand. The Change card above uses the same case for both.</div>')
+            st.html(f'<div class="no-be"><b>Change vs current operation at Expected demand: {signed(s-since.sum())}.</b> This compares '
+                    f'your {outlook} result with the current operation at Expected demand ({lakh(since.sum())}), so it also includes the change in '
+                    'demand. The “Change vs current” card above uses the same case for both.</div>')
         # Plain-English verdict, built only from the figures above
         if abs(i)<0.5:
-            tone,head,msg='info','Same as today',f'{lakh(s)} over {span}. Change the stores or the fee to compare.'
+            tone,head,msg='info','No change from the current operation',f'{lakh(s)} over {span}. Change the stores or the fee to compare.'
         elif s>=0 and i>0 and is_custom(fee):
-            tone,head,msg='warn','Positive only if your assumption holds',f'{lakh(b)} today → {signed(s)} with your plan, over {span} (simulated).'
+            tone,head,msg='warn','Positive only under your stated assumption',f'{lakh(b)} today → {signed(s)} with your plan, over {span} (simulated).'
         elif s>=0 and i>0:
             tone,head,msg='good','Positive contribution under these assumptions',f'{lakh(b)} today → {signed(s)} with your plan, over {span} (simulated).'
         elif i>0:
-            tone,head,msg='warn','Better than today, but still negative',f'Loss cut by {lakh(i)}; still {lakh(s)} over {span}.'
+            tone,head,msg='warn','Improved, but contribution remains negative',f'Loss cut by {lakh(i)}; still {lakh(s)} over {span}.'
         else:
-            tone,head,msg='bad','Worse than today',f'Contribution falls by {lakh(-i)} to {lakh(s)} over {span}.'
+            tone,head,msg='bad','Below the current operation',f'Contribution falls by {lakh(-i)} to {lakh(s)} over {span}.'
         if s>=0 and abs(i)>=0.5:
-            msg+=' It shows that the sums work, not that stores, riders and customers would cope: that needs a pilot.'
+            msg+=' It confirms the calculation, not that stores, riders and customers would cope: that needs a pilot.'
         flagged,beyond=x['above_peak'],x['beyond_highest']
         if flagged:
             msg+=(f' Watch: in the busiest hour, stores in {", ".join(flagged)} would go above their usual peak'
@@ -127,7 +127,7 @@ def render(df):
             _fee_needs(base,plan,outlook,forecast,n,keep,avoid)
         _save_box(plan)
     st.divider()
-    view=st.radio('Look closer',VIEWS,horizontal=True,key='sim_view',**_at('sim_view',VIEWS),help=INPUT_HELP['view'])
+    view=st.radio('Detailed analysis',VIEWS,horizontal=True,key='sim_view',**_at('sim_view',VIEWS),help=INPUT_HELP['view'])
     if view==VIEWS[1]:
         workload_panel(t,hours,outlook)
         return
@@ -142,33 +142,33 @@ def render(df):
         return
     l,r=st.columns(2,gap='large')
     with l:
-        st.subheader('Which setting matters most')
+        st.subheader('Sensitivity by setting')
         _levers(run,plan,n,keep,avoid,s,span)
     with r:
         worst=t.loc[t.scenario.idxmin()]
-        st.subheader(f'By city: {worst.city} is weakest' if len(t) else 'By city')
-        fig=go.Figure([go.Bar(name='Today',x=t.city,y=t.baseline,marker=dict(color='#9AA8B8',cornerradius=3),
-                              customdata=[money(v,0) for v in t.baseline],hovertemplate='<b>%{x}</b> · today<br>%{customdata}<extra></extra>'),
-                       go.Bar(name='Your plan',x=t.city,y=t.scenario,marker=dict(color=T.VIOLET,cornerradius=3),
-                              customdata=[money(v,0) for v in t.scenario],hovertemplate='<b>%{x}</b> · your plan<br>%{customdata}<extra></extra>')])
+        st.subheader(f'Contribution by city: {worst.city} is lowest' if len(t) else 'Contribution by city')
+        fig=go.Figure([go.Bar(name='Current operation',x=t.city,y=t.baseline,marker=dict(color='#9AA8B8',cornerradius=3),
+                              customdata=[money(v,0) for v in t.baseline],hovertemplate='<b>%{x}</b> · current operation<br>%{customdata}<extra></extra>'),
+                       go.Bar(name='Selected plan',x=t.city,y=t.scenario,marker=dict(color=T.VIOLET,cornerradius=3),
+                              customdata=[money(v,0) for v in t.scenario],hovertemplate='<b>%{x}</b> · selected plan<br>%{customdata}<extra></extra>')])
         fig.update_layout(barmode='group')
         fig.update_yaxes(title_text=f'Contribution over {span} (₹)',tickformat=',~r')
         fig.update_xaxes(type='category')
         show(fig,height=320,legend=True)
-        note('Grey = today. Violet = your plan. Below zero = loss.','How to read it')
+        note('Grey = current operation. Violet = selected plan. Below zero = loss.','Interpretation')
     st.caption('Simulated, not a prediction. Simplifications: shorter hours keep the share of orders recorded in those hours; '
                'open stores keep their full nightly cost; discounts and order-value changes do not change the number of orders; '
                'break-even assumes the same mix of cities.')
     with st.expander('City detail and demand stress test'):
         detail=t.drop(columns=['highest_recorded','beyond_peak'])
         if forecast and outlook!='Expected':
-            detail.insert(detail.columns.get_loc('improvement')+1,'Change vs today at Expected demand (₹)',t.scenario-t.city.map(since))
-        st.dataframe(detail.round(2).rename(columns={'city':'City','stores':'Stores','orders':'Orders','baseline':'Today (₹)',
-                     'scenario':'Your plan (₹)','improvement':'Change (₹)','fixed':'Store costs (₹)','variable':'Earned before store costs (₹)',
+            detail.insert(detail.columns.get_loc('improvement')+1,'Change vs current operation at Expected demand (₹)',t.scenario-t.city.map(since))
+        st.dataframe(detail.round(2).rename(columns={'city':'City','stores':'Stores','orders':'Orders','baseline':'Current operation (₹)',
+                     'scenario':'Selected plan (₹)','improvement':'Change (₹)','fixed':'Store costs (₹)','variable':'Contribution before store costs (₹)',
                      'orders_per_store_hour':'Orders per store-hour','busiest_hour':'Orders in the busiest hour, per store','p95_per_hour':'Usual peak (busiest 5% of past store-hours)',
                      'exceeds_p95':'Above usual peak'}),hide_index=True)
         st.caption('Same settings at 90%, 100% and 110% of demand.')
-        st.dataframe(pd.DataFrame(stress).rename(columns={'baseline':'Today (₹)','scenario':'Your plan (₹)','improvement':'Change (₹)'}),hide_index=True)
+        st.dataframe(pd.DataFrame(stress).rename(columns={'baseline':'Current operation (₹)','scenario':'Selected plan (₹)','improvement':'Change (₹)'}),hide_index=True)
     applied=factors(plan,outlook,keep,avoid)
     download(t.assign(improvement_compared_with='Today, same outlook',
                       improvement_vs_expected_baseline=t.scenario-t.city.map(since) if forecast else None,outlook=outlook,period=PERIOD_LABEL[period],days=days,demand=n,fee='Observed' if fee is None else fee,fee_basis=fee_basis(fee),
@@ -180,15 +180,15 @@ def render(df):
 
 def _guide():
     """First-time guide: how the result is built, what each setting means and what the result cannot show."""
-    with st.expander('New here? How the simulator works'):
+    with st.expander('Simulator guide'):
         st.markdown('**Orders** = demand × effect of the fee × orders kept after closures and slower delivery.  \n'
                     '**Contribution** = orders × (commission + delivery fee − rider pay − packaging − extra costs) − night store costs.')
-        table(['Setting','What it means','<span class="l">What it trades off</span>'],
+        table(['Setting','Definition','<span class="l">Trade-off</span>'],
               [[f'<b>{a}</b>',b,f'<span class="l">{c}</span>'] for a,b,c in SIM_GUIDE])
-        table(['Planning case','What it assumes'],[[f'<b>{k}</b>',describe_outlook(k)] for k in CASES])
+        table(['Planning case','Assumptions'],[[f'<b>{k}</b>',describe_outlook(k)] for k in CASES])
         note('A positive result shows that income would cover costs under these assumptions. It does not show that the open stores have the '
-             'space, pickers and riders for the extra orders, or that customers would accept the fee. Check workload under “Look closer”, '
-             'then run a pilot.','Positive is not the same as workable')
+             'space, pickers and riders for the extra orders, or that customers would accept the fee. Check workload under “Detailed analysis”, '
+             'then run a pilot.','A positive result does not confirm feasibility')
 
 
 def _outlooks(base,plan,current):
@@ -198,7 +198,7 @@ def _outlooks(base,plan,current):
         x=calculate(base,plan,name).scenario.sum()
         body+=(f'<div class="{"on" if name==current else ""}"><small>{name} · demand {assumptions(name).demand:,.0f}</small>'
                f'<b class="{"pos" if x>=0 else "neg"}">{signed(x)}</b></div>')
-    st.html(f'<div class="no-h">Your plan in each case · 28 nights at forecast demand</div><div class="no-strip">{body}</div>')
+    st.html(f'<div class="no-h">Selected plan by planning case · 28 nights at forecast demand</div><div class="no-strip">{body}</div>')
 
 
 def _versus(base,plan,outlook,n,forecast,s,flagged):
@@ -208,7 +208,7 @@ def _versus(base,plan,outlook,n,forecast,s,flagged):
     x=calculate(base,RECOMMENDED_PLAN,outlook,volume=n,forecast=forecast).scenario.sum()
     gap=s-x
     word='more' if gap>0 else 'less'
-    st.html(f'<div class="no-be"><b>Vs the recommended plan</b> (3 stores per city, ₹35), same case: '
+    st.html(f'<div class="no-be"><b>Compared with the recommended plan</b> (3 stores per city, ₹35), same case: '
             f'its projected contribution is <span style="white-space:nowrap">{signed(x)}</span>; yours is {lakh(abs(gap))} {word}.'
             +(' Your stores would also be busier: check the warning above.' if gap>0 and flagged else '')
             +'</div>')
@@ -230,7 +230,7 @@ def _fee_needs(base,plan,outlook,forecast,n,keep,avoid):
                 'met':lambda:'<b>Reached</b> even with no orders',
                 'no orders':lambda:'<b>Not possible</b>: this plan has no orders',
                 'loss per order':lambda:'<b>Not possible</b>: each order costs more than it earns, before store costs'}[status]()
-    st.html(f'<div class="no-be"><b>What a ₹{fee} fee would need</b> · {outlook} case'
+    st.html(f'<div class="no-be"><b>Requirements for a ₹{fee} fee</b> · {outlook} case'
             f'<br>To break even: {say(x["break_even"])}.'
             f'<br>To match the ₹35 reference plan, 3 stores per city ({signed(x["reference"])}): {say(x["match"])}.'
             '<br>Calculated from your settings. It shows what the fee needs, not what customers will do.</div>')
@@ -244,10 +244,10 @@ def _break_even(x):
         return
     top=max(o,be)*1.15
     gap=o/be-1
-    st.html(f'<div class="no-be"><b>Break-even:</b> {be:,} orders · your plan has {o:,.0f} ({gap:+.1%})'
+    st.html(f'<div class="no-be"><b>Break-even:</b> {be:,} orders · the selected plan has {o:,.0f} ({gap:+.1%})'
             f'<div class="track"><div class="fill" style="width:{100*o/top:.1f}%"></div>'
             f'<div class="mark" style="left:{100*be/top:.1f}%"></div></div>'
-            f'<div class="lg"><span>Violet = orders in your plan</span><span>Navy line = orders needed to break even</span></div></div>')
+            f'<div class="lg"><span>Violet = orders in the selected plan</span><span>Navy line = orders needed to break even</span></div></div>')
 
 
 def _levers(run,plan,n,keep,avoid,s,span):
@@ -292,13 +292,13 @@ def _levers(run,plan,n,keep,avoid,s,span):
                customdata=[signed(r[2]) for r in rows],hovertemplate='<b>%{y}</b><br>Better: %{customdata}<extra></extra>')])
     lim=max(1,max(max(-r[1],r[2]) for r in rows))*2.2
     fig.update_layout(barmode='overlay',bargap=0.35)
-    fig.update_xaxes(range=[-lim,lim],title_text=f'Change in your plan’s contribution over {span}',showticklabels=False,
+    fig.update_xaxes(range=[-lim,lim],title_text=f'Change in the plan’s contribution over {span}',showticklabels=False,
                      zeroline=True,zerolinecolor='#9AA8B8',showgrid=False)
     fig.update_yaxes(type='category',showgrid=False,tickfont=dict(color=T.INK))
     show(fig,height=max(260,48*len(rows)+80),legend=True)
     top=rows[-1]
-    note(f'Biggest effect: <b>{top[0].lower()}</b> ({signed(top[1])} to {signed(top[2])}). Each bar changes one '
-         'setting by the amount shown; everything else stays as you set it.'+assumed,'How to read it')
+    note(f'Largest effect: <b>{top[0].lower()}</b> ({signed(top[1])} to {signed(top[2])}). Each bar changes one '
+         'setting by the amount shown; everything else stays as you set it.'+assumed,'Interpretation')
 
 
 # ---------- Plan shortlist (shared with the Executive Overview) ----------
@@ -306,7 +306,7 @@ def _levers(run,plan,n,keep,avoid,s,span):
 def describe(p):
     """Plain-English set-up, e.g. '12 stores (3 per city) · ₹35 fee · rider pay +₹5'."""
     t=[f'{sum(p["sites"])} stores ({describe_stores(p["sites"])})',
-       'today’s fees (observed)' if p['fee'] is None else f'₹{p["fee"]} fee'
+       'today’s fees (recorded)' if p['fee'] is None else f'₹{p["fee"]} fee'
        +('' if is_custom(p['fee']) else ' (planning assumption)' if p['fee']==35 else ' (tested on customers)')]
     if p.get('response') is not None:
         t.append(f'{p["response"]:.0%} of orders kept at this fee (your assumption, not validated)')
@@ -329,7 +329,7 @@ def _add(p):
         if needs_input(p):
             st.toast(f'Enter how many orders stay at ₹{p["fee"]} first.')
             return
-        for q in plans+[dict(RECOMMENDED_PLAN,name='the recommended plan'),dict(TODAY_PLAN,name='Today')]:
+        for q in plans+[dict(RECOMMENDED_PLAN,name='the recommended plan'),dict(TODAY_PLAN,name='the current operation')]:
             if same(p,q):
                 st.toast(f'Already in the comparison as {q["name"]}.')
                 return
@@ -386,10 +386,10 @@ def _save_box(p):
             r.caption(f'Save up to {MAX_PLANS} plans, then compare them on the Executive Overview.')
 
 def shortlist_panel(df):
-    """Executive Overview: today, the recommended plan and saved plans, worked out the same way."""
+    """Executive Overview: the current operation, the recommended plan and saved plans, worked out the same way."""
     base=base_of(df)
     plans=_saved()
-    rows=[dict(TODAY_PLAN,name='Today',tag=''),dict(RECOMMENDED_PLAN,name='Recommended',tag='★ ')]+[dict(q,tag='') for q in plans]
+    rows=[dict(TODAY_PLAN,name='Current operation',tag=''),dict(RECOMMENDED_PLAN,name='Recommended',tag='★ ')]+[dict(q,tag='') for q in plans]
     res=[evaluate(base,q) for q in rows]
     since=expected_baseline(base).sum()
     # Only plans whose fee has a Stage 8 basis are ranked; a user's own fee assumption never wins a comparison
@@ -400,7 +400,7 @@ def shortlist_panel(df):
         v=x['scenario']
         c='pos' if v>=0 else 'neg'
         return (f'<span class="{c}">{"<b>" if win else ""}{signed(v)}{"</b>" if win else ""}</span>'
-                +('' if first else f'<br><small style="white-space:nowrap">{signed(x["improvement"])} vs today</small>'))
+                +('' if first else f'<br><small style="white-space:nowrap">{signed(x["improvement"])} vs current</small>'))
     now=res[0]['load']
     body=[]
     for i,(q,x) in enumerate(zip(rows,res)):
@@ -427,11 +427,11 @@ def shortlist_panel(df):
         st.caption('Build your own plan in the Simulator and press “Save to shortlist” to compare it here.')
     st.caption('Projected contribution over 28 nights at forecast demand (23 Nov – 20 Dec 2026), simulated for all four cities. '
                +' '.join(f'{k} = {describe_outlook(k)[0].lower()+describe_outlook(k)[1:]}.' for k in CASES)
-               +' Orders per store per hour = how busy each open store would be (Expected case), with the change from today.'
-               +' “Vs today” compares with today in the same case.')
-    with st.expander('Improvement measured from today at Expected demand'):
-        table(['Plan','Compared with','Cautious','Optimistic'],
-              [[f'<b>{q["name"]}</b>',f'Today at Expected demand ({lakh(since)})',signed(x['Cautious']['scenario']-since),
+               +' Orders per store per hour = how busy each open store would be (Expected case), with the change from the current operation.'
+               +' “Vs current” compares with the current operation in the same case.')
+    with st.expander('Improvement against the current operation at Expected demand'):
+        table(['Plan','Reference','Cautious','Optimistic'],
+              [[f'<b>{q["name"]}</b>',f'Current operation at Expected demand ({lakh(since)})',signed(x['Cautious']['scenario']-since),
                 signed(x['Optimistic']['scenario']-since)] for q,x in zip(rows[1:],res[1:])])
         st.caption('The original study (Stage 8) measures every case from this one baseline, so these figures also include the change in demand. '
                    'In the Expected case both measures are the same.')

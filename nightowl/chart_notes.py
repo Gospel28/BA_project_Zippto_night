@@ -35,12 +35,12 @@ def _n(title, x, y, finding, meaning, kind, period, caution=None, **k):
 NOTES = {
     # ---------- Financial Intelligence ----------
     (F, '01_night_financial_waterfall'): _n(
-        'What an average night order earns and costs', None, 'Rupees per order (₹)',
+        'Revenue and costs of an average night order', None, 'Rupees per order (₹)',
         'An average night order earns ₹48.71 before store costs, then carries ₹70.23 of night store cost.',
         'Store cost is the largest single item, so orders per store and the number of open stores deserve attention first.',
         RECORDED, WEEKS + ', night orders'),
     (F, '02_contribution_bridge'): _n(
-        'Why night orders contribute less than day orders', None, 'Rupees per order (₹)',
+        'Contribution difference between night and day orders', None, 'Rupees per order (₹)',
         'Contribution per order is ₹118.70 lower at night: ₹70.23 is store cost, ₹23.19 rider pay and ₹22.05 smaller baskets.',
         'Read the gap with care: daytime store costs are not in the data, so day and night are not fully like for like.',
         RECORDED, WEEKS + ', day and night orders'),
@@ -71,7 +71,7 @@ NOTES = {
         'The size of the problem differs by city, so follow any pilot city by city.',
         RECORDED, WEEKS + ', night orders'),
     (F, '08_refund_sensitivity'): _n(
-        'How refunds could change contribution', None, 'Contribution per order (₹)',
+        'Sensitivity of contribution to refunds', None, 'Contribution per order (₹)',
         'If Zippto bore every refund in full, night contribution would fall from −₹21.52 to −₹34.44 per order. Day would stay positive.',
         'This dashboard leaves refunds out, so confirm with finance who bears them.',
         'Recorded results with two assumed refund treatments', WEEKS),
@@ -83,27 +83,27 @@ NOTES = {
         'Later differences are therefore unlikely to come from who was placed in each group.',
         EXPERIMENT, 'before 28 Sep 2026', legend='Compared on'),
     (E, '02_treatment_effect_forest'): _n(
-        'What free delivery changed, with likely ranges', 'Free delivery compared with paid (%)', None,
+        'Effects of free delivery, with likely ranges', 'Free delivery compared with paid (%)', None,
         'Free delivery raised night orders per customer by 14.9%, but cut night contribution per customer by 31.0%.',
         'The extra orders did not replace the fees given up. Where a range crosses zero, as for average order value, no change is established.',
         EXPERIMENT, WEEKS + ', per customer, before store costs'),
     (E, '03_weekly_order_effect'): _n(
-        'Extra night orders from free delivery, week by week', 'Week of the test', 'Extra orders per customer',
+        'Night order uplift from free delivery, by week', 'Week of the test', 'Additional orders per customer',
         'The gain fell from 0.029 orders per customer in week 1 to about zero in week 8. The ranges for weeks 7 and 8 include zero.',
         'This fits a novelty effect, but the test cannot show the reason. Do not plan on a lasting gain.',
         EXPERIMENT, WEEKS + '. ' + HALFWAY),
     (E, '04_weekly_conversion_effect'): _n(
-        'Extra customers ordering at night, week by week', 'Week of the test', 'Difference in share ordering (percentage points)',
+        'Increase in customers ordering at night, by week', 'Week of the test', 'Difference in share ordering (percentage points)',
         'The share of customers ordering was 2.0 points higher in week 1 and no longer higher in week 8.',
         'By the end of the test, free delivery was not bringing in more night customers than paid delivery.',
         EXPERIMENT, WEEKS + '. ' + HALFWAY),
     (E, '05_weekly_contribution_effect'): _n(
-        'Contribution change from free delivery, week by week', 'Week of the test', 'Contribution change per customer (₹)',
+        'Contribution change from free delivery, by week', 'Week of the test', 'Contribution change per customer (₹)',
         'Contribution per customer was lower in every week: by ₹0.77 in week 1 and by ₹2.17 in week 8.',
-        'The cost grew while the order gain faded, which weakens the case for keeping free delivery on the same terms.',
+        'The cost grew while the order uplift declined, which weakens the case for keeping free delivery on the same terms.',
         EXPERIMENT, WEEKS + ', before store costs. ' + HALFWAY),
     (E, '06_incremental_financial_waterfall'): _n(
-        'Where the extra orders’ money went', None, 'Change in contribution (₹)',
+        'Contribution impact of the additional orders', None, 'Change in contribution (₹)',
         'Free delivery added ₹2.12 L of goods margin but gave up ₹3.43 L in fees. After rider pay and packaging, contribution fell by ₹2.63 L.',
         'Any future offer should be judged on contribution, not on orders alone.',
         EXPERIMENT, WEEKS + ', estimate for the 21,098 free-delivery customers, before store costs'),
@@ -115,7 +115,7 @@ NOTES = {
 
     # ---------- Demand Forecasting ----------
     (D, '01_demand_stability'): _n(
-        'Night orders per day and how much they vary', None, ['Night orders per day', 'Variation (%)'],
+        'Night orders per day and their variability', None, ['Night orders per day', 'Variation (%)'],
         'The 7-day average fell from 564 orders a night in week 1 to 505 in week 8. Variation within any 7 days stayed between 1.5% and 7.3%.',
         'Demand is steady enough for a short forecast, but it shows no growth to rely on.',
         RECORDED, WEEKS),
@@ -135,7 +135,7 @@ NOTES = {
         'Every city has 4 night stores, so stores in Gurugram and Hyderabad share out far fewer orders.',
         RECORDED, WEEKS),
     (D, '05_model_comparison'): _n(
-        'How accurate each forecasting method was', 'Forecasting method', 'Average error (%)',
+        'Accuracy by forecasting method', 'Forecasting method', 'Average error (%)',
         'The chosen method had the lowest error in the four-week check, at 2.9%. A plain 14-night average did slightly better in the weekly checks.',
         'Several methods perform alike, so the forecast does not hinge on this choice.',
         'Forecast checks on recorded orders', WEEKS, legend='Check'),
@@ -181,7 +181,7 @@ NOTES = {
         caution='Ideal assumptions: no orders are lost and all of a closed store’s cost is saved. The recommended plan assumes '
                 '5% lost and 75% saved.', legend='City'),
     (S, '02_retention_sensitivity'): _n(
-        'How many orders must stay after a store closes', 'Orders kept', 'Contribution (₹)',
+        'Order retention required after a store closure', 'Orders kept', 'Contribution (₹)',
         'With 3 stores, Bengaluru stays positive if it keeps 85% of orders and Mumbai needs 95%. Gurugram and Hyderabad stay negative even at 100%.',
         'Before closing a store, check whether its customers would use another one.',
         SIMULATED, '28 nights, today’s fees, all closed-store cost saved', legend='Open stores'),

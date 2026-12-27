@@ -13,8 +13,8 @@ def render(r,detail,key):
     s=D.summary(r.city,r.band,r.wk,r.arm)
     delay=s.late_minutes/s.late
     cards([('Delivered on time',f'{r.service:.2%}'),('Typical delivery time',f'{s.p50:g} min'),
-           ('Late orders',f'{s.late:,.0f}'),('Delay when late',f'{delay:.1f} min')])
-    st.subheader(f'{r.service:.0%} of orders arrive on time; late ones are {delay:.1f} minutes late on average')
+           ('Late orders',f'{s.late:,.0f}'),('Late-order delay',f'{delay:.1f} min')])
+    st.subheader(f'On-time rate {r.service:.0%}; average delay of late orders {delay:.1f} minutes')
     left,right=st.columns([3,2],gap='large')
     with left:
         _shape(r)
@@ -22,8 +22,8 @@ def render(r,detail,key):
         _times(r,s)
         _severity(r)
     if r.wk or r.arm!='All':
-        st.caption('The chart and the “How late” table use all 8 weeks and both customer groups. The cards and delivery times follow your filters.')
-    st.subheader('On-time share compared')
+        st.caption('The chart and the “Length of delay” table use all 8 weeks and both customer groups. The cards and delivery times follow your filters.')
+    st.subheader('On-time rate comparison')
     _compare(r,detail,key)
     if r.band!='Day':
         _busy(r)
@@ -46,29 +46,29 @@ def _shape(r):
     show(fig,height=360,legend=True)
 
 def _times(r,s):
-    """Actual against promised minutes. Day and night have different promises, so a mix has no single promise to compare with."""
+    """Recorded against promised minutes. Day and night have different promises, so a mix has no single promise to compare with."""
     one=r.band!='All'
     def against(v):
         g=v-s.promised
         return 'on the promise' if abs(g)<.05 else f'{abs(g):.3g} min {"late" if g>0 else "early"}'
     rows=[[name,f'{v:.3g} min']+([against(v)] if one else []) for name,v in
           (('Half of orders',s.p50),('9 in 10',s.p90),('19 in 20',s.p95),('99 in 100',s.p99))]
-    table(['Arrive within','Actual time']+(['Against promise'] if one else []),rows)
-    st.caption(f'Promised time: {s.promised:.0f} minutes. Average actual time: {s.average:.1f} minutes.' if one else
-               f'Promised time: 10 minutes by day, 15 at night. Average actual time: {s.average:.1f} minutes.')
+    table(['Delivered within','Recorded time']+(['Variance to promise'] if one else []),rows)
+    st.caption(f'Promised time: {s.promised:.0f} minutes. Average recorded time: {s.average:.1f} minutes.' if one else
+               f'Promised time: 10 minutes by day, 15 at night. Average recorded time: {s.average:.1f} minutes.')
 
 def _severity(r):
     d=D.shape(r.city,r.band).set_index('gap').orders
     n=d.sum()
     rows=[(k,d[(d.index>=a)&(d.index<=b)].sum()) for k,a,b in (('1–2 minutes',1,2),('3–5 minutes',3,5),('6 minutes or more',6,99))]
-    table(['How late','Orders','Share of all orders'],[[k,f'{v:,}',f'{v/n:.1%}'] for k,v in rows],
+    table(['Length of delay','Orders','Share of all orders'],[[k,f'{v:,}',f'{v/n:.1%}'] for k,v in rows],
           ['All late orders',f'{sum(v for _,v in rows):,}',f'{sum(v for _,v in rows)/n:.1%}'])
 
 def _compare(r,detail,key):
     options=([key] if len(detail)>1 else [])+[k for k in ('store','hour') if k!=key]
     if st.session_state.get('ops_compare') not in options:
         st.session_state['ops_compare']=options[0]
-    by=st.radio('Compare',options,horizontal=True,key='ops_compare',format_func=lambda k:MANY[k].capitalize(),
+    by=st.radio('Comparison level',options,horizontal=True,key='ops_compare',format_func=lambda k:MANY[k].capitalize(),
                 help='The first choice follows “Compare by” in the sidebar.')
     if by==key:
         d=detail.assign(late=detail.orders-detail.ontime,name=[label(key,v) for v in detail[key]])
@@ -91,7 +91,7 @@ def _compare(r,detail,key):
     fig.update_yaxes(type='category',autorange='reversed',showgrid=False,tickfont=dict(color=T.INK))
     fig.update_xaxes(title_text='Orders delivered on time (%) · axis does not start at zero',showgrid=True,gridcolor=T.GRID)
     show(fig,height=max(230,25*len(d)+110))
-    span=f'On-time share runs from {x["low"]:.1%} ({low}) to {x["high"]:.1%} ({high}).'
+    span=f'On-time rate ranges from {x["low"]:.1%} ({low}) to {x["high"]:.1%} ({high}).'
     if by=='band':
         callout(f'{span} These are not like for like: day orders are promised in 10 minutes and night orders in 15.','info','Different promises')
     elif x['reliable']:
@@ -113,11 +113,11 @@ def _compare(r,detail,key):
 def _busy(r):
     d=D.groups('workload',r.city,'Night').set_index('name').loc[list(LOAD)]
     x=D.compare(d)
-    st.subheader('Night orders were not reliably later in busier hours' if not x['reliable'] else 'On-time share varies with how busy the store was')
+    st.subheader('No reliable link between store workload and late delivery' if not x['reliable'] else 'On-time rate varies with store workload')
     table(['Store workload in that hour','Orders','On time','Average time','Average delay when late'],
           [[LOAD[k],f'{v.orders:,}',f'{1-v.late/v.orders:.1%}',f'{v.average:.1f} min',f'{v.late_minutes/v.late:.1f} min'] for k,v in d.iterrows()])
     note('This covers only workloads already recorded, with today’s 16 stores and riders. It does not show that delivery times would hold '
-         'with fewer, busier stores: that needs a pilot.','What it does not show')
+         'with fewer, busier stores: that needs a pilot.','Limitation')
     st.caption(f'Night orders, {"all four cities" if r.city=="All" else r.city}, all 8 weeks and both customer groups, whatever the week and group filters. '
                'Usual peak = the busiest 5% of past store-hours in each city.')
     with st.expander('Statistical test for workload'):

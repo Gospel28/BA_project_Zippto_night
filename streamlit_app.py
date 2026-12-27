@@ -29,7 +29,7 @@ COLUMNS={'city':'City','band':'Hours','wk':'Week','arm':'Experiment group','orde
          'unit':'Contribution per order (₹)','service':'On-time share','repeat_rate':'Repeat-customer share'}
 with st.sidebar:
     brand()
-title=st.sidebar.radio('Navigate',list(pages),key='nav')
+title=st.sidebar.radio('Navigation',list(pages),key='nav')
 page=pages[title]
 close_menu_on_change(title)
 if st.session_state.get('_shown')!=title:          # page changed: open it at the top, not where the last page was scrolled
@@ -71,7 +71,7 @@ else:
     if not key:
         key='city'
         st.caption('Single selection. Set any filter to All to compare categories.')
-    with st.expander('Explore recorded results by city, hours and week') if page is overview else nullcontext():
+    with st.expander('Recorded results by city, hours and week') if page is overview else nullcontext():
         page.render(row.iloc[0],detail,key)
     with st.expander('Data table and definitions'):
         st.write('Repeat customers placed at least two orders within this selection. On time includes orders delivered '

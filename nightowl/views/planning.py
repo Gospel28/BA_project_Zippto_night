@@ -12,7 +12,7 @@ from ..scenario import CASES,NIGHTS,RECOMMENDED,RECOMMENDED_PLAN,describe_stores
 from ..ui import callout,cards,download,kept,kept_at,lakh,money,note,signed,table
 from .decision import everything
 
-VIEWS=['Key drivers','Store workload','Service risk','Plan screening','Compare plans and risks']
+VIEWS=['Key drivers','Store workload','Service risk','Plan screening','Plan and risk comparison']
 BENCHMARK=('The usual peak is a benchmark from past demand, not a measured capacity. Past data cannot show whether delivery times would '
            'hold with fewer stores, so check riders, picking and store space in the pilot.')
 WORST,MID,BEST='#E08D83','#F3F5F8','#7FC4CC'      # tints of the dashboard's red–teal pair, light enough for dark text
@@ -29,18 +29,18 @@ def workload_panel(t,hours,outlook):
     top=w.loc[w.of_peak.idxmax()]
     above,beyond=w[w.status!='Within usual peak'].city.tolist(),w[w.status.str.contains('highest')].city.tolist()
     st.subheader(f'{_names(above)} would run above the usual peak' if above else
-                 f'No city goes above its usual peak; {top.city} is closest at {top.of_peak:.0%}')
+                 f'All cities remain within their usual peak; {top.city} is highest at {top.of_peak:.0%}')
     more=(f' About {plan:.0%} of store-hours would go above the usual peak, against {past:.0%} recorded.')
     if beyond:
         callout(f'In the busiest hour, stores in {_names(beyond)} would average more orders than in any hour ever recorded there.{more}',
-                'bad','Beyond anything recorded')
+                'bad','Above the highest recorded workload')
     elif above:
         callout(f'In the busiest hour, stores in {_names(above)} would average more orders than their usual peak.{more}','warn','Fails the workload check')
     else:
         callout(f'On an average night, every city stays within its usual peak, even in the busiest hour.{more}',
                 'warn' if plan>past else 'info','Passes the workload check'+(', but peaks become more frequent' if plan>past else ''))
     fig=go.Figure([
-        go.Bar(name='Your plan, busiest hour',y=w.city,x=w.busiest,orientation='h',width=.5,marker=dict(color=T.VIOLET,cornerradius=3),
+        go.Bar(name='Selected plan, busiest hour',y=w.city,x=w.busiest,orientation='h',width=.5,marker=dict(color=T.VIOLET,cornerradius=3),
                text=[f'{v:.1f}' for v in w.busiest],textposition='inside',insidetextanchor='start',textfont=dict(color='white',size=12),
                customdata=[f'{v:.0%}' for v in w.of_peak],
                hovertemplate='<b>%{y}</b> · busiest hour<br>%{x:.1f} orders per store · %{customdata} of the usual peak<extra></extra>'),
@@ -51,14 +51,14 @@ def workload_panel(t,hours,outlook):
     fig.update_yaxes(type='category',autorange='reversed',showgrid=False,ticksuffix='  ',tickfont=dict(color=T.INK))
     fig.update_xaxes(title_text='Orders per open store in one hour',rangemode='tozero',showgrid=True,gridcolor=T.GRID)
     show(fig,height=300,legend=True)
-    table(['City','Open stores','Average hour','Busiest hour','Usual peak','Highest recorded','Past hours above usual peak','With this plan','Check'],
+    table(['City','Open stores','Average hour','Busiest hour','Usual peak','Highest recorded','Past hours above usual peak','Hours above peak with this plan','Status'],
           [[r.city,r.stores,f'{r.average:.1f}',f'{r.busiest:.1f}',f'{r.usual_peak:.1f}',f'{r.highest:.0f}',
             f'{r.past_above:.1%} <small>({r.hours_above} of {r.store_hours})</small>',f'{r.plan_above:.1%}',
             ('✓ ' if r.status.startswith('Within') else '▲ ')+r.status] for r in w.itertuples()])
-    note(BENCHMARK,'What this check cannot tell you')
+    note(BENCHMARK,'Limitation')
     st.caption(f'{outlook} case. Orders per store per hour. Busiest hour = the average of the busiest clock hour, so single nights can be higher. '
                'Usual peak = the busiest 5% of past store-hours (95th percentile). '
-               '“With this plan” scales every recorded store-hour to the plan’s average workload; it assumes quiet and busy nights grow alike.')
+               '“Hours above peak with this plan” scales every recorded store-hour to the plan’s average workload; it assumes quiet and busy nights grow alike.')
     download(w.rename(columns={'average':'average_orders_per_store_hour','busiest':'busiest_hour_orders_per_store','of_peak':'busiest_hour_vs_usual_peak',
              'reached':'share_of_past_hours_at_least_this_busy','past_above':'share_of_past_hours_above_usual_peak',
              'plan_above':'share_above_usual_peak_scaled_to_plan'}).assign(outlook=outlook,open_hours=hours),'store_workload')
@@ -78,26 +78,26 @@ def _included(plan,applied):
 
 def risk_panel(run,x,plan,outlook,applied,span):
     """x: totals of the plan without extra risk. run: the Simulator's own calculation with its current settings."""
-    st.html(f'<div class="no-be"><b>Already in your result ({outlook} case):</b> {_included(plan,applied)}. '
+    st.html(f'<div class="no-be"><b>Included in the result ({outlook} case):</b> {_included(plan,applied)}. '
             'The sliders add to this. Enter only what you expect on top, so nothing is counted twice.</div>')
     l,r=st.columns(2,gap='large')
     loss=l.slider('Further orders lost to poor service (%)',0,20,key='risk_loss',**kept('risk_loss',0),help='On top of losses already in the case. 0 = no change.')/100
     cost=r.slider('Further cost per order (₹)',0,20,key='risk_cost',**kept('risk_cost',0),help='For example extra rider pay or support. On top of costs already in the case. 0 = no change.')
     after=run(loss=loss,cost=cost).scenario.sum() if loss or cost else x['scenario']
     lim=F.risk_limits(x,loss,cost)
-    st.subheader(('With these risks' if loss or cost else 'Before any further risk')+f' the plan {"makes" if after>=0 else "loses"} {lakh(abs(after))} over {span}')
-    none='No room'
-    cards([('With these risks',lakh(after)),
+    st.subheader(('Contribution with these risks' if loss or cost else 'Contribution before further risk')+f': {lakh(after)} over {span}')
+    none='None'
+    cards([('Contribution with these risks',lakh(after)),
            ('Break-even order loss',none if lim['max_loss'] is None else f'{F.down(100*lim["max_loss"],1):.1f}%'),
-           ('Max extra per order',none if lim['max_cost'] is None else money(F.down(lim['max_cost'],2))),
-           ('Max extra spend',none if lim['budget'] is None else money(F.down(lim['budget'],0),0))])
+           ('Maximum extra cost per order',none if lim['max_cost'] is None else money(F.down(lim['max_cost'],2))),
+           ('Maximum extra cost, total',none if lim['budget'] is None else money(F.down(lim['budget'],0),0))])
     if x['scenario']<0:
-        callout(f'This plan is already below zero in the {outlook} case ({lakh(x["scenario"])}), before any further risk.','bad','No room for service problems')
+        callout(f'This plan is already below zero in the {outlook} case ({lakh(x["scenario"])}), before any further risk.','bad','No tolerance for service problems')
     elif after<0:
-        callout(f'These risks cost {lakh(x["scenario"]-after)}, more than the {lakh(x["scenario"])} the plan was projected to make.','bad','The plan no longer covers its costs')
+        callout(f'These risks cost {lakh(x["scenario"]-after)}, more than the {lakh(x["scenario"])} the plan was projected to make.','bad','Contribution falls below zero')
     else:
         callout(f'Without further cost, the plan breaks even once {F.down(100*F.risk_limits(x)["max_loss"],1):.1f}% more orders are lost. Without further losses, '
-                f'it can absorb up to {money(F.down(F.risk_limits(x)["max_cost"],2))} more per order. Both together leave less room.','warn' if (thin:=F.risk_limits(x)['max_loss']<.1) else 'info',('Little room' if thin else 'Room')+' for service problems')
+                f'it can absorb up to {money(F.down(F.risk_limits(x)["max_cost"],2))} more per order. Both together leave less room.','warn' if (thin:=F.risk_limits(x)['max_loss']<.1) else 'info',('Limited tolerance' if thin else 'Tolerance')+' for service problems')
     steps=list(range(0,21,2))
     z=[[F.with_risk(x,a/100,c) for c in steps] for a in steps]
     top=max(1,max(abs(v) for row in z for v in row))
@@ -108,13 +108,13 @@ def risk_panel(run,x,plan,outlook,applied,span):
         hovertemplate='%{y}% further orders lost · ₹%{x} further cost per order<br><b>%{customdata}</b><extra></extra>'))
     if line:
         fig.add_scatter(x=[p[0] for p in line],y=[p[1] for p in line],mode='lines',line=dict(color=T.INK,width=2),name='Break-even',hoverinfo='skip',showlegend=True)
-    fig.add_scatter(x=[cost],y=[100*loss],mode='markers',marker=dict(symbol='circle-open',size=38,color=T.VIOLET,line=dict(color=T.VIOLET,width=3)),name='Your sliders',
-                    customdata=[signed(after)],hovertemplate='Your sliders<br><b>%{customdata}</b><extra></extra>',showlegend=True)
+    fig.add_scatter(x=[cost],y=[100*loss],mode='markers',marker=dict(symbol='circle-open',size=38,color=T.VIOLET,line=dict(color=T.VIOLET,width=3)),name='Selected risk level',
+                    customdata=[signed(after)],hovertemplate='Selected risk level<br><b>%{customdata}</b><extra></extra>',showlegend=True)
     fig.update_xaxes(title_text='Further cost per order (₹)',tickvals=steps,range=[-1,21],showgrid=False,zeroline=False)
     fig.update_yaxes(title_text='Further orders lost (%)',tickvals=steps,range=[-1,21],showgrid=False,zeroline=False)
     show(fig,height=460,legend=True)
     note(f'Each cell is the plan’s contribution over {span} in thousands of rupees. Teal = positive, red = negative. '
-         +('The black line is break-even.' if line else 'No cell reaches break-even.'),'How to read it')
+         +('The black line is break-even.' if line else 'No cell reaches break-even.'),'Interpretation')
     st.caption('These sliders affect only this section. The result above, saved plans and the Overview do not change. Simulated: the data does not '
                'show how service problems would change demand or cost, so the inputs are yours. Lost orders are spread evenly across cities.')
     download(pd.DataFrame([{'further_orders_lost_pct':a,'further_cost_per_order':c,'contribution':round(v,2),'outlook':outlook}
@@ -144,13 +144,13 @@ def screening_panel(base,open_plan):
     d=screened(base)
     good=d[d.passes]
     st.subheader(f'{len(good)} of {len(d):,} set-ups pass both checks')
-    st.html('<div class="no-be"><b>Two checks, no scoring:</b> a positive contribution in the Expected case, and no city above its usual peak. '
+    st.html('<div class="no-be"><b>Screening criteria, without scoring:</b> a positive contribution in the Expected case, and no city above its usual peak. '
             'Plans that pass are listed by expected contribution. These results do not depend on the sliders above.</div>')
     cards([('Set-ups screened',f'{len(d):,}'),('Positive contribution',f'{d.positive.sum():,}'),
            ('Within usual peak',f'{d.within.sum():,}'),('Pass both checks',f'{len(good):,}')])
     _map(d)
     if good.empty:
-        callout('No set-up passes both checks.','bad','Nothing qualifies')
+        callout('No set-up passes both checks.','bad','No qualifying plans')
     else:
         _qualifying(good,open_plan,d)
     st.subheader(f'{len(d)-len(good):,} set-ups rejected')
@@ -159,9 +159,9 @@ def screening_panel(base,open_plan):
     bad=d[~d.passes & ((d.result==pick)|(pick=='All reasons'))]
     st.dataframe(pd.DataFrame({'Stores':[F.store_code(x) for x in bad.sites],'Total stores':bad.stores.values,'Fee':[F.FEE_NAME[f] for f in bad.fee],
         'Expected (₹)':bad.expected.round().values,'Cautious (₹)':bad.cautious.round().values,'Busiest hour vs usual peak':[f'{v:.0%}' for v in bad.of_peak],
-        'Why rejected':[_why_not(r) for r in bad.itertuples()]}),hide_index=True,height=300)
+        'Reason for rejection':[_why_not(r) for r in bad.itertuples()]}),hide_index=True,height=300)
     note('Many rejected set-ups project more money than those that pass, because closing stores saves cost. They were rejected because the '
-         'remaining stores would be busier than their usual peak. '+BENCHMARK,'Why higher figures were rejected')
+         'remaining stores would be busier than their usual peak. '+BENCHMARK,'Rejected set-ups with higher contribution')
     st.caption(f'Simulated, {NIGHTS} nights at forecast demand (23 Nov – 20 Dec 2026). Screened: 1 to 4 stores in each of 4 cities (256 mixes) × 4 fee policies: today’s fees, free delivery, ₹25 and ₹35. '
                'Other fees are left out because there is no evidence on how customers would react. The model loses the same share of a city’s orders '
                'whether one store closes or three, so results for 1 or 2 stores per city are likely too favourable. B, G, H, M = Bengaluru, Gurugram, Hyderabad, Mumbai.')
@@ -186,10 +186,10 @@ def _map(d):
     fig.update_xaxes(title_text='Busiest hour in the busiest city, as % of its usual peak',showgrid=True,gridcolor=T.GRID,ticksuffix='%')
     fig.update_yaxes(title_text='Expected contribution, 4 weeks (₹)',tickformat=',~r')
     show(fig,height=400,legend=True)
-    note('Each dot is one set-up. Only the top-left area passes: above zero and left of the usual peak. Hover for details.','How to read it')
+    note('Each dot is one set-up. Only the top-left area passes: above zero and left of the usual peak. Hover for details.','Interpretation')
 
 def _qualifying(good,open_plan,d):
-    st.subheader('Why these plans qualify')
+    st.subheader('Qualifying plans and rationale')
     rows=[]
     for r in good.itertuples():
         rows.append([('★ ' if _is_recommended(r) else '')+f'<b>{r.stores} stores</b><br><small>{describe_stores(r.sites)} · {F.FEE_NAME[r.fee]}</small>',
@@ -198,7 +198,7 @@ def _qualifying(good,open_plan,d):
                      f'<div style="text-align:left;min-width:170px">{r.tight_city} is busiest: {r.tight_busiest:.1f} orders an hour per store, usual peak {r.tight_peak:.1f}</div>',
                      f'<span style="white-space:nowrap" class="{"pos" if r.expected>=0 else "neg"}"><b>{signed(r.expected)}</b></span>',
                      f'<span style="white-space:nowrap" class="{"pos" if r.cautious>=0 else "neg"}">{signed(r.cautious)}</span>'])
-    table(['Plan','Covers its costs','<div style="text-align:left">Within usual peak</div>','Expected','Cautious'],rows)
+    table(['Plan','Cost coverage','<div style="text-align:left">Within usual peak</div>','Expected','Cautious'],rows)
     t=[]
     if (good.cautious<0).all():
         t.append(f'All {len(good)} lose money in the Cautious case.' if len(good)>1 else 'It loses money in the Cautious case.')
@@ -210,7 +210,7 @@ def _qualifying(good,open_plan,d):
     if (good.fee==35).all():
         t.append('All use the ₹35 fee, which has not been tested on customers.')
     t.append(f'{len(good)} of {len(d):,} is a count of set-ups, not a chance of success. Passing the checks makes a plan worth piloting, not proven.')
-    callout(' '.join(t),'warn','What still could go wrong')
+    callout(' '.join(t),'warn','Remaining risks')
     l,r=st.columns([2,1],vertical_alignment='bottom')
     i=l.selectbox('Plan to open',range(len(good)),format_func=lambda k:_set_up(good.iloc[k]),key='screen_pick')
     p=good.iloc[i]

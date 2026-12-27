@@ -59,12 +59,12 @@ def recommendation(df):
     except (FileNotFoundError, KeyError, IndexError):
         return
     base = base_of(df)
-    st.subheader('What should management do?')
+    st.subheader('Management recommendation')
     _plan_box(evaluate(base, RECOMMENDED_PLAN)['Expected'], {o: totals(run(base, RECOMMENDED_PLAN, o)) for o in SHOWN})
     l, r = st.columns(2)
     l.button('Open this plan in the Simulator  →', on_click=_open_plan, type='primary', key='open_plan', width='stretch',
              help='Opens the Simulator with 3 stores per city and a ₹35 fee loaded.')
-    r.button('Compare plans and risks  →', on_click=_open_risks, key='open_risks', width='stretch',
+    r.button('Plan and risk comparison  →', on_click=_open_risks, key='open_risks', width='stretch',
              help='Downside cases, your own limits, rider cost, delays and a combined stress test.')
 
 
@@ -76,12 +76,12 @@ def verdict(df):
     e = pd.read_csv(OUT.with_name('effects.csv')).set_index('metric')
     lift = e.loc['n', 'free'] / e.loc['n', 'control'] - 1
     drop = e.loc['margin', 'free'] - e.loc['margin', 'control']
-    st.subheader('Night service in brief')
+    st.subheader('Night operations summary')
     st.caption('All four cities, 8 weeks. Filters do not apply here.')
     tiles([
-        ('What happened?', ('Earned ' if n.cm >= 0 else 'Lost ') + lakh(abs(n.cm)), f'{n.orders:,.0f} night orders in 56 nights', 'Recorded', 'good' if n.cm >= 0 else 'bad'),
-        ('Why are nights losing money?', 'Store costs', f'{money(store)} per order on average, against {money(before)} earned', 'Recorded', 'bad'),
-        ('What did free delivery achieve?', 'More orders, less money', f'{lift:.1%} more orders, but {money(-drop)} less per customer before store costs',
+        ('Financial Performance', ('Contribution ' if n.cm >= 0 else 'Loss of ') + lakh(abs(n.cm)), f'{n.orders:,.0f} night orders in 56 nights', 'Recorded', 'good' if n.cm >= 0 else 'bad'),
+        ('Night Operations Cost Drivers', 'Night store costs', f'{money(store)} per order on average, against {money(before)} earned', 'Recorded', 'bad'),
+        ('Free Delivery Experiment Results', 'Higher orders, lower contribution', f'{lift:.1%} more orders, but {money(-drop)} less per customer before store costs',
          'Tested on 42,000 customers', 'bad'),
     ])
     try:
@@ -94,19 +94,19 @@ def verdict(df):
     x, lim = res['Expected'], limits(res['Expected'], RECOMMENDED_PLAN, base)
     today = x['baseline']
     k = pilot_limits(x, lim)
-    st.subheader('What could go wrong?')
+    st.subheader('Key risks')
     _warnings(everything(base), lim)
     _watch(k, n.service)
     saved = st.session_state.get(SHORT)
-    with st.expander('Compare plans: today, recommended and the plans you save', expanded=bool(saved)):
-        st.caption('Today, the recommended plan and up to 3 plans you save in the Simulator, side by side.')
+    with st.expander('Plan comparison: current operation, recommended and saved plans', expanded=bool(saved)):
+        st.caption('The current operation, the recommended plan and up to 3 plans saved in the Simulator.')
         shortlist_panel(df)
-    with st.expander('Why this plan, and its thin margin'):
+    with st.expander('Rationale and margin of the recommended plan'):
         now = totals(run(base, TODAY_PLAN))
         callout(f'Projected orders are only {lim["buffer_orders"]:,.0f} ({lim["buffer_share"]:.1%}) above break-even. '
                 f'With low demand alone the result is {signed(lim["low_demand"])}; in the full Cautious case it is '
                 f'{signed(res["Cautious"]["scenario"])}. ₹{FEE} has not been tested on customers yet, which is why this is a pilot.',
-                'warn', 'Thin margin')
+                'warn', 'Limited margin')
         st.caption(f'Recorded average: {money(n.unit)} per night order. {now["orders"]:,.0f} orders were forecast for 23 Nov – 20 Dec 2026. Today’s 16 stores need {now["break_even"]:,} to break even.')
         left, right = st.columns(2, gap='medium')
         with left:
@@ -114,23 +114,23 @@ def verdict(df):
         with right:
             _risk_card(p, s, lim, _unchanged(base, s))
         _screening(base)
-    with st.expander('Pilot monitoring: all limits and when to stop'):
+    with st.expander('Pilot monitoring: thresholds and stop criteria'):
         _monitoring(k, n.service)
-    with st.expander('All 7 stress tests: what each one assumes'):
+    with st.expander('Stress tests: 7 scenarios and their assumptions'):
         _risk(s)
-    with st.expander('Other store set-ups compared'):
+    with st.expander('Alternative store set-ups'):
         _options(m, today)
 
 
 def _plan_box(x, cases):
     """Recommendation, break-even and the three planning cases, each next to the unchanged operation at the same demand."""
-    cells = ''.join(f'<div>{o}<b class="{"pos" if c["scenario"] >= 0 else "neg"}">{signed(c["scenario"])}</b>unchanged: {lakh(c["baseline"])}</div>'
+    cells = ''.join(f'<div>{o}<b class="{"pos" if c["scenario"] >= 0 else "neg"}">{signed(c["scenario"])}</b>current operation: {lakh(c["baseline"])}</div>'
                     for o, c in cases.items())
-    st.html('<div class="no-plan"><small>Recommendation · simulated · all four cities</small>'
+    st.html('<div class="no-plan"><small>Simulated · all four cities</small>'
             f'<div class="h">Controlled 4-week pilot: 3 stores per city, ₹{FEE} delivery fee</div>'
             f'<p>Not a network-wide rollout. Break-even is {x["break_even"]:,} orders; the plan projects {x["orders"]:,.0f}.</p>'
             f'<div class="row">{cells}</div></div>')
-    st.caption('Contribution over 4 weeks. Moderate is hypothetical: halfway between Expected and Cautious. Unchanged means 16 stores, today’s fees and the same demand.')
+    st.caption('Contribution over 4 weeks. Moderate is hypothetical: halfway between Expected and Cautious. Current operation: 16 stores, today’s fees, same demand.')
 
 
 def _warnings(d, lim):
@@ -154,7 +154,7 @@ def _watch(k, on_time):
     cells = [('Night orders', f'at least {math.ceil(k["orders_limit"]):,} a night', f'plan: {k["orders_plan"]:,.0f}'),
              (f'Orders kept at ₹{FEE}', f'at least {_up(k["fee_limit"]):.1f}%', f'plan: {k["fee_plan"]:.0%}'),
              ('Delivered on time', f'{on_time:.1%} recorded', 'agree a minimum before launch')]
-    st.html('<div class="no-plan watch"><small>Watch during the pilot</small><div class="row">'
+    st.html('<div class="no-plan watch"><small>Pilot monitoring indicators</small><div class="row">'
             + ''.join(f'<div>{a}<b>{b}</b>{c}</div>' for a, b, c in cells)
             + '</div><p>Each threshold assumes all other conditions remain at their planned values. Combined pressures may cause losses sooner.</p>'
             '<p><b>Stop and review</b> if any limit is missed. Extend only if the pilot confirms the results.</p></div>')
@@ -179,19 +179,19 @@ def pilot_limits(x, lim):
 
 
 def _monitoring(k, on_time):
-    table(['Indicator', 'Plan assumes', 'Contribution reaches zero at about', '<span class="l m">What it tells you</span>'], [
+    table(['Indicator', 'Plan assumes', 'Approximate break-even threshold', '<span class="l m">Management relevance</span>'], [
         ['<b>Night orders</b>', f'{k["orders_plan"]:,.0f} a night', f'{math.ceil(k["orders_limit"]):,} a night',
          '<span class="l m">Whether demand holds with fewer stores and a higher fee</span>'],
         [f'<b>Orders kept at the ₹{FEE} fee</b>', f'{k["fee_plan"]:.0%}', f'{_up(k["fee_limit"]):.1f}%', '<span class="l m">Whether customers accept the fee</span>'],
         ['<b>Orders lost where a store closes</b>', f'{k["closure_plan"]:.0%}', f'{down(100 * k["closure_limit"], 1):.1f}%', '<span class="l m">Whether customers use another store</span>'],
-        ['<b>Closed-store costs really saved</b>', f'{k["saving_plan"]:.0%}', f'{math.ceil(100 * k["saving_limit"])}%', '<span class="l m">Whether the saving is real</span>'],
+        ['<b>Closed-store costs saved</b>', f'{k["saving_plan"]:.0%}', f'{math.ceil(100 * k["saving_limit"])}%', '<span class="l m">Whether the saving is real</span>'],
         ['<b>Delivered on time</b>', f'{on_time:.1%} recorded (reference)', 'No tested limit: agree one before launch', '<span class="l m">Whether service holds in busier stores</span>'],
     ])
     st.caption('Each limit is a conditional estimate: one assumption moves and all others stay at plan. Limits are rounded to the safe side, so '
                'reaching one means contribution is at or just above zero. Smaller misses on several at once can '
                'also bring contribution to zero.')
-    callout('any limit above is crossed, several indicators slip together, finance cannot confirm the closed-store saving, or on-time delivery '
-            'falls below the level agreed before launch. Decide in advance who can stop the pilot.', 'info', 'Management should reassess if')
+    callout('Any limit above is crossed, several indicators slip together, finance cannot confirm the closed-store saving, or on-time delivery '
+            'falls below the level agreed before launch. Decide in advance who can stop the pilot.', 'info', 'Reassessment criteria')
 
 
 def _screening(base):
@@ -215,13 +215,13 @@ def _why(m, fees):
         rows += (f'<tr><td>{STORES[code]}{" (as today)" if code == "4444" else ""}</td>'
                  f'{_cell(m.loc[(code, TESTED)].net_contribution)}{_cell(m.loc[(code, FEE)].net_contribution)}</tr>')
     tried = (' We modelled ' + ', '.join(f'₹{x}' for x in fees[:-1]) + f' and ₹{fees[-1]}.') if fees else ''
-    st.html('<div class="no-card"><div class="t">Neither change is enough alone. Together the projection turns positive.</div>'
+    st.html('<div class="no-card"><div class="t">Both changes are required for a positive projection</div>'
             f'<table class="no-table"><thead><tr><th>Projected 4 weeks</th><th>₹{TESTED} fee</th><th>₹{FEE} fee</th></tr>'
             f'</thead><tbody>{rows}</tbody></table><ul>'
-            f'<li><b>Why ₹{FEE}:</b> ₹{TESTED} is the only paid fee tested on real customers. ₹{FEE} is the next level '
+            f'<li><b>Basis for ₹{FEE}:</b> ₹{TESTED} is the only paid fee tested on real customers. ₹{FEE} is the next level '
             f'we modelled, and the lowest of those with a positive projection for 12 stores.{tried}</li>'
-            f'<li><b>Why not higher:</b> a bigger jump from what customers pay today risks losing more of them.</li>'
-            '<li><b>Why not fewer stores:</b> a higher projection, but stores in at least two cities would run '
+            f'<li><b>Higher fees:</b> a bigger jump from what customers pay today risks losing more of them.</li>'
+            '<li><b>Fewer stores:</b> a higher projection, but stores in at least two cities would run '
             'above their usual peak.</li></ul></div>')
 
 
@@ -234,17 +234,17 @@ def _risk_card(p, s, lim, unchanged):
     better = int((case > unchanged[case.index]).sum())
     severe = case.get('Severe', p.worst_contribution) - unchanged.get('Severe', 0)
     body = ''.join(f'<tr><td>{k}</td><td class="{"win" if v > 0 else "neg"}">{signed(v)}</td></tr>' for k, v in rows)
-    st.html('<div class="no-card"><div class="t">What could go wrong</div>'
+    st.html('<div class="no-card"><div class="t">Scenario range and risks</div>'
             f'<table class="no-table"><thead><tr><th>Scenario</th><th>Projected 4 weeks</th></tr></thead><tbody>{body}'
             '</tbody></table><ul>'
-            f'<li><b>Any one of these alone turns it negative</b> (limits rounded to the safe side): demand under {lim["min_demand"]:,} orders (forecast '
+            f'<li><b>Each of these alone makes the contribution negative</b> (limits rounded to the safe side): demand under {lim["min_demand"]:,} orders (forecast '
             f'{a.demand:,.0f}), more than {down(100 * lim["max_closure_loss"], 1):.1f}% of orders lost to closures (plan assumes {1 - a.retention:.0%}), '
             f'or under {lim["min_avoidable"]:.0%} of closed-store costs saved (plan assumes {a.avoidable:.0%}).</li>'
             f'<li>Positive in <b>{p.profitable_tests:.0f} of {p.total_tests:.0f}</b> stress tests. That is a count of scenarios, not a '
             'chance of success, so run it as a pilot first, not a full roll-out.</li>'
-            f'<li><b>Against changing nothing</b> at the same demand, the plan is better in {better} of {p.total_tests:.0f} tests. In the severe '
+            f'<li><b>Compared with the current operation</b> at the same demand, the plan is better in {better} of {p.total_tests:.0f} tests. In the severe '
             f'test it ends {lakh(abs(severe))} {"worse" if severe < 0 else "better"}.</li>'
-            '<li><b>Not yet checked:</b> store sites, riders and capacity on the ground.</li></ul></div>')
+            '<li><b>Pending validation:</b> store sites, riders and capacity on the ground.</li></ul></div>')
 
 
 def _risk(s):
@@ -258,14 +258,14 @@ def _risk(s):
                  f'<span class="as">{html.escape(stress_terms(r))}</span>'
                  f'<span class="bar"><em class="{side}" style="width:{w:.1f}%"></em></span>'
                  f'<span class="v {side}">{signed(r.net_contribution)}</span></div>')
-    st.html(f'<div class="no-range"><div class="no-range-row hd"><b>Test</b><span class="as">What it assumes</span>'
+    st.html(f'<div class="no-range"><div class="no-range-row hd"><b>Test</b><span class="as">Assumptions</span>'
             f'<span class="bar">Negative ◂ 0 ▸ Positive</span><span class="v">4 weeks</span></div>{rows}</div>')
     st.caption('Each test also varies how much of the experiment’s fee effect carries over (25–100%). '
                'Simulated, 3 stores per city at ₹35.')
 
 
 def _options(m, today):
-    rows = [['<b>Today</b>', STORES['4444'] + ', current fees', lakh(today), '—', '—', '—']]
+    rows = [['<b>Current operation</b>', STORES['4444'] + ', current fees', lakh(today), '—', '—', '—']]
     for code in OPTIONS:
         r = m.loc[(code, FEE)]
         rows.append([f'<b>{STAGE8_RANK[code]}</b>', STORES[code], signed(r.net_contribution), lakh(r.worst_contribution),

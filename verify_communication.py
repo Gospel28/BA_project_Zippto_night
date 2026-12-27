@@ -473,7 +473,10 @@ def files():
     """Nothing in the project reads the reworded download columns except the dashboard that writes them and the checks."""
     hits = subprocess.run(['git', 'grep', '-lE', r'scenario\.csv|plan_shortlist|fee_basis|set_up', '--', '*.py', '*.ipynb', '*.toml', '*.yml', '*.json'],
                           cwd=HERE, capture_output=True, text=True).stdout.split()
-    ok(set(hits) <= {'nightowl/scenario.py', 'nightowl/views/planning.py', 'nightowl/views/simulator.py', 'nightowl/views/decision.py',
+    # Ask the Data has a function of its own called set_up; it must not touch the download files or their columns.
+    own = (HERE / 'nightowl/assistant.py').read_text(encoding='utf-8')
+    ok(not re.search(r'scenario\.csv|plan_shortlist|fee_basis', own) and 'def set_up(' in own, 'Ask the Data does not read the downloads')
+    ok(set(hits) - {'nightowl/assistant.py'} <= {'nightowl/scenario.py', 'nightowl/views/planning.py', 'nightowl/views/simulator.py', 'nightowl/views/decision.py',
                      'verify_communication.py', 'verify_financials.py', 'verify_operations.py', 'verify_simulator.py', 'verify_priority4.py'}, f'another file uses the downloads: {hits}')
 
 
@@ -566,10 +569,10 @@ def pages():
     for p in PAGES:
         main, full = go(nav(p), p)
         if p == 'Executive Overview':
-            for t in ('What happened?', 'Why are nights losing money?', 'What did free delivery achieve?', 'What should management do?', 'What could go wrong?'):
+            for t in ('Financial Performance', 'Night Operations Cost Drivers', 'Free Delivery Experiment Results', 'Management recommendation', 'Key risks'):
                 ok(t in main, 'Overview question: ' + t)
         else:
-            ok(f'Page summary · {VIEW[p]}' in main and all(k in main for k in ('Business question', 'Evidence', 'Implication')), p + ' page summary')
+            ok(f'Page summary · {VIEW[p]}' in main and all(k in main for k in ('Topic', 'Evidence', 'Implication')), p + ' page summary')
             ok(main.count('Page summary') == 1, p + ' has one summary')
         ok('Sources and technical details' in full and 'Next step' in main, p + ' sources and next step')
         ok(all(plain(s.replace('`', ''))[:30] in full.replace('`', '') for s in SOURCES[p]), p + ' keeps its study references')
@@ -580,7 +583,7 @@ def pages():
     for v in ('at least 415 a night', 'at least 89.8%', '80.3% recorded', 'Stop and review', 'Each threshold assumes all other conditions remain at their planned values. Combined pressures may cause losses sooner.'):
         ok(v in main, 'visible monitoring shows ' + v)
     for v in ('439 a night', '415 a night', '95%', '89.8%', '5%', '10.2%', '75%', '56%', '80.3% recorded (reference)', 'No tested limit: agree one before launch',
-              'conditional estimate', 'all others stay at plan', 'Management should reassess if'):
+              'conditional estimate', 'all others stay at plan', 'Reassessment criteria'):
         ok(v in table, 'monitoring shows ' + v)
     ok('10.3%' not in full and 'more than 10.2% of orders lost to closures' in full and full.count('rounded to the safe side') == 2, 'closure limit is rounded down')
     ok('5 of 1,024' in full and 'not a chance of success' in full and 'Positive in 2 of 7' in full, 'counts are not chances')
@@ -589,8 +592,8 @@ def pages():
     # Hours wording on the four filtered pages
     for p in list(PAGES)[:4]:
         go(nav(p), p)
-        for band, own, others in (('Night', 'night', ()), ('Day', 'day', ('An average night order', 'every night order', 'lost on night')),
-                                  ('All', 'order', ('An average night order', 'About 131'))):
+        for band, own, others in (('Night', 'night', ()), ('Day', 'day', ('Contribution per night order', 'every night order', 'lost on night')),
+                                  ('All', 'order', ('Contribution per night order', 'About 131'))):
             main, _ = go(pick('band', band), f'{p} {band}')
             if p == 'Executive Overview':
                 ok(at.metric[0].label == {'Night': 'Night orders delivered', 'Day': 'Day orders delivered', 'All': 'Orders delivered, all hours'}[band],
@@ -608,7 +611,7 @@ def pages():
                            '22 hour-of-day slots with recorded demand'}[band] in main, 'orders per hour ' + band)
                 ok(('closed then is not confirmed' in main) == (band != 'Night') and 'operating hour' not in main, 'closure is not claimed ' + band)
             if p.startswith('Financial'):
-                ok({'Night': 'An average night order earns', 'Day': 'An average day order earns', 'All': 'An average order earns'}[band] in head, p + band)
+                ok({'Night': 'Contribution per night order:', 'Day': 'Contribution per day order:', 'All': 'Contribution per order:'}[band] in head, p + band)
         go(pick('band', 'Night'), p)
 
     # Narrative figures follow city, week and group
@@ -645,7 +648,7 @@ def pages():
     from nightowl.story import daytime_effects
     g, t = daytime_effects()
     p, f = g.loc['control'], g.loc['free_delivery']
-    part = main[main.index('By day: no reliable change in orders'):]
+    part = main[main.index('Daytime purchasing: no reliable change in orders'):]
     for v in (f'Daytime orders per customer {p.pre_day_orders:.3f} → {p.post_day_orders:.3f} {f.pre_day_orders:.3f} → {f.post_day_orders:.3f} '
               f'{t.absolute_difference["day_order_change"]:+.3f} {t.ci_lower["day_order_change"]:+.3f} to {t.ci_upper["day_order_change"]:+.3f} No reliable difference'.replace('-', '−'),
               '₹1,973 → ₹1,964 ₹1,962 → ₹1,991 +₹38.53 +₹6.49 to +₹70.56 Reliable difference',
@@ -657,12 +660,12 @@ def pages():
     # Forecast
     main, full = go(nav('Demand Forecasting'), 'Demand Forecasting')
     ok('23 Nov – 20 Dec 2026' in main and 'may already have passed' in main, 'forecast dates')
-    ok('Why some charts show 21,154 instead of 21,157' in main and '₹48.7096 21,154' in full and '₹48.7036 21,157' in full, 'both break-evens explained')
+    ok('Break-even reconciliation: 21,154 and 21,157' in main and '₹48.7096 21,154' in full and '₹48.7036 21,157' in full, 'both break-evens explained')
 
     # Simulator: guide, plain names, and a positive result is not called workable
     main, full = go(nav('Interactive Decision Simulator'), 'Simulator')
     for t in ('Starting plan', 'Night stores per city', 'Delivery fee', 'Orders kept after closures', 'Closed-store cost saved', 'Service risk', 'Break-even',
-              'Store workload', 'Positive is not the same as workable', 'Cautious', 'Optimistic'):
+              'Store workload', 'A positive result does not confirm feasibility', 'Cautious', 'Optimistic'):
         ok(t in full, 'Simulator guide: ' + t)
     ok('Bengaluru 3 · Gurugram 2 · Hyderabad 2 · Mumbai 3' in full, 'city names for store set-ups')
     main, _ = go(at.selectbox(key='sim_preset').set_value('3333 stores with ₹35 fee'), 'Simulator recommended')
@@ -683,7 +686,7 @@ def pages():
             main, _ = go(at.selectbox(key='report_chart_' + p).select_index(i), f'{p} {c.stem}')
             n = NOTES[p, c.stem]
             ok(n['finding'] in main and n['meaning'] in main and scope_line(p, n) in main, f'{p} {c.stem} note on screen')
-            ok(('Read with care' in main) == bool(n['caution']), f'{p} {c.stem} caution')
+            ok(('Interpretation note' in main) == bool(n['caution']), f'{p} {c.stem} caution')
             seen += 1
     ok(seen == 38, '38 charts opened')
 
@@ -741,7 +744,7 @@ def snapshot(out):
         pick(k, v).run()
     nav(names[1]).run()
     for i, v in ((1, 'repeat customers'), (2, 'order value'), (0, 'orders')):          # by position: one label is new
-        compare_by = [r for r in at.main.radio if r.label == 'Compare'][0]
+        compare_by = [r for r in at.main.radio if r.label in ('Compare', 'Measure')][0]
         shot('Demand compare ' + v, compare_by.set_value(compare_by.options[i]))
     nav(names[2]).run()
     for v in list(at.radio(key='ops_compare').options)[::-1]:
@@ -787,7 +790,8 @@ def snapshot(out):
 
 # Text columns in downloads that now use plainer words. They must still be text; every other column must be identical.
 REWORDED = {('scenario.csv', 'period'), ('scenario.csv', 'fee_basis'), ('plan_shortlist.csv', 'set_up'), ('plan_shortlist.csv', 'fee_basis')}
-RENAMED = {'Change vs Expected baseline, Stage 8 (₹)': 'Change vs today at Expected demand (₹)', 'Average basket (₹)': 'Average order value (₹)'}      # table headings
+RENAMED = {'Change vs Expected baseline, Stage 8 (₹)': 'Change vs current operation at Expected demand (₹)', 'Today (₹)': 'Current operation (₹)', 'Your plan (₹)': 'Selected plan (₹)',
+           'Earned before store costs (₹)': 'Contribution before store costs (₹)', 'Average basket (₹)': 'Average order value (₹)'}      # table headings
 # The '4' of the old heading "next 4 weeks". Every other figure shown before must still be on screen.
 # 10.3% was the closure limit before it was rounded to the safe side (10.2%).
 GONE = {'Forecast': {'4'}, 'Chart Demand Forecasting': {'4'}, 'Executive Overview': {'10.3%'}, 'start': {'10.3%'},
@@ -797,6 +801,8 @@ GONE = {'Forecast': {'4'}, 'Chart Demand Forecasting': {'4'}, 'Executive Overvie
 OVERVIEW_FORMS = {'−₹6.32 L': '₹6.32 L', '+14.9%': '14.9%', '−₹12.48': '₹12.48'}
 FORMS = {'start': OVERVIEW_FORMS, 'Executive Overview': OVERVIEW_FORMS, 'Compare saved plan': OVERVIEW_FORMS,
          'Experiment': {'-0.43': '−0.43'}, 'Chart Experiment Analysis': {'-0.43': '−0.43'}}
+FORMS['Simulator risk'] = {'₹21,450': '−₹21,450'}      # 'the plan loses ₹21,450' is now 'Contribution with these risks: −₹21,450'
+PLAN_NAMES = {'Today': 'Current operation'}      # the only plan name that changed in plan_shortlist.csv
 CARD_FORMS = {'+14.85%': '+14.9%'}          # the lift card, now rounded as everywhere else
 
 
@@ -848,6 +854,8 @@ def compare(a, b):
                 problems.append(f'{name}: columns of {f}')
             for c in p:
                 count['values'] += len(p[c])
+                if (f, c) == ('plan_shortlist.csv', 'plan'):
+                    p[c] = [PLAN_NAMES.get(v, v) for v in p[c]]
                 words = (f, c) in REWORDED and len(p[c]) == len(q[c]) and all(isinstance(i, str) for i in p[c] + q[c])
                 if p[c] != q[c] and not words:
                     problems.append(f'{name}: {f} column {c}')

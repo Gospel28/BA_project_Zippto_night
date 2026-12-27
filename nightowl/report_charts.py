@@ -145,7 +145,7 @@ def chart_html(path, modified_time, page_title):
     return DOWNLOAD.format(
         title=say("title"),
         caution=(
-            f'<p class="caution"><b>Read with care:</b> {say("caution")}</p>\n'
+            f'<p class="caution"><b>Interpretation note:</b> {say("caution")}</p>\n'
             if note_text["caution"] else ""
         ),
         finding=say("finding"),
@@ -233,7 +233,7 @@ def render_report_charts(page_title):
         text = note_for(page_title, selected_chart.stem)
 
         if text["caution"]:
-            callout(text["caution"], "warn", "Read with care")
+            callout(text["caution"], "warn", "Interpretation note")
 
         fig = present(fig, page_title, selected_chart.stem)
 

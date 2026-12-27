@@ -34,7 +34,7 @@ def render(df):
     st.caption('Built from orders recorded up to 22 Nov 2026. These dates may already have passed: actual orders for them are not in this dashboard, '
                'so compare the forecast with actual orders before using it for a pilot.')
     be=_break_even()
-    st.subheader('Even high demand stays below break-even' if be and RANGE['Upper']<be else
+    st.subheader('High-demand case remains below break-even' if be and RANGE['Upper']<be else
                  f'Expected: {RANGE["Central"]:,} night orders in 28 nights')
     fig=go.Figure(go.Bar(x=[LABEL[k] for k in RANGE],y=list(RANGE.values()),text=[f'{v:,}' for v in RANGE.values()],
         textposition='outside',cliponaxis=False,marker=dict(color=['#7FB8BD',T.TEAL,'#7FB8BD'],cornerradius=4),
@@ -47,16 +47,16 @@ def render(df):
     fig.update_xaxes(type='category')
     show(fig,height=320)
     note('The low and high cases come from the largest past four-week forecast error. They are planning estimates, not limits, and they assume '
-         'fees and stores stay as they were.','How to read it')
+         'fees and stores stay as they were.','Interpretation')
     if be and RANGE['Upper']<be:
         callout(f'Even the high-demand case ({RANGE["Upper"]:,}) is {be-RANGE["Upper"]:,.0f} orders short of break-even '
                 f'with today’s 16 stores. Within this range, demand alone would not cover night store costs: fees, store numbers or costs '
-                f'would also have to change.','bad','What this means')
+                f'would also have to change.','bad','Business implication')
     mix=_city_mix()
     if mix:
         (old,old_cm),(new,new_cm)=mix
-        with st.expander(f'Why some charts show {old:,} instead of {new:,}'):
-            table(['City mix used','Average earned per order, before store costs','Break-even orders, 28 nights'],
+        with st.expander(f'Break-even reconciliation: {old:,} and {new:,}'):
+            table(['City mix used','Contribution per order, before store costs','Break-even orders, 28 nights'],
                   [['Recorded, 28 Sep – 22 Nov',f'₹{old_cm:.4f}',f'{old:,}'],['Forecast, '+DATES,f'₹{new_cm:.4f}',f'{new:,}']])
             st.caption('Both are valid. Cities earn slightly different amounts per order, and the forecast gives Mumbai a larger share. The dashboard '
                        'uses the forecast mix for all plans.')

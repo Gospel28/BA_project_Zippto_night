@@ -275,9 +275,9 @@ def describe_fee(fee, outlook, response=None):
 def fee_basis(fee):
     """Where the customer response to a fee comes from. Shown on screen and in downloads."""
     if fee is None:
-        return 'Observed customer behaviour'
+        return 'Recorded customer behaviour'
     if is_custom(fee):
         return 'User assumption, not validated'
     if fee == 35:
         return 'Planning assumption, not tested on customers'
-    return 'Observed in the delivery-fee test, carried over using a planning assumption'
+    return 'Measured in the delivery-fee test, carried over using a planning assumption'

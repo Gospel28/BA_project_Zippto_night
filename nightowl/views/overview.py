@@ -20,11 +20,11 @@ def kpis(r):
 def render(r,detail,key):
     if r.cm<0:
         note(f'At today’s volume, orders need to earn {money(-r.unit)} more on average, through a higher fee, lower costs or fewer night '
-             'stores. Fix this before expanding.','To break even')
+             'stores. Fix this before expanding.','Break-even requirement')
     if len(detail)>1:
         lo,hi=detail.loc[detail.unit.idxmin()],detail.loc[detail.unit.idxmax()]
-        st.subheader(f'{label(key,lo[key])} loses most: {money(lo.unit)} per order on average' if lo.unit<0 else
-                     f'All are positive; {label(key,lo[key])} is lowest at {money(lo.unit)} per order on average')
+        st.subheader(f'Lowest contribution: {label(key,lo[key])}, {money(lo.unit)} per order on average' if lo.unit<0 else
+                     f'Lowest contribution: {label(key,lo[key])}, {money(lo.unit)} per order on average (all positive)')
     else:
         st.subheader('Average contribution per order')
     bars(detail,key,'unit','Average contribution per order (₹)')

@@ -173,7 +173,7 @@ SOURCE = {
     'experiment': ('Stage 5 free-delivery experiment', RECORDED_PERIOD),
     'forecast': ('Stage 7 demand forecast', FORECAST_PERIOD),
     'scenario': ('Stage 8 scenario simulation, on the Stage 7 forecast', FORECAST_PERIOD),
-    'risk': ('Stage 8 scenario simulation with the dashboard’s downside cases (Compare plans and risks)', FORECAST_PERIOD),
+    'risk': ('Stage 8 scenario simulation with the dashboard’s downside cases (Plan and risk comparison)', FORECAST_PERIOD),
 }
 
 
@@ -740,7 +740,7 @@ def why_loss(lab, t, slots, q):
                      source=source('recorded', f'{where}{when}, {A.BAND_LABEL[pick["band"]]}', 'Contribution divided by orders.'), follow=['Why are night operations losing money?'], topic='why_loss')
     before, store = (r.cm + r.fixed) / r.orders, r.fixed / r.orders
     rows = [('Commission (22% of basket after discounts)', (r.revenue - r.fees) / r.orders), ('Delivery fees paid', r.fees / r.orders), ('Rider pay', -r.riders / r.orders),
-            ('Packaging', -r.packaging / r.orders), ('Earned before store costs', before), ('Night store costs', -store), ('Contribution', r.unit)]
+            ('Packaging', -r.packaging / r.orders), ('Contribution before store costs', before), ('Night store costs', -store), ('Contribution', r.unit)]
     table = pd.DataFrame(rows, columns=['item', 'per_order']).assign(total=lambda x: x.per_order * r.orders)
     loses = r.unit < 0
     head = (f'Night store costs are higher than what the orders earn: {rs(before, 2)} earned against {rs(store, 2)} of store cost, or {rs(r.unit, 2)} per order' if loses else
@@ -1646,8 +1646,8 @@ def experiment(lab, t, slots, q):
         d = d[d.week.isin(pick)] if len(pick) > 1 else d
         return Reply('answer', head, [EXPERIMENT], [f'Weeks {words_of(str(x) for x in w[~w.reliable].week)} show no reliable difference in orders.', f'Free delivery lowered contribution per customer in every week, by {rs(abs(w.contribution).min(), 2)} to {rs(abs(w.contribution).max(), 2)}.'],
                      'Do not plan on a lasting order gain from free delivery.', ['The pattern fits a novelty effect, but the test cannot show why it faded.', 'Contribution is before night store costs. Each week is judged on its own range.'], d.reset_index(drop=True),
-                     [('week', 'Week', 'int'), ('paid', 'Orders per customer, paid', 'three'), ('free', 'Orders per customer, free', 'three'), ('lift', 'Extra orders', 'pct1s'), ('reliable', 'Evidence', 'text'), ('contribution', 'Contribution change per customer', 'signed2')],
-                     dict(kind='bars', x='week', y='lift', label='Extra orders per customer (%)', scale=100, prefix='W'), {'Question type': 'Experiment', 'Measure': 'Extra orders by week', 'Groups': 'Free delivery against paid delivery', 'Weeks': ', '.join(map(str, pick)) if pick else 'All eight'},
+                     [('week', 'Week', 'int'), ('paid', 'Orders per customer, paid', 'three'), ('free', 'Orders per customer, free', 'three'), ('lift', 'Order uplift', 'pct1s'), ('reliable', 'Evidence', 'text'), ('contribution', 'Contribution change per customer', 'signed2')],
+                     dict(kind='bars', x='week', y='lift', label='Order uplift per customer (%)', scale=100, prefix='W'), {'Question type': 'Experiment', 'Measure': 'Order uplift by week', 'Groups': 'Free delivery against paid delivery', 'Weeks': ', '.join(map(str, pick)) if pick else 'All eight'},
                      source=src(), follow=['Did free delivery pay for itself?', 'Did free delivery change daytime buying?'], file='experiment_weeks', topic='experiment')
     n, m, conv, aov = e.loc['n'], e.loc['margin'], e.loc['conversion'], e.loc['AOV (linearised)']
     lift = n.free / n.control - 1

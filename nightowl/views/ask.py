@@ -68,7 +68,7 @@ def _examples(open_):
                     else:
                         i, other = other, other + 1
                     col.button(q, key=f'ask_example_{i}', on_click=_use, args=(q,), width='stretch')
-        st.caption('What this page cannot do')
+        st.caption('Scope and limitations')
         st.markdown('\n'.join('- ' + x for x in ASK_LIMITS))
 
 
